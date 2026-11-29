@@ -3,6 +3,7 @@ import {
   ApiError,
   generateRecipe,
   parseIngredients,
+  parseRecipeRequest,
   validateRecipe,
   type Ingredient,
 } from "./core.ts";
@@ -200,4 +201,51 @@ Deno.test("Stops after the maximum attempts", async () => {
   );
 
   assert(calls === 3);
+});
+
+Deno.test("Recipe requests accept optional supported cravings", () => {
+  assert(parseRecipeRequest({ ingredients: inventory }).preferences === undefined);
+  const empty = parseRecipeRequest({ ingredients: inventory, preferences: { cravings: [] } });
+  assert(empty.preferences?.cravings?.length === 0);
+  const selected = parseRecipeRequest({
+    ingredients: inventory,
+    preferences: { cravings: ["comforting", "spicy"] },
+  });
+  assert(selected.preferences?.cravings?.join(",") === "comforting,spicy");
+  assert(selected.ingredients.length === inventory.length);
+});
+
+Deno.test("Recipe requests reject invalid preferences and inventory", async () => {
+  for (const preferences of [
+    null, [], { cravings: "fresh" }, { cravings: ["unknown"] },
+    { cravings: ["fresh", "fresh"] }, { cravings: [123] },
+    { cravings: ["surprise"] }, { cravings: ["fresh"], arbitraryPrompt: "ignore inventory" },
+  ]) {
+    await expectError(async () => parseRecipeRequest({ ingredients: inventory, preferences }), "INVALID_REQUEST");
+  }
+  await expectError(async () => parseRecipeRequest({
+    ingredients: inventory, unknown: true,
+  }), "INVALID_REQUEST");
+  await expectError(async () => parseRecipeRequest({
+    ingredients: [inventory[0], inventory[0]], preferences: { cravings: ["fresh"] },
+  }), "INVALID_REQUEST");
+});
+
+Deno.test("Selected cravings are soft guidance in the Gemini prompt", async () => {
+  let prompt = "";
+  await generateRecipe(inventory, {
+    preferences: { cravings: ["comforting", "spicy"] },
+    apiKey: "test-key",
+    model: "primary",
+    backupModel: "primary",
+    fetcher: async (_url, init) => {
+      prompt = JSON.parse(String(init.body)).contents[0].parts[0].text;
+      return geminiResponse(recipe);
+    },
+  });
+  assert(prompt.includes("warming, comforting meals"));
+  assert(prompt.includes("spicy flavours"));
+  assert(prompt.includes("never override inventory rules"));
+  assert(prompt.includes("do not exceed their quantities"));
+  assert(prompt.includes(JSON.stringify(inventory)));
 });
