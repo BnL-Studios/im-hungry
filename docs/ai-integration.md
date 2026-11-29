@@ -20,11 +20,13 @@ Verifierat 2026-11-19 i [Gemini 3.8 Flash-modellkort](https://aistudio.google.co
 
 `MVP-beslut 2026-11-19:` Receptgenerering har **ett enda indatafält** (`ingredients`) och svarar med **exakt fyra fält** vid framgång: `title`, `ingredients`, `steps`, `estimatedCookingTime`. Ingen `mood`, val av kök, portionsstorlek, språkparameter, användarprofil eller annat ingår i request v1. Mat-humör (US-06) skjuts upp till efter denna MVP.
 
+**US-06:** requesten kan nu också innehålla `preferences.cravings`. Användaren kan välja flera mat-humör i modalen eller låta AI:n välja fritt (Överraska mig). Preferenser påverkar prompten men får aldrig gå före lagerreglerna. Svarskontraktet är oförändrat.
+
 ```mermaid
 flowchart TD
   UI[Generate Recipe-modalen] --> SNAP[Inventory-snapshot via repository]
   DB[(Lokal SQLite + Drizzle)] --> SNAP
-  SNAP -->|HTTPS: endast ingredients| EDGE[Supabase Edge Function: generate-recipe]
+  SNAP -->|HTTPS: ingredients + valfria preferences| EDGE[Supabase Edge Function: generate-recipe]
   EDGE -->|GEMINI_API som serverhemlighet| GEM[Gemini - standard gemini-3.5-flash-lite]
   GEM -->|Strukturerad JSON| EDGE
   EDGE -->|4-fältsrecept eller HTTP-fel| CLIENT[features/recipes: schema- och lagerkontroll]
@@ -40,7 +42,7 @@ flowchart TD
 
 **Endpoint:** `POST /functions/v1/generate-recipe` med `Content-Type: application/json`. Endpointens åtkomstskydd beskrivs i avsnitt 5.
 
-### Request (enda toppnivåfältet: ingredients)
+### Request (`ingredients` + valfria `preferences`)
 
 ```json
 {
@@ -52,7 +54,7 @@ flowchart TD
 }
 ```
 
-Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `name` (1–80 tecken), positivt ändligt `quantity` och `unit` (`g`, `ml` eller `qty`; i användargränssnittet visas `qty` som `st`). Begäran tillåter exempelvis 1–50 unika ingredienser. Avvisa okända toppnivåfält, dubblett-ID, otillåtna enheter och för stora requests. Den *enda* begäran som skickas till AI-flödet är denna ingredienslista — ingen `mood` eller annan preferens.
+Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `name` (1–80 tecken), positivt ändligt `quantity` och `unit` (`g`, `ml` eller `qty`; i användargränssnittet visas `qty` som `st`). Begäran tillåter exempelvis 1–50 unika ingredienser. Avvisa okända toppnivåfält, dubblett-ID, otillåtna enheter och för stora requests. US-06 lägger till det valfria objektet `preferences`, exempelvis `"preferences": { "cravings": ["comforting", "spicy"] }`. Tillåtna värden är `comforting`, `fresh`, `hearty`, `light`, `indulgent`, `spicy`, `sweet` och `adventurous`. Utelämnad eller tom lista betyder Överraska mig. Okända värden, dubbletter och okända preferensfält avvisas med HTTP 400. Äldre anrop med enbart `ingredients` fungerar fortfarande.
 
 ### Lyckat svar (HTTP 200: exakt fyra toppnivåfält)
 
@@ -94,7 +96,7 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 ```
 
 - `NO_RECIPE` (422): tillgängligt lager räcker inte till ett giltigt recept; visa begripligt meddelande.
-- `INVALID_REQUEST` (400): tom/ogiltig ingredienslista, dubblett-ID, otillåten enhet eller felaktig JSON.
+- `INVALID_REQUEST` (400): tom/ogiltig ingredienslista, dubblett-ID, otillåten enhet, ogiltiga preferenser eller felaktig JSON.
 - `RATE_LIMITED` (429): API-kvot eller rate limit nådd.
 - `MODEL_UNAVAILABLE` (502/503), `MODEL_ERROR` (502), `INVALID_RECIPE` (502), `TIMEOUT` (504) och `INTERNAL_ERROR` (500): tekniska fel utan att exponera hemligheter eller leverantörens råa internfel. `METHOD_NOT_ALLOWED` (405) returneras för andra metoder än POST/OPTIONS.
 - Nätverksfel kan uppstå utan HTTP-svar och ska visas tydligt i appen. Inventariet ska fortfarande fungera offline.
@@ -128,6 +130,7 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 - [x] **#126 — Kod:** mobilen läser SQLite-snapshot, anropar tjänsten och visar laddning, tomt läge och fel i modalen.
 - [x] **#129 / US-68 — Kod på branch:** `/recipe` presenterar titel, tid, råvaror och steg. Kortet är öppet på GitHub tills PR:en mergas.
 - [x] **US-05 / US-67 — Kod:** klienten läser lagret igen och avvisar ändrade/otillräckliga mängder; genereringen skriver aldrig till SQLite. Täckt av `generate.test.ts`, `view-model.test.ts` och kontraktstester.
+- **#25 / US-06:** mat-humör skickas som valfria preferenser; både mobil och Edge Function behåller lagerkontrollen. Edge Function måste deployas på nytt innan valda mat-humör fungerar mot den hostade tjänsten.
 - [ ] **#135:** flytta mängderna in i tillagningsstegen. Inte implementerat.
 
 **Status:** dokumentet beskriver både designbeslutet och koden på feature-branchen. Issue/PR-status är separat från kodstatus.
