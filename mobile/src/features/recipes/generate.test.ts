@@ -31,3 +31,26 @@ it("reports no recipe separately from an invalid success response", async () => 
   await expect(generateFromInventory(() => stock, endpoint, async () =>
     Response.json({ ...recipe, steps: [] }))).rejects.toThrow("stämde inte");
 });
+
+it("sends selected cravings without changing the inventory snapshot", async () => {
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(recipe));
+  await expect(generateFromInventory(() => stock, endpoint, send, {
+    cravings: ["comforting", "spicy"],
+  })).resolves.toEqual({ recipe, snapshot: stock });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({
+    ingredients: stock,
+    preferences: { cravings: ["comforting", "spicy"] },
+  });
+});
+
+it("keeps surprise requests compatible with the inventory-only contract", async () => {
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(recipe));
+  await generateFromInventory(() => stock, endpoint, send, { cravings: [] });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({ ingredients: stock });
+});
+
+it("rejects a recipe exceeding stock even when cravings are selected", async () => {
+  await expect(generateFromInventory(() => stock, endpoint, async () =>
+    Response.json({ ...recipe, ingredients: [{ id: 1, quantity: 121, unit: "g" }] }),
+    { cravings: ["hearty"] })).rejects.toThrow("stämde inte");
+});
