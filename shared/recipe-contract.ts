@@ -7,6 +7,22 @@ export type Ingredient = {
   unit: Unit;
 };
 
+export const CRAVINGS = [
+  "comforting", "fresh", "hearty", "light", "indulgent",
+  "spicy", "sweet", "adventurous",
+] as const;
+
+export type Craving = typeof CRAVINGS[number];
+
+export type RecipePreferences = {
+  cravings?: Craving[];
+};
+
+export type RecipeRequest = {
+  ingredients: Ingredient[];
+  preferences?: RecipePreferences;
+};
+
 export type Recipe = {
   title: string;
   ingredients: { id: number; quantity: number; unit: Unit }[];
@@ -84,6 +100,37 @@ export function parseIngredients(body: unknown): Ingredient[] {
   }
 
   return result;
+}
+
+/** Validate the full request separately from the inventory snapshot. */
+export function parseRecipeRequest(body: unknown): RecipeRequest {
+  if (
+    !isObject(body) ||
+    !Object.keys(body).every(key => key === "ingredients" || key === "preferences")
+  ) {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid recipe request.");
+  }
+
+  const ingredients = parseIngredients({ ingredients: body.ingredients });
+  if (!("preferences" in body)) return { ingredients };
+
+  const preferences = body.preferences;
+  if (!isObject(preferences) || !Object.keys(preferences).every(key => key === "cravings")) {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid recipe preferences.");
+  }
+  if (!("cravings" in preferences)) return { ingredients, preferences: {} };
+
+  const cravings = preferences.cravings;
+  if (
+    !Array.isArray(cravings) ||
+    cravings.length > CRAVINGS.length ||
+    !cravings.every(value => CRAVINGS.some(craving => craving === value)) ||
+    new Set(cravings).size !== cravings.length
+  ) {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid cravings.");
+  }
+
+  return { ingredients, preferences: { cravings: cravings as Craving[] } };
 }
 
 export function isNoRecipe(value: unknown): boolean {
