@@ -3,6 +3,7 @@ import {
   validateRecipe,
   type Ingredient,
   type Recipe,
+  type RecipePreferences,
 } from "../../../../shared/recipe-contract";
 
 export interface RecipeResult {
@@ -29,6 +30,7 @@ export async function generateFromInventory(
   readInventory: () => Ingredient[] | Promise<Ingredient[]>,
   endpoint: string | undefined = hostedRecipeUrl,
   request = fetch,
+  preferences: RecipePreferences = {},
 ): Promise<RecipeResult> {
   const isLocal = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/functions\/v1\/generate-recipe$/.test(endpoint ?? "");
   const isHosted = /^https:\/\/.+\/functions\/v1\/generate-recipe$/.test(endpoint ?? "");
@@ -58,7 +60,10 @@ export async function generateFromInventory(
   try {
     const response = await request(endpoint, {
       method: "POST", headers,
-      body: JSON.stringify({ ingredients: snapshot }), signal: controller.signal,
+      body: JSON.stringify({
+        ingredients: snapshot,
+        ...(preferences.cravings?.length ? { preferences } : {}),
+      }), signal: controller.signal,
     });
     body = await response.json();
     if (!response.ok) {
