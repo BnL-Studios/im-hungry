@@ -32,6 +32,27 @@ Deno.test("demo handler validates both directions and preserves provider errors"
         throw Error("Expected invalid request");
       }
     }
+    const moodRequest = () => request(JSON.stringify({
+      ingredients: stock,
+      preferences: { cravings: ["hearty", "spicy"] },
+    }));
+    const selected = await handle(moodRequest(), (_inventory, options) => {
+      if (options?.preferences?.cravings?.join(",") !== "hearty,spicy") {
+        throw Error("Expected selected cravings");
+      }
+      return Promise.resolve(recipe);
+    });
+    if (selected.status !== 200) throw Error("Expected valid preferences");
+    const excessive = await handle(moodRequest(), () => Promise.resolve({
+      ...recipe,
+      ingredients: [{ id: 1, quantity: 3, unit: "qty" }],
+    }));
+    if (excessive.status !== 502) throw Error("Expected stock rejection");
+    const invalidPreferences = await handle(request(JSON.stringify({
+      ingredients: stock,
+      preferences: { cravings: ["unknown"] },
+    })), () => { throw Error("Provider must not be called"); });
+    if (invalidPreferences.status !== 400) throw Error("Expected invalid preferences");
     const req = () => request(JSON.stringify({ ingredients: stock }));
     const result = await handle(req(), () => Promise.resolve(recipe));
     if (
