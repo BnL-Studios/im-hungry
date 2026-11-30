@@ -11,7 +11,7 @@
   Det är bättre att ta in för lite och plocka in mer än att ta in för mycket.
 -->
 
-> **Kodstatus 2026-11-25:** Branchen `screen-and-page-for-generate-recipe` innehåller #143 (genereringsmodalen `/generate-recipe`) och #129 (receptskärmen `/recipe`) med riktig Gemini-generering testad i appen. Dessa kort är fortfarande öppna på GitHub tills PR:en mergas. #25, #28, #29, #30, #31 och #135 i planen nedan är **inte implementerade**; API-kontrakt v1 tar bara emot `ingredients`. Se [sprint 2:s uppföljning](../sprint-2/planning.md).
+> **Kodstatus 2026-11-30:** #143 och #129 är mergade via #150. Branchen `feature/us-26-27-28-recipe-preferences` innehåller #29–#31: kök/stil, maxtid och portioner väljs i modalen och skickas med i API-kontrakt v1.1. Korten är öppna på GitHub tills PR:en mergas. #25, #28 och #135 i planen nedan är fortfarande inte implementerade. Se [sprint 2:s uppföljning](../sprint-2/planning.md).
 
 **Datum:**
 **Deltagare:**
@@ -67,7 +67,7 @@ Så låg korten på [boarden](https://github.com/orgs/BnL-Studios/projects/1) de
 
 <!-- Något ni inte vet hur man gör? Beroenden mellan stories? -->
 
-- [API-kontrakt v1](../../ai-integration.md) tar bara emot råvaror. Hur ska mat-humör, kök, maxtid och antal portioner följa med från receptmodalen?
+- [API-kontrakt v1.1](../../ai-integration.md) tar emot råvaror och validerade preferenser för kök, maxtid och portioner. Mat-humör (#25) är fortfarande uppskjuten.
 
 ## Definition of Done
 

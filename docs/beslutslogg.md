@@ -2,7 +2,7 @@
 
 Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje beslut beskriver bakgrund, övervägda alternativ, motivering och konsekvenser.
 
-> **Aktuellt (2026-11-25):** Vi använder lokal Expo SQLite + Drizzle ORM för inventariet och en deployad Supabase Edge Function för AI. Spring Boot/PostgreSQL är ersatta teknikval. Matförrådet är mergat via #122/#130/#141; #140–#142 ligger på `main`, och på branchen `screen-and-page-for-generate-recipe` är receptflödet ombyggt till modalen `/generate-recipe` och skärmen `/recipe`. Sex Vitest-testfiler / 34 tester är gröna lokalt; riktig Gemini-generering är testad i appen. #143/#129 är öppna på GitHub tills PR:en mergas, och #135/#138 är kvar. Historiska beslut finns kvar nedan.
+> **Aktuellt (2026-11-30):** Vi använder lokal Expo SQLite + Drizzle ORM för inventariet och en Supabase Edge Function för AI. Spring Boot/PostgreSQL är ersatta teknikval. Matförrådet är mergat via #122/#130/#141; receptflödet med `/generate-recipe` och `/recipe` är mergat via #150. På branchen `feature/us-26-27-28-recipe-preferences` skickas även validerade preferenser för #29–#31. Sex Vitest-testfiler / 36 tester är gröna lokalt; riktig Gemini-generering är testad i appen, men de nya valen är ännu inte manuellt verifierade. #135/#138 är kvar. Historiska beslut finns kvar nedan.
 
 ## Översikt
 
@@ -250,7 +250,7 @@ En Edge Function kan förvara AI-nyckeln på serversidan och gör det möjligt a
 
 ### Konsekvenser
 
-- **Dataflöde:** SQLite → appens begäran (endast `ingredients` med ID, namn, mängd, enhet) → Edge Function → AI → funktion → app. Lyckat svar innehåller fyra receptfält utan `status`- eller `recipe`-wrapper. Begäran görs bara när användaren vill ha recept.
+- **Dataflöde:** SQLite → appens begäran (`ingredients` med ID, namn, mängd, enhet samt valfria, validerade preferenser) → Edge Function → AI → funktion → app. Lyckat svar innehåller fyra receptfält utan `status`- eller `recipe`-wrapper. Begäran görs bara när användaren vill ha recept.
 - **Onlinekrav:** Receptgenerering kräver uppkoppling. Matförrådet fungerar offline.
 - **Säkerhet:** Lägg AI-nyckeln i Supabase-funktionens hemlighetshantering. Validera förfrågningsstorlek, tillåtna värden och AI-svarets format; hantera fel och kvotgränser.
 - **Skydd mot missbruk:** MVP:n saknar användarkonton. En publik Edge Function kan missbrukas; säkra rate limiting, kvoter, övervakning och en rimlig anropskontroll **innan publik lansering**. En publik Supabase-nyckel är inte hemlig.
@@ -275,3 +275,4 @@ Detaljer och API-kontrakt finns i [arkitekturdokumentet](arkitektur.md) och [AI-
 | 2026-11-19 | Beslut 01/07 och API v1 förenklade: endast ingredienslista in, fyra receptfält ut; US-06 flyttad utanför MVP. | Teamets beslut att minimera första vertikala receptflödet. |
 | 2026-11-23 | Status synkad med `main`: receptflödet implementerat/deployat (#140–#142). Dokumenterat att koden läser `GEMINI_API` och defaultar till Flash-Lite. | Inga nya teknikbeslut; beskrivningen skulle matcha koden tills modell/secret verifierats. |
 | 2026-11-25 | Receptflödet dokumenterat med `/generate-recipe`-modal och `/recipe`-skärm på feature-branch; riktig Gemini-generering verifierad, 6 testfiler / 34 tester. | Dokumentationen ska spegla koden och skilja kodstatus från öppna issue/PR:er (#143/#129, #135, #138). |
+| 2026-11-30 | Kontrakt v1.1 utökar requesten med validerade preferenser för kök, maxtid och portioner; svaret är fortfarande fyra fält. 6 testfiler / 36 tester. | #29–#31 ska kunna staplas på receptflödet utan att inventariet ändras eller contractet blir bredare i svaret. |

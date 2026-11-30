@@ -15,7 +15,7 @@
 
 > Fyll i en rad per person varje dag. Även korta noteringar räcker.
 
-> **Kodstatus 2026-11-25:** #143/#129 finns på `screen-and-page-for-generate-recipe` men är öppna på GitHub tills PR:en mergas. Övriga sprint 3-kort är inte implementerade.
+> **Kodstatus 2026-11-30:** #143/#129 är mergade via #150. #29–#31 finns på `feature/us-26-27-28-recipe-preferences` men är öppna på GitHub tills PR:en mergas. #25, #28 och #135 är inte implementerade.
 
 ---
 

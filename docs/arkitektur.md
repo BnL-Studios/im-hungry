@@ -19,13 +19,13 @@ flowchart TD
     R --> DB
     DB -->|"ändringshändelse"| R
   end
-  S -->|"HTTPS: endast ingredients"| Edge[Supabase Edge Function - deployad, Deno/TypeScript]
+  S -->|"HTTPS: ingredients + valfria preferenser"| Edge[Supabase Edge Function - Deno/TypeScript]
   Edge -->|"GEMINI_API som serverhemlighet"| AI[Gemini - standard gemini-3.5-flash-lite]
   AI -->|"strukturerat recept"| Edge
   Edge -->|"validerat 4-fältsrecept"| Recipe[/recipe]
 ```
 
-Hela kedjan finns i koden och är deployad. Kvar är ett medvetet modellval och missbruksskydd (#138).
+Hela grundkedjan finns i koden och är deployad. Preferensstödet för #29–#31 finns på feature-branchen och behöver deployas. Kvar är ett medvetet modellval och missbruksskydd (#138).
 
 **Två olika ansvar:** SQLite lagrar *data på telefonen*. Supabase används **endast** för att köra en Edge Function som säkert anropar AI; ingen Supabase PostgreSQL-databas krävs för MVP:n.
 
@@ -49,10 +49,10 @@ Implementerat i sprint 1–2:
 
 ## 2. Receptbegäran: implementerad och deployad
 
-**Beslut 2026-11-19:** `gemini-3.8-flash` är designvalet. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. API-request v1 innehåller **endast `ingredients`**, och lyckat svar innehåller exakt **`title`, `ingredients`, `steps`, `estimatedCookingTime`**. Se [AI-integrationsdesignen och kontrakt v1](ai-integration.md) för JSON-fält, basenheter (`g`, `ml`, `qty`), felkoder och mängdkontroll. Flödet fungerar så här:
+**Beslut 2026-11-19, utökat 2026-11-30:** `gemini-3.8-flash` är designvalet. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. API-request v1.1 innehåller `ingredients` och valfria `preferences` (`cuisine`, `maxCookingTime`, `servings`), medan lyckat svar fortfarande innehåller exakt **`title`, `ingredients`, `steps`, `estimatedCookingTime`**. Se [AI-integrationsdesignen och kontrakt v1.1](ai-integration.md) för JSON-fält, basenheter (`g`, `ml`, `qty`), felkoder och mängdkontroll. Flödet fungerar så här:
 
-1. Användaren trycker på fliken **Generate Recipe**, som öppnar modalen `/generate-recipe`; inga preferensval krävs i MVP.
-2. Mobilappen hämtar ett **ögonblicksutdrag** ur lokal SQLite. **Endast ingredienslistan** (ID, namn, mängd och basenhet) skickas över HTTPS.
+1. Användaren trycker på fliken **Generate Recipe**, som öppnar modalen `/generate-recipe` med val för kök/stil, maxtid och portioner.
+2. Mobilappen hämtar ett **ögonblicksutdrag** ur lokal SQLite. Ingredienslistan (ID, namn, mängd och basenhet) och de validerade preferenserna skickas över HTTPS.
 3. Supabase Edge Function (Deno/TypeScript) validerar indata, begränsar tillåtna fält och rimlig storlek och anropar AI-leverantören med API-nyckel från serverlagrad hemlighet.
 4. Funktionen validerar AI-svarets struktur och grundläggande receptbegränsningar. Den skickar tillbaka ett JSON-resultat eller ett tydligt fel (t.ex. timeout, tjänsten otillgänglig, kvot nådd).
 5. Appen validerar att föreslagna ingredienser refererar till **befintliga inventory-ID:n med korrekta basenheter och tillgängliga mängder per unikt ID**, först mot snapshoten och sedan mot aktuellt lager om något hunnit ändras. Dubblett-ID avvisas. Om receptet inte är giltigt visas en begriplig fel-/alternativvy. Ingenting dras automatiskt från lagret.
@@ -64,8 +64,8 @@ Implementerat i sprint 1–2:
 - **Aldrig:** Lägg en privat Gemini/OpenAI-nyckel i React Native-kod, Git, apppaketet eller `EXPO_PUBLIC_*`.
 - **Serverhemligheter:** Lagra AI-nyckeln via Supabases hantering av Edge Function-secrets.
 - **Ingen inloggning i MVP:n:** funktionen är i dagsläget deployad och anropsbar utan användarautentisering. En publik/`verify_jwt = false`-konfiguration är **inte** ett missbruksskydd; #138 (auth, rate limiting, övervakning) är öppen. Begränsa exponeringen tills skydden finns. En publik/anon-nyckel i appen är inte hemlig.
-- **Indatavalidering:** Begränsa antal råvaror, namn- och textlängder samt mängder; avvisa oväntade fält och osäkert stora anrop. Request v1 har inget `mood`-fält.
-- **Svar:** Begär strukturerat JSON från Gemini och validera mot [kontrakt v1](ai-integration.md). Kontrollera ID, enhet och mängd per unikt ID mot lagerdata; modellens resultat är opålitligt tills det verifierats.
+- **Indatavalidering:** Begränsa antal råvaror, namn- och textlängder samt mängder; avvisa oväntade fält och osäkert stora anrop. Preferenser kommer från fasta listor; requesten har inget `mood`-fält eller fritextfält för stilar.
+- **Svar:** Begär strukturerat JSON från Gemini och validera mot [kontrakt v1.1](ai-integration.md). Kontrollera ID, enhet och mängd per unikt ID mot lagerdata samt att tiden högst är vald maxtid; modellens resultat är opålitligt tills det verifierats.
 - **Dataminimering:** Skicka inte identitet, enhets-ID eller andra personuppgifter för receptbegäran när det inte behövs.
 - **Offline-fel:** Visa tydligt när AI-funktionen inte kan nås. Matförrådet ska fortsätta fungera.
 
@@ -99,7 +99,7 @@ mobile/
       provider.tsx             # SQLiteProvider + migrationer vid start
       schema.ts                # Drizzle-schema (sanningskälla)
   drizzle/                     # Genererade SQL-migrationer och metadata
-shared/recipe-contract.ts      # API-kontrakt v1, delat med servern
+shared/recipe-contract.ts      # API-kontrakt v1.1, delat med servern
 supabase/functions/
   generate-recipe/             # Deployad Deno-funktion: index.ts, handler.ts, core.ts, tester
 ```
@@ -120,7 +120,7 @@ Routes i `src/app/` hålls tunna: de importerar skärmar från `src/screens/` oc
 - Ogiltig mängd/enhet stoppas av validering och SQLite `CHECK`-begränsningar; skalor och flyttalsavrundning täcks av egna tester.
 - Migration från tom installation och från föregående databasversion bevarar existerande data.
 - Receptkontrakt, dubblettavvisning, lagerkontroll och visningsfiltrering täcks av `generate.test.ts`, `view-model.test.ts` och Edge Function-tester.
-- Sex Vitest-testfiler / 34 tester. CI kör lint, typkontroll, Vitest och `deno test`.
+- Sex Vitest-testfiler / 36 tester. CI kör lint, typkontroll, Vitest och `deno test`.
 
 **Manuellt verifierat i sessionen:**
 

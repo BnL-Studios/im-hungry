@@ -14,7 +14,7 @@ Målgrupp: studenter och andra som ofta har råvaror hemma men svårt att bestä
 |---|---|---|
 | Matförråd | Visa, lägga till, korrigera och ta bort råvaror med mängd och enhet. | Implementerat (US-01–US-04). Skalor räknas om till basenheterna g/ml/st. |
 | Lokal lagring | Inventariet finns kvar efter omstart och kan hanteras utan internet. | Implementerat med Expo SQLite + Drizzle. |
-| Ett receptförslag | Skicka en begäran till Edge Function och visa ett AI-genererat recept utifrån råvarorna som finns. | Implementerat (#140–#142): modalen skickar endast `ingredients` och validerar svaret mot snapshot och aktuellt saldo. Riktigt AI-anrop är testat i appen. |
+| Ett receptförslag | Skicka en begäran till Edge Function och visa ett AI-genererat recept utifrån råvarorna som finns. | Implementerat (#140–#142, #29–#31 på feature-branch): modalen skickar `ingredients` och validerade preferenser samt validerar svaret mot snapshot och aktuellt saldo. Riktigt AI-anrop är testat i appen. |
 | Resultat och fel | Visa recepttitel, tid, ingredienser, mängder och steg, eller ett begripligt felmeddelande. | Implementerat på `/recipe`: titel, tid, ingredienser och numrerade steg samt laddnings-, fel- och tom-lägen i modalen. |
 
 Utanför MVP:n: mat-humör, val av kök, användarkonton, molnsynkronisering, favoriter, recepthistorik, automatiska avdrag ur matförrådet, avancerade preferenser, inköpslistor och streckkodsskanning. **Inventariet fungerar offline; receptgenerering kräver internet.** Lokal data synkroniseras inte mellan enheter och kan förloras vid avinstallation.
@@ -30,9 +30,9 @@ Se [MVP](docs/mvp.md), [Product Backlog](docs/USER_STORIES.md), [sprint 1](docs/
 | Lokal databas | Expo SQLite | Implementerad |
 | ORM och migrationer | Drizzle ORM + Drizzle Kit | Implementerade; två migrationer |
 | Matförrådets UI | Lista från SQLite, lägga till/ändra/ta bort, skalor, validering och fel/empty-state | Implementerat (PR #122 + sprint 2) |
-| Recept-gateway | Supabase Edge Functions (Deno/TypeScript); [API-kontrakt v1](docs/ai-integration.md) med endast ingredienslista in och fyra receptfält ut | Implementerad och deployad (#140, #142); kontraktet ligger i `shared/recipe-contract.ts` |
+| Recept-gateway | Supabase Edge Functions (Deno/TypeScript); [API-kontrakt v1.1](docs/ai-integration.md) med ingredienslista + valfria preferenser in och fyra receptfält ut | Grundflödet deployat (#140, #142); preferensstöd på feature-branch; kontraktet ligger i `shared/recipe-contract.ts` |
 | AI-tjänst | `gemini-3.5-flash-lite` som kodstandard; `gemini-3.8-flash` är designvalet och kan sättas med `GEMINI_MODEL` | Edge Function anropar Gemini med serverhemligheten `GEMINI_API`; `GEMINI_BACKUP_MODEL` är valfritt. Riktiga anrop ger recept i appen. |
-| Test | Vitest: validering, skalor, enheter, migrationer, receptklient och receptvy | 6 testfiler, 34 tester |
+| Test | Vitest: validering, skalor, enheter, migrationer, receptklient och receptvy | 6 testfiler, 36 tester |
 | CI | GitHub Actions: mobilapp, Edge Function och Supabase Preview | Jobben finns i `ci.yml`; status för den uppdaterade branchen kontrolleras i PR-granskningen |
 | Process | Scrum, trunk-based development, granskade PR:er, squash merge | Dokumenterat |
 
@@ -44,7 +44,7 @@ flowchart TD
       DB[(Lokal SQLite)]
       App --> Logic --> DB
     end
-    App -->|"HTTPS: endast ingredients"| Edge[Supabase Edge Function - deployad]
+    App -->|"HTTPS: ingredients + valfria preferenser"| Edge[Supabase Edge Function]
     Edge -->|"GEMINI_API som serverhemlighet"| AI[Gemini - standard gemini-3.5-flash-lite]
     AI -->|"strukturerat recept"| Edge
     Edge -->|"validerat 4-fältsrecept"| App[/recipe]
@@ -89,7 +89,7 @@ Testfilerna ligger i `mobile/src/features/`:
 - `recipes/generate.test.ts` testar receptklientens anrop, endpoint-validering och felhantering.
 - `recipes/view-model.test.ts` testar att receptvyn bara visar råvaror med giltigt namn och positiv mängd.
 
-Totalt 6 testfiler / 34 tester. [GitHub Actions-CI](.github/workflows/ci.yml) kör vid PR och push till `main` tre jobs: `Mobile (Node 22)` (installation, Expo-konfiguration, lint, typkontroll och Vitest), `Recipe Edge Function` (`deno test`) och `Supabase Preview`.
+Totalt 6 testfiler / 36 tester. [GitHub Actions-CI](.github/workflows/ci.yml) kör vid PR och push till `main` tre jobs: `Mobile (Node 22)` (installation, Expo-konfiguration, lint, typkontroll och Vitest), `Recipe Edge Function` (`deno test`) och `Supabase Preview`.
 
 **Branch protection:** kontrollerna heter **Mobile (Node 22)**, **Recipe Edge Function** och **Supabase Preview**. Om branch protection fortfarande kräver den gamla kontrollen **Backend (Java 21)** måste en GitHub-administratör byta till de nya kontrollerna. Detta sker inte automatiskt.
 
@@ -104,7 +104,7 @@ Läge 2026-11-25 (sprint 3, feature-branchen `screen-and-page-for-generate-recip
 - Råvarulistan läser från lokal SQLite via Drizzle och `useLiveQuery`; lägga till, ändra mängd och ta bort med bekräftelse fungerar.
 - Två Drizzle-migrationer med `CHECK`-begränsningar för positiv mängd och tillåtna enheter.
 - Generate-fliken öppnar modalen: snapshot → Edge Function → validering mot nuvarande saldo → `/recipe`. Tomt lager, nätverksfel och timeout visas som svenska meddelanden i modalen. Inget skrivs tillbaka till förrådet.
-- `shared/recipe-contract.ts` används av både mobilapp och Edge Function; 6 Vitest-testfiler (34 tester). CI-jobben finns i `ci.yml`.
+- `shared/recipe-contract.ts` används av både mobilapp och Edge Function; 6 Vitest-testfiler (36 tester). CI-jobben finns i `ci.yml`.
 
 Återstår innan PR:en kan mergas:
 
@@ -145,7 +145,7 @@ im-hungry/
 │   │   ├── features/recipes/        # generate, context, view-model + tester
 │   │   └── db/                      # Drizzle-schema, client, provider
 │   └── ...
-├── shared/recipe-contract.ts        # API-kontrakt v1, delat med Edge Function
+├── shared/recipe-contract.ts        # API-kontrakt v1.1, delat med Edge Function
 ├── supabase/functions/generate-recipe/  # Deno: index.ts, core.ts, tester
 ├── docs/
 │   ├── arkitektur.md                # Lokal SQLite + implementerad Edge Function

@@ -2,7 +2,7 @@ import {
   ApiError,
   generateRecipe,
   isNoRecipe,
-  parseIngredients,
+  parseRecipeRequest,
   validateRecipe,
 } from "./core.ts";
 
@@ -64,12 +64,12 @@ export async function handle(request: Request, generate = generateRecipe) {
     ) {
       throw new ApiError("INVALID_REQUEST", 400, "Expected JSON.");
     }
-    const inventory = parseIngredients(await readBody(request));
-    const recipe = await generate(inventory);
+    const { ingredients, preferences } = parseRecipeRequest(await readBody(request));
+    const recipe = await generate(ingredients, preferences);
     if (isNoRecipe(recipe)) {
-      throw new ApiError("NO_RECIPE", 422, "No feasible recipe.");
+      throw new ApiError("NO_RECIPE", 422, "No feasible recipe for these preferences.");
     }
-    if (!validateRecipe(recipe, inventory)) {
+    if (!validateRecipe(recipe, ingredients, preferences)) {
       throw new ApiError("INVALID_RECIPE", 502, "Invalid recipe.");
     }
     return Response.json(recipe, { headers });

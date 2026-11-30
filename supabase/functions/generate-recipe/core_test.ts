@@ -1,8 +1,11 @@
 
 import {
   ApiError,
+  DEFAULT_PREFERENCES,
   generateRecipe,
   parseIngredients,
+  parsePreferences,
+  parseRecipeRequest,
   validateRecipe,
   type Ingredient,
 } from "./core.ts";
@@ -68,6 +71,65 @@ Deno.test("Duplicate inventory IDs are rejected", () => {
   }
 });
 
+Deno.test("Recipe request defaults preferences when omitted", () => {
+  const result = parseRecipeRequest({ ingredients: inventory });
+  assert(JSON.stringify(result.preferences) === JSON.stringify(DEFAULT_PREFERENCES));
+});
+
+Deno.test("Valid preferences are parsed and unknown values rejected", () => {
+  const request = parseRecipeRequest({
+    ingredients: inventory,
+    preferences: { cuisine: "italian", maxCookingTime: 30, servings: 4 },
+  });
+  assert(request.preferences.cuisine === "italian");
+  assert(request.preferences.servings === 4);
+
+  for (
+    const invalid of [
+      { cuisine: "unknown", maxCookingTime: 30, servings: 4 },
+      { cuisine: "swedish", maxCookingTime: 20, servings: 4 },
+      { cuisine: "swedish", maxCookingTime: 30, servings: 3 },
+      { cuisine: "swedish", maxCookingTime: 30, servings: 4, mood: "happy" },
+    ]
+  ) {
+    try {
+      parsePreferences(invalid);
+      throw new Error("Expected rejection");
+    } catch (error) {
+      assert(error instanceof ApiError);
+      assert(error.code === "INVALID_REQUEST");
+    }
+  }
+});
+
+Deno.test("Recipe exceeding the chosen time limit is rejected", () => {
+  const preferences = { ...DEFAULT_PREFERENCES, maxCookingTime: 15 };
+  assert(!validateRecipe({ ...recipe, estimatedCookingTime: 20 }, inventory, preferences));
+});
+
+Deno.test("Prompt includes validated preferences", async () => {
+  let prompt = "";
+
+  await generateRecipe(
+    inventory,
+    { cuisine: "italian", maxCookingTime: 30, servings: 4 },
+    {
+      apiKey: "test-key",
+      model: "primary",
+      delay: async () => {},
+      fetcher: async (_url, options) => {
+        const body = JSON.parse(String(options.body));
+        prompt = body.contents[0].parts[0].text;
+        return geminiResponse(recipe);
+      },
+    },
+  );
+
+  assert(prompt.includes("italian"));
+  assert(prompt.includes("4 servings"));
+  assert(prompt.includes("30 minutes"));
+});
+
 Deno.test("Valid recipe passes validation", () => {
   assert(validateRecipe(recipe, inventory));
 });
@@ -120,7 +182,7 @@ Deno.test("Malformed recipes are rejected", () => {
 Deno.test("Retries a temporary 503 and then succeeds", async () => {
   let calls = 0;
 
-  const result = await generateRecipe(inventory, {
+  const result = await generateRecipe(inventory, DEFAULT_PREFERENCES, {
     apiKey: "test-key",
     model: "primary",
     backupModel: "primary",
@@ -140,7 +202,7 @@ Deno.test("Retries a temporary 503 and then succeeds", async () => {
 Deno.test("Uses the backup only after primary failures", async () => {
   const urls: string[] = [];
 
-  await generateRecipe(inventory, {
+  await generateRecipe(inventory, DEFAULT_PREFERENCES, {
     apiKey: "test-key",
     model: "primary",
     backupModel: "backup",
@@ -165,7 +227,7 @@ Deno.test("Does not retry quota errors", async () => {
 
   await expectError(
     () =>
-      generateRecipe(inventory, {
+      generateRecipe(inventory, DEFAULT_PREFERENCES, {
         apiKey: "test-key",
         model: "primary",
         backupModel: "backup",
@@ -186,7 +248,7 @@ Deno.test("Stops after the maximum attempts", async () => {
 
   await expectError(
     () =>
-      generateRecipe(inventory, {
+      generateRecipe(inventory, DEFAULT_PREFERENCES, {
         apiKey: "test-key",
         model: "primary",
         backupModel: "backup",

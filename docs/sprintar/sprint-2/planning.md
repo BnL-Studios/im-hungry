@@ -122,6 +122,6 @@ Ursprungligt förslag från planning 2026-11-17 — en historisk plan, inte en l
 - **PR 2/3:** samma `repository.ts` och `IngredientsScreen.tsx` — gör dem sekventiellt.
 - **Fallback:** #123/#124 är nu implementerade tillsammans med #26/#27 i samma lokala kod; om granskningen drar ut på tiden prioriteras inventory-PR:erna före receptspåret.
 
-**Uppföljning 2026-11-25:** [API-kontrakt v1](../../ai-integration.md) är implementerat i hela kedjan och mergat via #140–#142. På feature-branchen finns generering i modalen `/generate-recipe` och receptvyn på `/recipe`; riktig Gemini-generering är testad i appen med hemligheten `GEMINI_API`. **Sprintmålet är inte DoD-klart förrän PR:en för #143/#129 är granskad och mergad** och #22/#23/#24/#129 är uppdaterade på GitHub. #135 och #138 måste lösas innan hela sprint 3-scopen kan kallas klar.
+**Uppföljning 2026-11-30:** [API-kontrakt v1.1](../../ai-integration.md) bygger vidare på det som mergades via #140–#142. Generering i modalen `/generate-recipe` och receptvyn på `/recipe` är mergade via #150; riktig Gemini-generering är testad i appen med hemligheten `GEMINI_API`. På `feature/us-26-27-28-recipe-preferences` skickas även validerade preferenser för #29–#31. #135 och #138 måste lösas innan hela sprint 3-scopen kan kallas klar.
 
 **Senast uppdaterad:** 2026-11-25 (status synkad med koden; historisk planering behållen).

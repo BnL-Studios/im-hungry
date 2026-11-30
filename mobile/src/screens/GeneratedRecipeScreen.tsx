@@ -30,6 +30,7 @@ export default function GeneratedRecipeScreen() {
     <ScrollView contentContainerStyle={styles.page}>
       <Text style={styles.title}>{view.title}</Text>
       <Text style={styles.time}>⏱ {view.timeMinutes} min</Text>
+      <Text style={styles.summary}>{view.summary}</Text>
 
       <Text style={styles.section}>Ingredienser</Text>
       {view.ingredients.map(({ id, text }) => (
@@ -47,7 +48,8 @@ export default function GeneratedRecipeScreen() {
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 10 },
   title: { fontSize: 28, fontWeight: "bold" },
-  time: { fontSize: 16, color: "#475569", marginBottom: 8 },
+  time: { fontSize: 16, color: "#475569" },
+  summary: { fontSize: 14, color: "#64748b", marginBottom: 8 },
   section: { fontSize: 18, fontWeight: "600", marginTop: 12 },
   row: { fontSize: 16, color: "#1e293b", lineHeight: 24 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 },

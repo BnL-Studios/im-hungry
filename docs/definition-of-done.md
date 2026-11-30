@@ -17,7 +17,7 @@ Körs från `mobile/`:
 
 ```bash
 npx tsc --noEmit       # typkontroll
-npm test               # Vitest: 6 testfiler / 34 tester (validering, skalor, enheter, migrationer, receptklient och receptvy)
+npm test               # Vitest: 6 testfiler / 36 tester (validering, skalor, enheter, migrationer, receptklient och receptvy)
 npm run lint           # ESLint via expo lint (körs lokalt och i CI)
 ```
 

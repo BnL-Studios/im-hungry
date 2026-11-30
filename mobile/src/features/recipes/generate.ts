@@ -1,17 +1,21 @@
 import {
+  DEFAULT_PREFERENCES,
   parseIngredients,
+  parsePreferences,
   validateRecipe,
   type Ingredient,
   type Recipe,
+  type RecipePreferences,
 } from "../../../../shared/recipe-contract";
 
 export interface RecipeResult {
   recipe: Recipe;
   snapshot: Ingredient[];
+  preferences: RecipePreferences;
 }
 
 const messages: Record<string, string> = {
-  NO_RECIPE: "Det går inte att laga ett recept med de här råvarorna.",
+  NO_RECIPE: "Inget recept matchar dina val med råvarorna du har. Prova en annan stil, längre tid eller färre portioner.",
   RATE_LIMITED: "AI-tjänstens kvot är nådd. Försök igen senare.",
   TIMEOUT: "Det tog för lång tid att generera receptet.",
   INVALID_RECIPE: "Receptet stämde inte med ditt matförråd.",
@@ -27,9 +31,16 @@ export const hostedRecipeUrl =
 
 export async function generateFromInventory(
   readInventory: () => Ingredient[] | Promise<Ingredient[]>,
+  preferences: RecipePreferences = DEFAULT_PREFERENCES,
   endpoint: string | undefined = hostedRecipeUrl,
   request = fetch,
 ): Promise<RecipeResult> {
+  let selected: RecipePreferences;
+  try {
+    selected = parsePreferences(preferences);
+  } catch {
+    throw new Error("Kontrollera dina receptinställningar.");
+  }
   const isLocal = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/functions\/v1\/generate-recipe$/.test(endpoint ?? "");
   const isHosted = /^https:\/\/.+\/functions\/v1\/generate-recipe$/.test(endpoint ?? "");
   if (!isLocal && !isHosted) {
@@ -58,7 +69,7 @@ export async function generateFromInventory(
   try {
     const response = await request(endpoint, {
       method: "POST", headers,
-      body: JSON.stringify({ ingredients: snapshot }), signal: controller.signal,
+      body: JSON.stringify({ ingredients: snapshot, preferences: selected }), signal: controller.signal,
     });
     body = await response.json();
     if (!response.ok) {
@@ -86,10 +97,10 @@ export async function generateFromInventory(
   } finally {
     clearTimeout(timer);
   }
-  if (!validateRecipe(body, snapshot)) throw new Error(messages.INVALID_RECIPE);
+  if (!validateRecipe(body, snapshot, selected)) throw new Error(messages.INVALID_RECIPE);
   const current = await readInventory();
-  if (!validateRecipe(body, current) || body.ingredients.some(({ id }) =>
+  if (!validateRecipe(body, current, selected) || body.ingredients.some(({ id }) =>
     current.find(item => item.id === id)?.name.trim() !== snapshot.find(item => item.id === id)?.name
   )) throw new Error("Matförrådet har ändrats. Generera ett nytt recept.");
-  return { recipe: body, snapshot };
+  return { recipe: body, snapshot, preferences: selected };
 }

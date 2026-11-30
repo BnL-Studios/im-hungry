@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -7,13 +8,16 @@ import {
   Text,
   View,
 } from "react-native";
+import { DEFAULT_PREFERENCES } from "@/features/recipes/preferences";
 import { useGenerateRecipe } from "@/features/recipes/useGenerateRecipe";
+import RecipePreferencesForm from "./RecipePreferencesForm";
 
 export default function GenerateRecipeModalScreen() {
   const { generate, loading, error } = useGenerateRecipe();
+  const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
 
   async function handleGenerate() {
-    if (await generate()) router.replace("/recipe");
+    if (await generate(preferences)) router.replace("/recipe");
   }
 
   function handleClose() {
@@ -41,10 +45,11 @@ export default function GenerateRecipeModalScreen() {
           Skicka råvarorna i matförrådet till AI:n och få ett recept tillbaka.
         </Text>
 
-        <View style={styles.settings}>
-          <Text style={styles.settingsTitle}>Inställningar</Text>
-          <Text style={styles.settingsEmpty}>Inga inställningar ännu.</Text>
-        </View>
+        <RecipePreferencesForm
+          disabled={loading}
+          onChange={setPreferences}
+          value={preferences}
+        />
 
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       </ScrollView>
@@ -83,15 +88,6 @@ const styles = StyleSheet.create({
   closeText: { fontSize: 20, color: "#475569" },
   content: { padding: 24, gap: 16 },
   intro: { fontSize: 16, color: "#334155" },
-  settings: {
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    borderRadius: 12,
-    padding: 16,
-    gap: 6,
-  },
-  settingsTitle: { fontSize: 16, fontWeight: "600" },
-  settingsEmpty: { color: "#64748b" },
   error: { color: "#b91c1c" },
   footer: { padding: 24, paddingTop: 12 },
   primary: {

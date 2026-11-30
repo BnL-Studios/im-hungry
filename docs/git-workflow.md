@@ -54,7 +54,7 @@ CI-workflowen [`ci.yml`](../.github/workflows/ci.yml) kör på **Node 22** och g
 2. Validerar att `package.json` har `expo`/`expo-router` och att `app.json` är giltig JSON.
 3. `npm run lint` (`expo lint`).
 4. `npx tsc --noEmit`.
-5. `npm test` (Vitest: validering, skalor, enheter, riktiga SQL-migrationer, receptklient och receptvy — 6 filer / 34 tester).
+5. `npm test` (Vitest: validering, skalor, enheter, riktiga SQL-migrationer, receptklient och receptvy — 6 filer / 36 tester).
 
 Dessutom kör CI `Recipe Edge Function` (`deno test`) och `Supabase Preview`. Jobben var gröna på `b6e14b6` (2026-11-23); status för den uppdaterade feature-branchen kontrolleras i PR-granskningen.
 
