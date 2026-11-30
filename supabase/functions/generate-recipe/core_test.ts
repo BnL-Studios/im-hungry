@@ -1,14 +1,14 @@
-
 import {
   ApiError,
   DEFAULT_PREFERENCES,
-  generateRecipe,
   parseIngredients,
   parsePreferences,
   parseRecipeRequest,
   validateRecipe,
   type Ingredient,
-} from "./core.ts";
+  type RecipePreferences,
+} from "../../../shared/recipe-contract.ts";
+import { generateRecipe } from "./core.ts";
 
 function assert(condition: unknown, message = "Assertion failed"): asserts condition {
   if (!condition) throw new Error(message);
@@ -103,7 +103,7 @@ Deno.test("Valid preferences are parsed and unknown values rejected", () => {
 });
 
 Deno.test("Recipe exceeding the chosen time limit is rejected", () => {
-  const preferences = { ...DEFAULT_PREFERENCES, maxCookingTime: 15 };
+  const preferences: RecipePreferences = { ...DEFAULT_PREFERENCES, maxCookingTime: 15 };
   assert(!validateRecipe({ ...recipe, estimatedCookingTime: 20 }, inventory, preferences));
 });
 
@@ -116,6 +116,7 @@ Deno.test("Prompt includes validated preferences", async () => {
     {
       apiKey: "test-key",
       model: "primary",
+      backupModel: "",
       delay: async () => {},
       fetcher: async (_url, options) => {
         const body = JSON.parse(String(options.body));

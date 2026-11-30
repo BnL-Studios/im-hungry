@@ -2,7 +2,7 @@
 
 Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje beslut beskriver bakgrund, övervägda alternativ, motivering och konsekvenser.
 
-> **Aktuellt (2026-11-30):** Vi använder lokal Expo SQLite + Drizzle ORM för inventariet och en Supabase Edge Function för AI. Spring Boot/PostgreSQL är ersatta teknikval. Matförrådet är mergat via #122/#130/#141; receptflödet med `/generate-recipe` och `/recipe` är mergat via #150. På branchen `feature/us-26-27-28-recipe-preferences` skickas även validerade preferenser för #29–#31. Sex Vitest-testfiler / 36 tester är gröna lokalt; riktig Gemini-generering är testad i appen, men de nya valen är ännu inte manuellt verifierade. #135/#138 är kvar. Historiska beslut finns kvar nedan.
+> **Aktuellt (2026-11-30):** Vi använder lokal Expo SQLite + Drizzle ORM för inventariet och en Supabase Edge Function för AI. Spring Boot/PostgreSQL är ersatta teknikval. Matförrådet är mergat via #122/#130/#141; receptflödet med `/generate-recipe` och `/recipe` är mergat via #150. På branchen `feature/us-26-27-28-recipe-preferences` skickas även validerade preferenser för #29–#31. Den uppdaterade v1.1-funktionen är deployad och receptgenerering fungerar i appen; preferensvalen är testerstade men inte separat manuellt verifierade. Sex Vitest-testfiler / 36 tester är gröna lokalt. #135/#138 är kvar. Historiska beslut finns kvar nedan.
 
 ## Översikt
 
@@ -10,11 +10,11 @@ Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje b
 |:--:|---|---|---|
 | **01** | [App-idé och MVP](#beslut-01) | 2026-10-27 | **Gäller** |
 | **02** | [Tidigare teknikstack](#beslut-02) | 2026-10-27 | **Ersatt av 06** |
-| **03** | [AI-leverantör: Gemini Flash](#beslut-03) | 2026-10-27 | **Gäller; modell vald, integration deployad; riktigt anrop att verifiera** |
+| **03** | [AI-leverantör: Gemini Flash](#beslut-03) | 2026-10-27 | **Gäller; modell vald, integration deployad och riktigt anrop verifierat** |
 | **04** | [Databasleverantör: Supabase](#beslut-04) | 2026-10-27 | **Ersatt av 06** (Edge Function enligt 07) |
 | **05** | [Utvecklingsflöde: Trunk-Based Development](#beslut-05) | 2026-10-27 | **Gäller** |
 | **06** | [Lokal mobilarkitektur: Expo, SQLite och Drizzle](#beslut-06) | 2026-11-02 | **Gäller** |
-| **07** | [AI-gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Gäller som målarkitektur; ej implementerat** |
+| **07** | [AI-gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Gäller; implementerad och deployad** |
 
 ---
 
@@ -45,7 +45,7 @@ Vi valde alternativ C för att det löser ett verkligt problem: man vet inte vad
 **MVP:n innehåller:**
 
 - Registrera, visa, ändra och ta bort råvaror med mängd och enhet.
-- Ett AI-receptförslag som tar **enbart ingredienslistan** som indata och returnerar recepttitel, använda ingredienser, tillagningssteg och uppskattad tid i minuter.
+- Ett AI-receptförslag som tar **ingredienslistan och valfria enkla preferenser** som indata och returnerar recepttitel, använda ingredienser, tillagningssteg och uppskattad tid i minuter.
 - Begripliga fel- och tomma lägen när ett giltigt recept inte går att få.
 
 **Utanför MVP:n:** mat-humör (US-06; tidigare planerat för MVP), inloggning/konton, delning i hushåll, molnsynk, inköpslista, näringsberäkning, streckkodsskanning, favoriter, recepthistorik och automatiska avdrag. Dessa ligger i backloggen.
@@ -228,7 +228,7 @@ Lokala inventarieoperationer ska fungera utan internet. Drizzle ger ett enhetlig
 <a id="beslut-07"></a>
 ## 07 — Receptgenerering via Supabase Edge Function
 
-**Datum:** 2026-11-02 · **Status:** Gäller som målarkitektur; ej implementerat
+**Datum:** 2026-11-02 · **Status:** Gäller; implementerad och deployad (v1.1 deployad 2026-11-30)
 
 > **Beslut**
 > Vid receptbegäran skickar Expo-appen **endast ingredienslistan** till en **Supabase Edge Function (Deno/TypeScript)**. Funktionen validerar indata, anropar Gemini med en **serverlagrad privat API-nyckel** och returnerar på framgång exakt fyra fält: `title`, `ingredients`, `steps`, `estimatedCookingTime`. Matförrådet lagras fortfarande bara lokalt i SQLite.

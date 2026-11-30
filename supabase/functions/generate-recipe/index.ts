@@ -1,11 +1,10 @@
-
 import {
   ApiError,
-  generateRecipe,
   isNoRecipe,
   parseRecipeRequest,
   validateRecipe,
-} from "./core.ts";
+} from "../../../shared/recipe-contract.ts";
+import { generateRecipe } from "./core.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

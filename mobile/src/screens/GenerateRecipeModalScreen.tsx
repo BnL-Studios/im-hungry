@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { DEFAULT_PREFERENCES } from "@/features/recipes/preferences";
+import { DEFAULT_PREFERENCES } from "../../../shared/recipe-contract";
 import { useGenerateRecipe } from "@/features/recipes/useGenerateRecipe";
 import RecipePreferencesForm from "./RecipePreferencesForm";
 

@@ -1,38 +1,46 @@
 import {
-  DEFAULT_PREFERENCES,
+  CUISINES,
+  MAX_COOKING_TIMES,
+  SERVINGS,
   type Cuisine,
   type RecipePreferences,
 } from "../../../../shared/recipe-contract";
 
-export { DEFAULT_PREFERENCES };
+export type PreferenceOption<T> = { value: T; label: string };
 
-type Option<T> = { value: T; label: string };
+const cuisineLabels: Record<Cuisine, string> = {
+  any: "Valfri stil",
+  swedish: "Svenskt",
+  italian: "Italienskt",
+  asian: "Asiatiskt",
+  mexican: "Mexikanskt",
+};
 
-export const cuisineOptions: Option<Cuisine>[] = [
-  { value: "any", label: "Valfri stil" },
-  { value: "swedish", label: "Svenskt" },
-  { value: "italian", label: "Italienskt" },
-  { value: "asian", label: "Asiatiskt" },
-  { value: "mexican", label: "Mexikanskt" },
-];
+const maxTimeLabels: Record<RecipePreferences["maxCookingTime"], string> = {
+  15: "15 min",
+  30: "30 min",
+  45: "45 min",
+  60: "60 min",
+};
 
-export const maxTimeOptions: Option<RecipePreferences["maxCookingTime"]>[] = [
-  { value: 15, label: "15 min" },
-  { value: 30, label: "30 min" },
-  { value: 45, label: "45 min" },
-  { value: 60, label: "60 min" },
-];
+const servingLabels: Record<RecipePreferences["servings"], string> = {
+  1: "1 portion",
+  2: "2 portioner",
+  4: "4 portioner",
+  6: "6 portioner",
+};
 
-export const servingOptions: Option<RecipePreferences["servings"]>[] = [
-  { value: 1, label: "1 portion" },
-  { value: 2, label: "2 portioner" },
-  { value: 4, label: "4 portioner" },
-  { value: 6, label: "6 portioner" },
-];
+export const cuisineOptions: PreferenceOption<Cuisine>[] = CUISINES.map(value => ({
+  value,
+  label: cuisineLabels[value],
+}));
+
+export const maxTimeOptions: PreferenceOption<RecipePreferences["maxCookingTime"]>[] =
+  MAX_COOKING_TIMES.map(value => ({ value, label: maxTimeLabels[value] }));
+
+export const servingOptions: PreferenceOption<RecipePreferences["servings"]>[] =
+  SERVINGS.map(value => ({ value, label: servingLabels[value] }));
 
 export function describePreferences(preferences: RecipePreferences): string {
-  const cuisine = cuisineOptions.find(option => option.value === preferences.cuisine)?.label;
-  const maxTime = maxTimeOptions.find(option => option.value === preferences.maxCookingTime)?.label;
-  const servings = servingOptions.find(option => option.value === preferences.servings)?.label;
-  return `${cuisine ?? "Valfri stil"} · max ${maxTime ?? `${preferences.maxCookingTime} min`} · ${servings ?? `${preferences.servings} portioner`}`;
+  return `${cuisineLabels[preferences.cuisine]} · max ${maxTimeLabels[preferences.maxCookingTime]} · ${servingLabels[preferences.servings]}`;
 }

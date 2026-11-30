@@ -53,7 +53,7 @@ Användaren kan navigera mellan **Home** och **Råvaror**, se sitt matförråd f
 4. Försök spara tomt namn, ogiltig mängd och noll/negativ mängd; visa fälten.
 5. Spara en giltig råvara (t.ex. `Mjöl`, `500`, `g`) och visa att den syns direkt i listan.
 6. Stäng och öppna appen igen och visa att råvaran finns kvar.
-7. Visa kort att datan ligger i lokal SQLite. Receptflödet byggdes senare och är i dag implementerat på branch — implementerat på branch, issue/PR-status separat (#143/#129 öppna).
+7. Visa kort att datan ligger i lokal SQLite. Receptflödet byggdes senare; #143/#129 är mergade via #150 och preferensvalen för #29–#31 ligger på `feature/us-26-27-28-recipe-preferences`.
 
 ### Frågor till läraren
 

@@ -1,5 +1,5 @@
+import { ApiError } from "../../../shared/recipe-contract.ts";
 import { handle } from "./handler.ts";
-import { ApiError } from "./core.ts";
 
 const url = "http://127.0.0.1:8787/functions/v1/generate-recipe";
 const stock = [{ id: 1, name: "Ägg", quantity: 2, unit: "qty" }];
@@ -43,7 +43,7 @@ Deno.test("demo handler validates both directions and preserves provider errors"
         throw Error("Expected invalid request");
       }
     }
-    const preferences = { cuisine: "italian", maxCookingTime: 20, servings: 4 };
+    const preferences = { cuisine: "italian", maxCookingTime: 30, servings: 4 };
     let received: unknown;
     const result = await handle(
       req({ ingredients: stock, preferences }),
@@ -61,9 +61,9 @@ Deno.test("demo handler validates both directions and preserves provider errors"
     const tooSlow = await handle(
       req({
         ingredients: stock,
-        preferences: { ...preferences, maxCookingTime: 10 },
+        preferences: { ...preferences, maxCookingTime: 15 },
       }),
-      () => Promise.resolve({ ...recipe, estimatedCookingTime: 15 }),
+      () => Promise.resolve({ ...recipe, estimatedCookingTime: 20 }),
     );
     if (tooSlow.status !== 502) throw Error("Expected rejected time limit");
     for (

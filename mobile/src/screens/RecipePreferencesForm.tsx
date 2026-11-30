@@ -8,10 +8,9 @@ import {
   cuisineOptions,
   maxTimeOptions,
   servingOptions,
+  type PreferenceOption,
 } from "@/features/recipes/preferences";
 import type { RecipePreferences } from "../../../shared/recipe-contract";
-
-type Option<T> = { value: T; label: string };
 
 interface Props {
   value: RecipePreferences;
@@ -27,7 +26,7 @@ function ChoiceRow<T extends string | number>({
   disabled,
 }: {
   title: string;
-  options: Option<T>[];
+  options: PreferenceOption<T>[];
   value: T;
   onSelect: (value: T) => void;
   disabled?: boolean;

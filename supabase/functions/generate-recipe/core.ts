@@ -1,27 +1,8 @@
-
 import {
   ApiError,
   DEFAULT_PREFERENCES,
   type Ingredient,
   type RecipePreferences,
-} from "../../../shared/recipe-contract.ts";
-
-// Keep existing imports working while the backend is refactored.
-export {
-  ApiError,
-  DEFAULT_PREFERENCES,
-  parseIngredients,
-  parsePreferences,
-  parseRecipeRequest,
-  isNoRecipe,
-  validateRecipe,
-} from "../../../shared/recipe-contract.ts";
-
-export type {
-  Ingredient,
-  Recipe,
-  RecipePreferences,
-  Unit,
 } from "../../../shared/recipe-contract.ts";
 
 // JSON schema used to guide Gemini's output.

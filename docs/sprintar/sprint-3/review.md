@@ -14,7 +14,7 @@
   Demot ska köras på riktigt, inte med skärmdumpar. Testa det innan.
 -->
 
-> **Kodstatus 2026-11-30:** #143/#129 är mergade via #150. Branchen `feature/us-26-27-28-recipe-preferences` har #29–#31 i kod: kök/stil, maxtid och portioner väljs i `/generate-recipe`, skickas med anropet och sammanfattas på `/recipe`. Ändringen är testerstad men inte manuellt verifierad med riktig Gemini. Korten är öppna på GitHub tills PR:en mergas. Mat-humör, ett nytt förslag (#25, #28) och mängder i stegen (#135) är inte implementerade.
+> **Kodstatus 2026-11-30:** #143/#129 är mergade via #150. Branchen `feature/us-26-27-28-recipe-preferences` har #29–#31 i kod: kök/stil, maxtid och portioner väljs i `/generate-recipe`, skickas med anropet och sammanfattas på `/recipe`. Den uppdaterade funktionen är deployad och receptgenerering fungerar i appen; de enskilda valen är testerstade men inte separat manuellt verifierade. Korten är öppna på GitHub tills PR:en mergas. Mat-humör, ett nytt förslag (#25, #28) och mängder i stegen (#135) är inte implementerade.
 
 **Datum:**
 **Deltagare:**
@@ -48,7 +48,7 @@
 
 <!-- I vilken ordning visar ni? Vem gör vad? Berätta det som en användares väg genom appen, inte story för story. -->
 
-Visa de delar som uppfyller [Definition of Done](../../definition-of-done.md). Planen nedan är det ursprungliga sprintmålet; nuvarande kod på branchen stöder bara receptgenerering och receptskärm.
+Visa de delar som uppfyller [Definition of Done](../../definition-of-done.md). Planen nedan är det ursprungliga sprintmålet; nuvarande kod på branchen stöder receptgenerering, receptskärm och preferensvalen för #29–#31.
 
 1. Öppna receptmodalen från fliken **Generate Recipe** i navigeringen (#143).
 2. Kontrollera att modalen använder råvarorna i lagret och att valen för kök, maxtid och portioner syns och skickas med (#29–#31); mat-humör (#25) finns inte ännu.

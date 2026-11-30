@@ -1,6 +1,6 @@
 # AI-integration — beslut och kontrakt (sprint 3)
 
-**Beslutad design:** 2026-11-19 · **Status (2026-11-30):** kontrakt v1.1 med valfria receptpreferenser, Edge Function och mobilflöde är implementerade på branchen `feature/us-26-27-28-recipe-preferences`. Grundflödet är manuellt testat i appen med riktig Gemini-nyckel; preferensvalen är testerstade men inte manuellt verifierade. #29–#31 finns i kod men är öppna på GitHub tills PR:en mergas; #135 och missbruksskydd (#138) är kvar.
+**Beslutad design:** 2026-11-19 · **Status (2026-11-30):** kontrakt v1.1 med valfria receptpreferenser, Edge Function och mobilflöde är implementerade på branchen `feature/us-26-27-28-recipe-preferences`. Den uppdaterade funktionen är deployad och receptgenerering fungerar i appen; preferensvalen är testerstade men inte separat manuellt verifierade. #29–#31 finns i kod men är öppna på GitHub tills PR:en mergas; #135 och missbruksskydd (#138) är kvar.
 
 Relaterade kort: [#125](https://github.com/BnL-Studios/im-hungry/issues/125) (design), [#127](https://github.com/BnL-Studios/im-hungry/issues/127) (modell och gratis API-åtkomst), [#128](https://github.com/BnL-Studios/im-hungry/issues/128) (integration), [#126](https://github.com/BnL-Studios/im-hungry/issues/126) (generera-sida), [#129](https://github.com/BnL-Studios/im-hungry/issues/129) (receptvy), [#29](https://github.com/BnL-Studios/im-hungry/issues/29) (US-26), [#30](https://github.com/BnL-Studios/im-hungry/issues/30) (US-27), [#31](https://github.com/BnL-Studios/im-hungry/issues/31) (US-28), [#22](https://github.com/BnL-Studios/im-hungry/issues/22) (US-05), [#23](https://github.com/BnL-Studios/im-hungry/issues/23) (US-68), [#24](https://github.com/BnL-Studios/im-hungry/issues/24) (US-67).
 
@@ -132,7 +132,7 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 - [x] **#125 — Designbeslut:** modell, gränser, ansvar, request/response, fel och valideringsstrategi dokumenterade och mergade via #132.
 - [x] **#127 — Modellval:** `gemini-3.8-flash` är designval; koden kör `gemini-3.5-flash-lite` som standard och kan sätta primär/reservmodell via env.
 - [x] **#127 — Konto:** riktiga anrop med serverlagrad nyckel ger recept i appen. Kvotgränser kan ändras och följs upp i AI Studio.
-- [x] **#128 — Kod:** Edge Function validerar indata/AI-svar och hanterar 429, timeout och fel; deployad via #140 och testad i CI.
+- [x] **#128 — Kod:** Edge Function validerar indata/AI-svar och hanterar 429, timeout och fel; grundflödet deployades via #140, v1.1 deployades 2026-11-30 och testas i CI.
 - [x] **#126 — Kod:** mobilen läser SQLite-snapshot, anropar tjänsten och visar laddning, tomt läge och fel i modalen.
 - [x] **#129 / US-68 — Kod:** `/recipe` presenterar titel, tid, råvaror och steg; mergad via #150.
 - [x] **US-05 / US-67 — Kod:** klienten läser lagret igen och avvisar ändrade/otillräckliga mängder; genereringen skriver aldrig till SQLite. Täckt av `generate.test.ts`, `view-model.test.ts` och kontraktstester.
@@ -141,11 +141,13 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 - [x] **#31 / US-28 — Kod på branch:** antal portioner väljs före generering, visas på receptskärmen och saknas aldrig i anropet.
 - [ ] **#135:** flytta mängderna in i tillagningsstegen. Inte implementerat.
 
-**Status:** dokumentet beskriver både designbeslutet och koden på feature-branchen. Issue/PR-status är separat från kodstatus.
+**Status:** dokumentet beskriver designbeslutet, koden på feature-branchen och den deployade v1.1-funktionen. Issue/PR-status är separat från kodstatus och driftstatus.
 
 ## Kör receptflödet
 
 **Hostat (normalt läge):** kopiera `mobile/.env.example` till `mobile/.env` och ange `EXPO_PUBLIC_SUPABASE_URL` samt `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Klienten bygger själv URL:en `/functions/v1/generate-recipe`; alternativt kan hela URL:en sättas med `EXPO_PUBLIC_GENERATE_RECIPE_URL`. Starta om Expo, lägg till råvaror, öppna fliken **Generate Recipe**, välj kök/stil, maxtid och portioner och tryck på **Generera recept**. Lyckat resultat visas på `/recipe` med valen sammanfattade.
+
+Deploya ändringar i Edge Function från **repots rot** med `npx supabase functions deploy generate-recipe --no-verify-jwt`. Om projektet inte är länkat, kör först `npx supabase link --project-ref <PROJECT_REF>` från roten. Att köra kommandona i `mobile/` skapar en felplacerad `mobile/supabase/.temp/linked-project.json`; ta bort den mappen och länka om från roten. Befintlig hemlighet `GEMINI_API` behålls.
 
 **Lokal demo (valfritt):** kopiera `supabase/.env.example` till `supabase/.env`, fyll i `GEMINI_API` och kör från repots rot:
 

@@ -1,6 +1,6 @@
 # Arkitektur — lokal databas och implementerad AI-gateway
 
-**Status (2026-11-25):** Datalagret och matförrådets UI är mergade till `main` (#122, #130, #141). US-03/US-04, numeriskt tangentbord och skalor fungerar. Receptflödet finns i kod på branchen `screen-and-page-for-generate-recipe`: fliken **Generate Recipe** öppnar modalen `/generate-recipe`, och ett lyckat recept visas på `/recipe`. Kontraktet delas i `shared/recipe-contract.ts`. Receptgenerering är testad med riktig Gemini-nyckel. #143/#129 är öppna på GitHub tills PR:en mergas; #135 (mängder i stegen) och #138 (auth/rate limiting) är kvar.
+**Status (2026-11-30):** Datalagret och matförrådets UI är mergade till `main` (#122, #130, #141). US-03/US-04, numeriskt tangentbord och skalor fungerar. Grundflödet med `/generate-recipe` och `/recipe` är mergat via #150; på `feature/us-26-27-28-recipe-preferences` finns också val för kök/stil, maxtid och portioner. Kontraktet delas i `shared/recipe-contract.ts`. Den uppdaterade v1.1-funktionen är deployad och receptgenerering fungerar i appen; preferensvalen är testerstade men inte separat manuellt verifierade. #29–#31 är öppna tills PR:en mergas; #135 (mängder i stegen) och #138 (auth/rate limiting) är kvar.
 
 ## Översikt
 
@@ -25,7 +25,7 @@ flowchart TD
   Edge -->|"validerat 4-fältsrecept"| Recipe[/recipe]
 ```
 
-Hela grundkedjan finns i koden och är deployad. Preferensstödet för #29–#31 finns på feature-branchen och behöver deployas. Kvar är ett medvetet modellval och missbruksskydd (#138).
+Hela kedjan finns i koden, och den uppdaterade v1.1-funktionen är deployad. Receptgenerering fungerar i appen. Kvar är ett medvetet modellval och missbruksskydd (#138).
 
 **Två olika ansvar:** SQLite lagrar *data på telefonen*. Supabase används **endast** för att köra en Edge Function som säkert anropar AI; ingen Supabase PostgreSQL-databas krävs för MVP:n.
 
@@ -90,10 +90,11 @@ mobile/
       AddIngredientScreen.tsx
       EditIngredientScreen.tsx
       GenerateRecipeModalScreen.tsx
+      RecipePreferencesForm.tsx
       GeneratedRecipeScreen.tsx
     features/
       inventory/               # Enheter, skalor, validering, repository, 4 tester
-      recipes/                 # generate, context, view-model, 2 tester
+      recipes/                 # generate, preferences, context, view-model, 2 tester
     db/
       client.ts                # Memoiserad Drizzle-instans (useDatabase)
       provider.tsx             # SQLiteProvider + migrationer vid start
@@ -113,18 +114,18 @@ Routes i `src/app/` hålls tunna: de importerar skärmar från `src/screens/` oc
 - Lista, tomt läge och felvy är implementerade mot lokal SQLite.
 - Lägga till, ändra mängd och bekräftad borttagning är implementerade med delad validering och repository-hooks.
 - Skalor räknas om och avrundas till basenheter.
-- Receptflödet har modal, laddning/fel, snapshot och re-check mot lagret; `/recipe` visar de fyra kontraktfälten.
+- Receptflödet har modal med preferensval, laddning/fel, snapshot och re-check mot lagret; `/recipe` visar de fyra kontraktfälten och valen.
 
 **Automatiskt verifierat:**
 
 - Ogiltig mängd/enhet stoppas av validering och SQLite `CHECK`-begränsningar; skalor och flyttalsavrundning täcks av egna tester.
 - Migration från tom installation och från föregående databasversion bevarar existerande data.
-- Receptkontrakt, dubblettavvisning, lagerkontroll och visningsfiltrering täcks av `generate.test.ts`, `view-model.test.ts` och Edge Function-tester.
+- Receptkontrakt, preferensvalidering, maxtid, dubblettavvisning, lagerkontroll och visningsfiltrering täcks av `generate.test.ts`, `view-model.test.ts` och Edge Function-tester.
 - Sex Vitest-testfiler / 36 tester. CI kör lint, typkontroll, Vitest och `deno test`.
 
 **Manuellt verifierat i sessionen:**
 
-- Receptgenerering med riktig Gemini-nyckel ger ett recept i appen.
+- Receptgenerering med riktig Gemini-nyckel ger ett recept i appen, även med den uppdaterade v1.1-funktionen deployad.
 
 **Att kontrollera i samband med PR-granskning:**
 
@@ -139,4 +140,4 @@ Routes i `src/app/` hålls tunna: de importerar skärmar från `src/screens/` oc
 - [MVP](mvp.md) · [Databasschema](databasschema.md) · [Sprint 1](sprintar/sprint-1/planning.md) · [Sprint 3](sprintar/sprint-3/planning.md).
 - [Expo SQLite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/) · [Drizzle / Expo SQLite](https://orm.drizzle.team/docs/sqlite/connect-expo-sqlite) · [Supabase Edge Functions](https://supabase.com/docs/guides/functions).
 
-**Senast uppdaterad:** 2026-11-25 (receptflöde med modal och egen receptskärm på feature-branch).
+**Senast uppdaterad:** 2026-11-30 (receptpreferenser på feature-branch och uppdaterad Edge Function deployad).

@@ -1,10 +1,10 @@
 import {
   ApiError,
-  generateRecipe,
   isNoRecipe,
   parseRecipeRequest,
   validateRecipe,
-} from "./core.ts";
+} from "../../../shared/recipe-contract.ts";
+import { generateRecipe } from "./core.ts";
 
 const demoOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
