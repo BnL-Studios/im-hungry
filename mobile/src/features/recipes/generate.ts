@@ -63,7 +63,7 @@ export async function generateFromInventory(
       method: "POST", headers,
       body: JSON.stringify({
         ingredients: snapshot,
-        ...(preferences.cravings?.length ? { preferences } : {}),
+        ...(preferences.cravings?.length || preferences.cuisines?.length ? { preferences } : {}),
       }), signal: controller.signal,
     });
     body = await response.json();
