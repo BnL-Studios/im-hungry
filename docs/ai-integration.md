@@ -154,9 +154,9 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 - [x] **#126 — Kod:** mobilen läser SQLite-snapshot, anropar tjänsten och visar laddning, tomt läge och fel i modalen.
 - [x] **#129 / US-68 — Kod:** `/recipe` presenterar titel, tid, råvaror och steg; mergad via #150.
 - [x] **US-05 / US-67 — Kod:** klienten läser lagret igen och avvisar ändrade/otillräckliga mängder; genereringen skriver aldrig till SQLite. Täckt av `generate.test.ts`, `view-model.test.ts` och kontraktstester.
-- [x] **#29 / US-26 — Kod på branch:** modalen har en kort lista med kök/matstil, och valet skickas till Gemini. Kortet är öppet på GitHub tills PR:en mergas.
+- [x] **#29 / US-26 — Kod:** modalen har flera valbara kök/matstilar, och valet skickas till Gemini. Grundversionen mergades via #151.
 - [x] **#30 / US-27 — Kod på branch:** maxtid väljs före generering och recept med längre tid avvisas av både Edge Function och klienten.
-- [x] **#31 / US-28 — Kod på branch:** antal portioner väljs före generering, visas på receptskärmen och saknas aldrig i anropet.
+- [x] **#31 / US-28 — Kod:** antal portioner väljs före generering, visas på receptskärmen och saknas aldrig i anropet.
 - [ ] **#135:** flytta mängderna in i tillagningsstegen. Inte implementerat.
 
 **Status:** v1.1 mergad via #151; v1.2 finns på feature-branch och behöver deployas. CI och manuell verifiering följs upp i PR:n.
