@@ -54,3 +54,22 @@ it("rejects a recipe exceeding stock even when cravings are selected", async () 
     Response.json({ ...recipe, ingredients: [{ id: 1, quantity: 121, unit: "g" }] }),
     { cravings: ["hearty"] })).rejects.toThrow("stämde inte");
 });
+
+it("sends the entire inventory when it contains more than 50 ingredients", async () => {
+  const largeStock = Array.from({ length: 300 }, (_, i) => ({
+    ...stock[0], id: i + 1, name: `Råvara ${i + 1}`,
+  }));
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(recipe));
+  await expect(generateFromInventory(() => largeStock, endpoint, send, {
+    cravings: ["fresh"],
+  })).resolves.toEqual({ recipe, snapshot: largeStock });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({
+    ingredients: largeStock, preferences: { cravings: ["fresh"] },
+  });
+});
+
+it("reports an oversized request separately from invalid inventory", async () => {
+  await expect(generateFromInventory(() => stock, endpoint, async () =>
+    Response.json({ error: { code: "REQUEST_TOO_LARGE" } }, { status: 413 }),
+  )).rejects.toThrow("Matförrådet är för stort");
+});
