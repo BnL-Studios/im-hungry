@@ -264,3 +264,38 @@ Deno.test("Large inventories retain every valid ingredient and stock validation"
     ...last, ingredients: [{ id: 300, quantity: 101, unit: "g" }],
   }, parsed.ingredients));
 });
+
+Deno.test("Cuisine preferences are optional, allowlisted and combinable with cravings", async () => {
+  const parsed = parseRecipeRequest({
+    ingredients: inventory,
+    preferences: { cuisines: ["italian", "greek"], cravings: ["fresh"] },
+  });
+  assert(parsed.preferences?.cuisines?.join(",") === "italian,greek");
+  assert(parsed.preferences?.cravings?.join(",") === "fresh");
+  assert(parseRecipeRequest({
+    ingredients: inventory, preferences: { cuisines: [] },
+  }).preferences?.cuisines?.length === 0);
+  for (const cuisines of [null, "italian", ["unknown"], ["thai", "thai"], [42]]) {
+    await expectError(async () => parseRecipeRequest({
+      ingredients: inventory, preferences: { cuisines },
+    }), "INVALID_REQUEST");
+  }
+});
+
+Deno.test("Gemini gets cuisine and craving guidance without relaxing stock rules", async () => {
+  let prompt = "";
+  await generateRecipe(inventory, {
+    preferences: { cuisines: ["italian", "greek"], cravings: ["fresh"] },
+    apiKey: "test-key",
+    model: "primary",
+    backupModel: "primary",
+    fetcher: async (_url, init) => {
+      prompt = JSON.parse(String(init.body)).contents[0].parts[0].text;
+      return geminiResponse(recipe);
+    },
+  });
+  assert(prompt.includes("Prefer these cuisines: Italian, Greek"));
+  assert(prompt.includes("bright, fresh flavours"));
+  assert(prompt.includes("Do not invent unavailable ingredients"));
+  assert(prompt.includes("do not exceed their quantities"));
+});
