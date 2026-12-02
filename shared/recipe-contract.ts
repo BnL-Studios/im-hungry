@@ -62,8 +62,7 @@ export function parseIngredients(body: unknown): Ingredient[] {
     !isObject(body) ||
     !hasKeys(body, ["ingredients"]) ||
     !Array.isArray(body.ingredients) ||
-    body.ingredients.length < 1 ||
-    body.ingredients.length > 50
+    body.ingredients.length < 1
   ) {
     throw new ApiError("INVALID_REQUEST", 400, "Invalid ingredient list.");
   }
