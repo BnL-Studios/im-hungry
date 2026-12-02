@@ -1,10 +1,13 @@
+
 import {
   ApiError,
   isNoRecipe,
   parseRecipeRequest,
   validateRecipe,
+  matchesRecipeConstraints,
+  recipeResponse,
 } from "../../../shared/recipe-contract.ts";
-import { generateRecipe } from "./core.ts";
+import { generateRecipe, readRecipeBody } from "./core.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,32 +38,23 @@ Deno.serve(async (request: Request) => {
       throw new ApiError("INVALID_REQUEST", 400, "Expected JSON.");
     }
 
-    const rawBody = await request.text();
+    const body = await readRecipeBody(request);
 
-    if (rawBody.length > 16_384) {
-      throw new ApiError("INVALID_REQUEST", 400, "Request too large.");
-    }
-
-    let body: unknown;
-
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      throw new ApiError("INVALID_REQUEST", 400, "Invalid JSON.");
-    }
-
-    const { ingredients, preferences } = parseRecipeRequest(body);
+    const { ingredients, preferences, legacyResponse } = parseRecipeRequest(body);
     const recipe = await generateRecipe(ingredients, preferences);
 
     if (isNoRecipe(recipe)) {
-      throw new ApiError("NO_RECIPE", 422, "No feasible recipe for these preferences.");
+      throw new ApiError("NO_RECIPE", 422, "No feasible recipe found.");
     }
 
-    if (!validateRecipe(recipe, ingredients, preferences)) {
+    if (!validateRecipe(recipe, ingredients)) {
       throw new ApiError("INVALID_RECIPE", 502, "Recipe failed validation.");
     }
 
-    return Response.json(recipe, { headers: corsHeaders });
+    if (!matchesRecipeConstraints(recipe, preferences)) {
+      throw new ApiError("NO_RECIPE", 422, "No recipe satisfying the requested time and servings was found.");
+    }
+    return Response.json(recipeResponse(recipe, legacyResponse), { headers: corsHeaders });
   } catch (cause) {
     if (cause instanceof ApiError) {
       return errorResponse(cause);
