@@ -68,7 +68,7 @@ export default function GenerateRecipeModalScreen() {
   const [cuisines, setCuisines] = useState<Cuisine[]>([]);
   const [cuisinePickerOpen, setCuisinePickerOpen] = useState(false);
   const [maxCookingTime, setMaxCookingTime] = useState<number>();
-  const [servings, setServings] = useState(MIN_SERVINGS);
+  const [servings, setServings] = useState<number>(MIN_SERVINGS);
   const [mealType, setMealType] = useState<MealType>();
   const [complexity, setComplexity] = useState<CookingComplexity>();
   const [choicePicker, setChoicePicker] = useState<ChoicePicker | null>(null);
