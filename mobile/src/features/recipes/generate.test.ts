@@ -73,3 +73,24 @@ it("reports an oversized request separately from invalid inventory", async () =>
     Response.json({ error: { code: "REQUEST_TOO_LARGE" } }, { status: 413 }),
   )).rejects.toThrow("Matförrådet är för stort");
 });
+
+it("sends cuisine preferences even without a craving", async () => {
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(recipe));
+  await generateFromInventory(() => stock, endpoint, send, {
+    cuisines: ["italian", "greek"],
+  });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({
+    ingredients: stock, preferences: { cuisines: ["italian", "greek"] },
+  });
+});
+
+it("combines cravings and cuisines without changing stock", async () => {
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(recipe));
+  const preferences = { cravings: ["fresh"] as const, cuisines: ["thai"] as const };
+  await expect(generateFromInventory(() => stock, endpoint, send, {
+    cravings: [...preferences.cravings], cuisines: [...preferences.cuisines],
+  })).resolves.toEqual({ recipe, snapshot: stock });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({
+    ingredients: stock, preferences,
+  });
+});
