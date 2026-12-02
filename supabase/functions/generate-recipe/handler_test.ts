@@ -72,6 +72,19 @@ Deno.test("demo handler validates both directions and preserves provider errors"
       preferences: { cravings: ["unknown"] },
     })), () => { throw Error("Provider must not be called"); });
     if (invalidPreferences.status !== 400) throw Error("Expected invalid preferences");
+    const cuisineRequest = () => request(JSON.stringify({
+      ingredients: stock,
+      preferences: { cuisines: ["italian"], cravings: ["fresh"] },
+    }));
+    const cuisineResponse = await handle(cuisineRequest(), (_inventory, options) => {
+      if (options?.preferences?.cuisines?.[0] !== "italian") throw Error("Missing cuisine");
+      if (options?.preferences?.cravings?.[0] !== "fresh") throw Error("Missing craving");
+      return Promise.resolve(recipe);
+    });
+    if (cuisineResponse.status !== 200) throw Error("Expected valid cuisine request");
+    if ((await handle(cuisineRequest(), () => Promise.resolve({
+      ...recipe, ingredients: [{ id: 1, quantity: 3, unit: "qty" }],
+    }))).status !== 502) throw Error("Cuisine cannot override inventory");
     const req = () => request(JSON.stringify({ ingredients: stock }));
     const result = await handle(req(), () => Promise.resolve(recipe));
     if (
