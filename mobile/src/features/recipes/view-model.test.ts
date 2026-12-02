@@ -16,12 +16,18 @@ const result: RecipeResult = {
     steps: ["Stek riset.", "Blanda i ägget."],
     estimatedCookingTime: 15,
   },
+  preferences: {
+    cuisine: "any",
+    maxCookingTime: 30,
+    servings: 2,
+  },
 };
 
 it("visar de fyra fälten med namn från snapshoten", () => {
   expect(toRecipeView(result)).toEqual({
     title: "Stekt kokt ris med ägg",
     timeMinutes: 15,
+    summary: "Valfri stil · max 30 min · 2 portioner",
     ingredients: [
       { id: 1, text: "Kokt ris · 200 g" },
       { id: 2, text: "Ägg · 2 st" },

@@ -80,11 +80,11 @@ Receptflödet ligger som delkort under US-05 (#22). Korten nedan är de som fakt
 | [#123](https://github.com/BnL-Studios/im-hungry/issues/123) | Nummertangentbord för mängd i add-ingredient | US-02 (förbättring) | Leo |
 | [#124](https://github.com/BnL-Studios/im-hungry/issues/124) | Extra enhetsknappar i add-ingredient | US-36 (Could) | Leo |
 
-**Kodstatus 2026-11-25:** alla fyra korten är mergeade via #130/#141 — numeriskt tangentbord, skalor (mg/g/kg, ml/dl/L, st/dussin) som avrundas och sparas i basenheter, ändra mängd och borttagning med bekräftelse. `main` har fem Vitest-testfiler (31 tester); feature-branchen har sex filer / 34 tester och CI-jobben finns i `ci.yml`.
+**Historisk kodstatus 2026-11-25:** alla fyra korten är mergeade via #130/#141 — numeriskt tangentbord, skalor (mg/g/kg, ml/dl/L, st/dussin) som avrundas och sparas i basenheter, ändra mängd och borttagning med bekräftelse. `main` hade fem Vitest-testfiler (31 tester); feature-branchen hade sex filer / 34 tester. Uppdaterat läge finns i uppföljningen 2026-11-30 nedan.
 
-**Kapacitetsrisk (uppdaterad):** inventory-spåret är levererat och riktig Gemini-generering är verifierad. Återstående risk är PR/merge för #143/#129 samt #138 (auth/rate limiting).
+**Historisk kapacitetsrisk 2026-11-25:** inventory-spåret var levererat och riktig Gemini-generering verifierad. Då återstod PR/merge för #143/#129 samt #138 (auth/rate limiting).
 
-**Kvar att lösa:** GitHub är inte synkat med koden för #22, #23, #24, #143 och #129. #24 saknar fortfarande ett eget implementationskort och #23 är inte explicit kopplad till #129 — bekräfta kopplingen när korten stängs.
+**Historiskt att lösa 2026-11-25:** GitHub var inte synkat med koden för #22, #23, #24, #143 och #129. #24 saknade ett eget implementationskort och #23 var inte explicit kopplad till #129.
 
 *MVP-ändring 2026-11-19:* US-06 (välja mat-humör) flyttas till **Should/efter MVP**. Den ingår inte i sprint 2:s receptbegäran, som skickar endast ingredienslistan och returnerar `title`, `ingredients`, `steps` och `estimatedCookingTime`. Se [kontrakt v1](../../ai-integration.md).
 
@@ -94,7 +94,7 @@ Receptflödet ligger som delkort under US-05 (#22). Korten nedan är de som fakt
 
 - **Stor scope (historisk risk):** fem kort för receptflödet plus två inventory-stories och två sidokort på fem dagar för två utvecklare. Inventory och receptkod är levererade; kvar är granskning/merge och GitHub-städning.
 - **AI-modell/konto:** `gemini-3.8-flash` är designval och `gemini-3.5-flash-lite` är kodens standard enligt [AI-designen](../../ai-integration.md). Riktiga anrop fungerar med serverhemligheten `GEMINI_API`; kvot och modellåtkomst följs upp i AI Studio. #125/#127/#128 är stängda.
-- **Ny infrastruktur:** `supabase/functions/generate-recipe/` finns och är deployad (#140, #142); kontraktet (**enbart `ingredients` in, fyra fält ut**) delas med mobilen via `shared/recipe-contract.ts`. Riktiga anrop ger recept i appen.
+- **Ny infrastruktur:** `supabase/functions/generate-recipe/` finns och är deployad (#140, #142); kontraktet delas med mobilen via `shared/recipe-contract.ts`. Grundflödet hade `ingredients` in och fyra fält ut; v1.1 tillåter dessutom validerade preferenser. Riktiga anrop ger recept i appen.
 - **Kvalitet/säkerhet:** svar får inte föreslå recept som kräver mer/andra råvaror än lagret. Kontraktet avvisar dubbla ID:n och fel enheter; klienten läser lagret igen och receptvyn filtrerar ogiltiga rader. Täckt av tester och manuell körning med riktig modell. #138 (auth/rate limiting) är öppen.
 - **Fyra kort hos Leo (klara):** #26, #27, #123 och #124 är stängda och mergeade. #123/#124 var förbättringar utanför sprintmålet.
 - **US-67 utan delkort:** #24 ligger nu i Sprint Backlog men har inget implementationskort. Fel-, timeout- och tomt-lager-flöden riskerar att bli bortglömda; lägg dem explicit i PR:en för #126 (eller skapa ett delkort).
@@ -122,6 +122,6 @@ Ursprungligt förslag från planning 2026-11-17 — en historisk plan, inte en l
 - **PR 2/3:** samma `repository.ts` och `IngredientsScreen.tsx` — gör dem sekventiellt.
 - **Fallback:** #123/#124 är nu implementerade tillsammans med #26/#27 i samma lokala kod; om granskningen drar ut på tiden prioriteras inventory-PR:erna före receptspåret.
 
-**Uppföljning 2026-11-25:** [API-kontrakt v1](../../ai-integration.md) är implementerat i hela kedjan och mergat via #140–#142. På feature-branchen finns generering i modalen `/generate-recipe` och receptvyn på `/recipe`; riktig Gemini-generering är testad i appen med hemligheten `GEMINI_API`. **Sprintmålet är inte DoD-klart förrän PR:en för #143/#129 är granskad och mergad** och #22/#23/#24/#129 är uppdaterade på GitHub. #135 och #138 måste lösas innan hela sprint 3-scopen kan kallas klar.
+**Uppföljning 2026-11-30:** [API-kontrakt v1.1](../../ai-integration.md) bygger vidare på det som mergades via #140–#142. Generering i modalen `/generate-recipe` och receptvyn på `/recipe` är mergade via #150; riktig Gemini-generering är testad i appen med hemligheten `GEMINI_API`. På `feature/us-26-27-28-recipe-preferences` skickas även validerade preferenser för #29–#31. #135 och #138 måste lösas innan hela sprint 3-scopen kan kallas klar.
 
-**Senast uppdaterad:** 2026-11-25 (status synkad med koden; historisk planering behållen).
+**Senast uppdaterad:** 2026-11-30 (status synkad med koden; historisk planering behållen).

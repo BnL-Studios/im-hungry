@@ -15,7 +15,7 @@
 **Deltagare:** Benjamin Simmons, Leo Spenner
 **Leds av:** Benjamin Simmons (Scrum Master)
 
-> **Status (2026-11-25):** Retron har inte dokumenterats här. Fyll i underlaget nedan tillsammans; koden är implementerad på branch, issue/PR-status separat (#143/#129 öppna, #135 ej implementerat).
+> **Status (uppföljt 2026-11-30):** Retron har inte dokumenterats här. Fyll i underlaget nedan tillsammans. Historiskt läge 2026-11-25: receptkoden låg på feature-branch; #143/#129 mergades senare via #150. #135 är fortfarande inte implementerat.
 
 ## Förra retrons åtgärder
 
@@ -50,4 +50,4 @@
 
 -
 
-**Senast uppdaterad:** 2026-11-25 (status korrigerad; retroinnehåll kvar som [ ]).
+**Senast uppdaterad:** 2026-11-30 (status korrigerad; retroinnehåll kvar som [ ]).

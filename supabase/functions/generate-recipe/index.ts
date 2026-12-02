@@ -1,11 +1,10 @@
-
 import {
   ApiError,
-  generateRecipe,
   isNoRecipe,
-  parseIngredients,
+  parseRecipeRequest,
   validateRecipe,
-} from "./core.ts";
+} from "../../../shared/recipe-contract.ts";
+import { generateRecipe } from "./core.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,14 +49,14 @@ Deno.serve(async (request: Request) => {
       throw new ApiError("INVALID_REQUEST", 400, "Invalid JSON.");
     }
 
-    const ingredients = parseIngredients(body);
-    const recipe = await generateRecipe(ingredients);
+    const { ingredients, preferences } = parseRecipeRequest(body);
+    const recipe = await generateRecipe(ingredients, preferences);
 
     if (isNoRecipe(recipe)) {
-      throw new ApiError("NO_RECIPE", 422, "No feasible recipe found.");
+      throw new ApiError("NO_RECIPE", 422, "No feasible recipe for these preferences.");
     }
 
-    if (!validateRecipe(recipe, ingredients)) {
+    if (!validateRecipe(recipe, ingredients, preferences)) {
       throw new ApiError("INVALID_RECIPE", 502, "Recipe failed validation.");
     }
 

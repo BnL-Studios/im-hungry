@@ -2,7 +2,7 @@
 
 Expo/React Native-projektet för [I'm Hungry!](../README.md).
 
-**Status (2026-11-25):** Matförrådet läses från lokal SQLite; ändring/borttagning och skalor är mergade via #130/#141. Flikarna är **Hem**, **Generate Recipe** och **Råvaror**; Generate öppnar modalen `/generate-recipe` och ett lyckat recept visas på `/recipe`. Klienten i `features/recipes/generate.ts` anropar en deployad Supabase Edge Function med [kontrakt v1](../docs/ai-integration.md) från `shared/recipe-contract.ts`. Riktig generering är testad i appen; endpointen saknar ännu auth/rate limiting (#138). Koden ligger på branchen `screen-and-page-for-generate-recipe`; #143/#129 är öppna på GitHub tills PR:en mergas. 6 Vitest-testfiler, 34 tester.
+**Status (2026-11-30):** Matförrådet läses från lokal SQLite; ändring/borttagning och skalor är mergade via #130/#141. Flikarna är **Hem**, **Generate Recipe** och **Råvaror**; Generate öppnar modalen `/generate-recipe` och ett lyckat recept visas på `/recipe`. Grundflödet är mergat via #150. Modalens val för kök/stil, maxtid och portioner finns på branchen `feature/us-26-27-28-recipe-preferences`. Den uppdaterade v1.1-funktionen är deployad och receptgenerering fungerar i appen; valen är testerstade men inte separat manuellt verifierade. Klienten i `features/recipes/generate.ts` anropar Supabase Edge Function med [kontrakt v1.1](../docs/ai-integration.md) från `shared/recipe-contract.ts`. Endpointen saknar ännu auth/rate limiting (#138). #29–#31 är öppna på GitHub tills PR:en mergas. 6 Vitest-testfiler, 36 tester.
 
 ## Starta utvecklingsmiljön
 
@@ -35,8 +35,9 @@ src/
     IngredientsScreen.tsx      # Lista, ändra, ta bort med bekräftelse
     AddIngredientScreen.tsx    # Formulär för ny råvara + skalväljare
     EditIngredientScreen.tsx   # Formulär för ny mängd
-    GenerateRecipeModalScreen.tsx  # Inställningsyta + genereringsknapp
-    GeneratedRecipeScreen.tsx  # De fyra kontraktfälten + empty state
+    GenerateRecipeModalScreen.tsx  # Preferensval + genereringsknapp
+    RecipePreferencesForm.tsx  # Knappar för kök, maxtid och portioner
+    GeneratedRecipeScreen.tsx  # De fyra kontraktfälten + val + empty state
   features/
     inventory/
       units.ts                 # g, ml, qty; qty visas som st
@@ -46,6 +47,7 @@ src/
       *.test.ts                # Vitest (4 filer)
     recipes/
       generate.ts              # Snapshot, anrop och re-check mot lagret
+      preferences.ts           # Valalternativ och sammanfattning
       recipe-context.tsx       # In-memory RecipeResult mellan modal och receptvy
       useGenerateRecipe.ts     # Laddning/fel för modalen
       view-model.ts            # Filtrerar giltiga råvaror för visning
@@ -67,7 +69,7 @@ Routes i `src/app/` hålls tunna och importerar skärmar och logik från `src/sc
 - **Lägga till:** `AddIngredientScreen` använder numeriskt tangentbord, validerar med `parseIngredientInput` och sparar med `useAddIngredient`. Ingen SQL och ingen duplicerad validering i skärmen.
 - **Ändra och ta bort:** `EditIngredientScreen` validerar med `parseQuantityInput` och skriver med `useUpdateIngredient`. Borttagning sker via `useRemoveIngredient` först efter bekräftelse (`Alert.alert` på native, `window.confirm` på webb).
 - **Migrationer:** Drizzle Kit-genererade, versionshanterade filer i `drizzle/`. De körs vid appstart innan databasfrågor utförs.
-- **Recept:** Vid receptbegäran skickas **ingredienserna** (ID, namn, mängd, basenhet) via HTTPS till den deployade **Supabase Edge Function** `generate-recipe`, som anropar Gemini med serverhemligheten `GEMINI_API`. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. Vid framgång returneras exakt fyra toppnivåfält: `title`, `ingredients`, `steps` och `estimatedCookingTime` (minuter). Klienten validerar svaret mot snapshoten, läser lagret igen och filtrerar bort råvaror utan giltigt namn/positiv mängd innan visning på `/recipe`. Mat-humör tillkommer efter MVP och ingår inte i request v1. Se [kontrakt v1, fel och validering](../docs/ai-integration.md).
+- **Recept:** Vid receptbegäran skickas **ingredienserna** (ID, namn, mängd, basenhet) och validerade preferenser (`cuisine`, `maxCookingTime`, `servings`) via HTTPS till **Supabase Edge Function** `generate-recipe`, som anropar Gemini med serverhemligheten `GEMINI_API`. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. Vid framgång returneras exakt fyra toppnivåfält: `title`, `ingredients`, `steps` och `estimatedCookingTime` (minuter, högst vald maxtid). Klienten validerar svaret mot snapshoten, läser lagret igen och filtrerar bort råvaror utan giltigt namn/positiv mängd innan visning på `/recipe`. Mat-humör tillkommer senare och ingår inte i requesten. Se [kontrakt v1.1, fel och validering](../docs/ai-integration.md).
 - **Enheter och skalor:** `g`, `ml` och `qty` (visas som `st`). `scales.ts` erbjuder mg/g/kg, ml/dl/L och st/dussin och räknar om med flyttalsavrundning innan värdet sparas i basenhet. Databasen stoppar mängder som inte är positiva och enheter utanför listan.
 
 ## Flödet för att lägga till en råvara
@@ -109,9 +111,9 @@ npx expo install --check  # visa SDK-avvikande paket
 - `scales.test.ts` testar skalomvandling till basenheter och flyttalsavrundning.
 - `units.test.ts` testar enheter och formatering (`qty` → `st`).
 - `migrations.test.ts` kör de riktiga SQL-migrationerna mot en temporär SQLite-databas och kontrollerar att `CHECK`-begränsningarna stoppar ogiltiga rader.
-- `features/recipes/generate.test.ts` testar att klienten skickar endast `ingredients`, väljer endpoint och mappar HTTP-fel till användarmeddelanden.
-- `features/recipes/view-model.test.ts` testar att receptvyn bara visar råvaror med giltigt namn och positiv mängd.
+- `features/recipes/generate.test.ts` testar att klienten skickar `ingredients` och validerade preferenser, väljer endpoint och mappar HTTP-fel till användarmeddelanden.
+- `features/recipes/view-model.test.ts` testar att receptvyn visar preferenssammanfattningen och bara råvaror med giltigt namn och positiv mängd.
 
-Totalt 6 testfiler / 34 tester. CI kör även `deno test` för Edge Function. Lägg aldrig hemliga API-nycklar i Expo-miljövariabler som skickas till appen, särskilt inte `EXPO_PUBLIC_*`.
+Totalt 6 testfiler / 36 tester. CI kör även `deno test` för Edge Function. Lägg aldrig hemliga API-nycklar i Expo-miljövariabler som skickas till appen, särskilt inte `EXPO_PUBLIC_*`.
 
-**Senast uppdaterad:** 2026-11-25 (receptflöde med modal och egen receptskärm på feature-branch).
+**Senast uppdaterad:** 2026-11-30 (receptpreferenser på feature-branch och uppdaterad Edge Function deployad).

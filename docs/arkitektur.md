@@ -1,6 +1,6 @@
 # Arkitektur — lokal databas och implementerad AI-gateway
 
-**Status (2026-11-25):** Datalagret och matförrådets UI är mergade till `main` (#122, #130, #141). US-03/US-04, numeriskt tangentbord och skalor fungerar. Receptflödet finns i kod på branchen `screen-and-page-for-generate-recipe`: fliken **Generate Recipe** öppnar modalen `/generate-recipe`, och ett lyckat recept visas på `/recipe`. Kontraktet delas i `shared/recipe-contract.ts`. Receptgenerering är testad med riktig Gemini-nyckel. #143/#129 är öppna på GitHub tills PR:en mergas; #135 (mängder i stegen) och #138 (auth/rate limiting) är kvar.
+**Status (2026-11-30):** Datalagret och matförrådets UI är mergade till `main` (#122, #130, #141). US-03/US-04, numeriskt tangentbord och skalor fungerar. Grundflödet med `/generate-recipe` och `/recipe` är mergat via #150; på `feature/us-26-27-28-recipe-preferences` finns också val för kök/stil, maxtid och portioner. Kontraktet delas i `shared/recipe-contract.ts`. Den uppdaterade v1.1-funktionen är deployad och receptgenerering fungerar i appen; preferensvalen är testerstade men inte separat manuellt verifierade. #29–#31 är öppna tills PR:en mergas; #135 (mängder i stegen) och #138 (auth/rate limiting) är kvar.
 
 ## Översikt
 
@@ -19,13 +19,13 @@ flowchart TD
     R --> DB
     DB -->|"ändringshändelse"| R
   end
-  S -->|"HTTPS: endast ingredients"| Edge[Supabase Edge Function - deployad, Deno/TypeScript]
+  S -->|"HTTPS: ingredients + valfria preferenser"| Edge[Supabase Edge Function - Deno/TypeScript]
   Edge -->|"GEMINI_API som serverhemlighet"| AI[Gemini - standard gemini-3.5-flash-lite]
   AI -->|"strukturerat recept"| Edge
   Edge -->|"validerat 4-fältsrecept"| Recipe[/recipe]
 ```
 
-Hela kedjan finns i koden och är deployad. Kvar är ett medvetet modellval och missbruksskydd (#138).
+Hela kedjan finns i koden, och den uppdaterade v1.1-funktionen är deployad. Receptgenerering fungerar i appen. Kvar är ett medvetet modellval och missbruksskydd (#138).
 
 **Två olika ansvar:** SQLite lagrar *data på telefonen*. Supabase används **endast** för att köra en Edge Function som säkert anropar AI; ingen Supabase PostgreSQL-databas krävs för MVP:n.
 
@@ -49,10 +49,10 @@ Implementerat i sprint 1–2:
 
 ## 2. Receptbegäran: implementerad och deployad
 
-**Beslut 2026-11-19:** `gemini-3.8-flash` är designvalet. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. API-request v1 innehåller **endast `ingredients`**, och lyckat svar innehåller exakt **`title`, `ingredients`, `steps`, `estimatedCookingTime`**. Se [AI-integrationsdesignen och kontrakt v1](ai-integration.md) för JSON-fält, basenheter (`g`, `ml`, `qty`), felkoder och mängdkontroll. Flödet fungerar så här:
+**Beslut 2026-11-19, utökat 2026-11-30:** `gemini-3.8-flash` är designvalet. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. API-request v1.1 innehåller `ingredients` och valfria `preferences` (`cuisine`, `maxCookingTime`, `servings`), medan lyckat svar fortfarande innehåller exakt **`title`, `ingredients`, `steps`, `estimatedCookingTime`**. Se [AI-integrationsdesignen och kontrakt v1.1](ai-integration.md) för JSON-fält, basenheter (`g`, `ml`, `qty`), felkoder och mängdkontroll. Flödet fungerar så här:
 
-1. Användaren trycker på fliken **Generate Recipe**, som öppnar modalen `/generate-recipe`; inga preferensval krävs i MVP.
-2. Mobilappen hämtar ett **ögonblicksutdrag** ur lokal SQLite. **Endast ingredienslistan** (ID, namn, mängd och basenhet) skickas över HTTPS.
+1. Användaren trycker på fliken **Generate Recipe**, som öppnar modalen `/generate-recipe` med val för kök/stil, maxtid och portioner.
+2. Mobilappen hämtar ett **ögonblicksutdrag** ur lokal SQLite. Ingredienslistan (ID, namn, mängd och basenhet) och de validerade preferenserna skickas över HTTPS.
 3. Supabase Edge Function (Deno/TypeScript) validerar indata, begränsar tillåtna fält och rimlig storlek och anropar AI-leverantören med API-nyckel från serverlagrad hemlighet.
 4. Funktionen validerar AI-svarets struktur och grundläggande receptbegränsningar. Den skickar tillbaka ett JSON-resultat eller ett tydligt fel (t.ex. timeout, tjänsten otillgänglig, kvot nådd).
 5. Appen validerar att föreslagna ingredienser refererar till **befintliga inventory-ID:n med korrekta basenheter och tillgängliga mängder per unikt ID**, först mot snapshoten och sedan mot aktuellt lager om något hunnit ändras. Dubblett-ID avvisas. Om receptet inte är giltigt visas en begriplig fel-/alternativvy. Ingenting dras automatiskt från lagret.
@@ -64,8 +64,8 @@ Implementerat i sprint 1–2:
 - **Aldrig:** Lägg en privat Gemini/OpenAI-nyckel i React Native-kod, Git, apppaketet eller `EXPO_PUBLIC_*`.
 - **Serverhemligheter:** Lagra AI-nyckeln via Supabases hantering av Edge Function-secrets.
 - **Ingen inloggning i MVP:n:** funktionen är i dagsläget deployad och anropsbar utan användarautentisering. En publik/`verify_jwt = false`-konfiguration är **inte** ett missbruksskydd; #138 (auth, rate limiting, övervakning) är öppen. Begränsa exponeringen tills skydden finns. En publik/anon-nyckel i appen är inte hemlig.
-- **Indatavalidering:** Begränsa antal råvaror, namn- och textlängder samt mängder; avvisa oväntade fält och osäkert stora anrop. Request v1 har inget `mood`-fält.
-- **Svar:** Begär strukturerat JSON från Gemini och validera mot [kontrakt v1](ai-integration.md). Kontrollera ID, enhet och mängd per unikt ID mot lagerdata; modellens resultat är opålitligt tills det verifierats.
+- **Indatavalidering:** Begränsa antal råvaror, namn- och textlängder samt mängder; avvisa oväntade fält och osäkert stora anrop. Preferenser kommer från fasta listor; requesten har inget `mood`-fält eller fritextfält för stilar.
+- **Svar:** Begär strukturerat JSON från Gemini och validera mot [kontrakt v1.1](ai-integration.md). Kontrollera ID, enhet och mängd per unikt ID mot lagerdata samt att tiden högst är vald maxtid; modellens resultat är opålitligt tills det verifierats.
 - **Dataminimering:** Skicka inte identitet, enhets-ID eller andra personuppgifter för receptbegäran när det inte behövs.
 - **Offline-fel:** Visa tydligt när AI-funktionen inte kan nås. Matförrådet ska fortsätta fungera.
 
@@ -90,16 +90,17 @@ mobile/
       AddIngredientScreen.tsx
       EditIngredientScreen.tsx
       GenerateRecipeModalScreen.tsx
+      RecipePreferencesForm.tsx
       GeneratedRecipeScreen.tsx
     features/
       inventory/               # Enheter, skalor, validering, repository, 4 tester
-      recipes/                 # generate, context, view-model, 2 tester
+      recipes/                 # generate, preferences, context, view-model, 2 tester
     db/
       client.ts                # Memoiserad Drizzle-instans (useDatabase)
       provider.tsx             # SQLiteProvider + migrationer vid start
       schema.ts                # Drizzle-schema (sanningskälla)
   drizzle/                     # Genererade SQL-migrationer och metadata
-shared/recipe-contract.ts      # API-kontrakt v1, delat med servern
+shared/recipe-contract.ts      # API-kontrakt v1.1, delat med servern
 supabase/functions/
   generate-recipe/             # Deployad Deno-funktion: index.ts, handler.ts, core.ts, tester
 ```
@@ -113,18 +114,18 @@ Routes i `src/app/` hålls tunna: de importerar skärmar från `src/screens/` oc
 - Lista, tomt läge och felvy är implementerade mot lokal SQLite.
 - Lägga till, ändra mängd och bekräftad borttagning är implementerade med delad validering och repository-hooks.
 - Skalor räknas om och avrundas till basenheter.
-- Receptflödet har modal, laddning/fel, snapshot och re-check mot lagret; `/recipe` visar de fyra kontraktfälten.
+- Receptflödet har modal med preferensval, laddning/fel, snapshot och re-check mot lagret; `/recipe` visar de fyra kontraktfälten och valen.
 
 **Automatiskt verifierat:**
 
 - Ogiltig mängd/enhet stoppas av validering och SQLite `CHECK`-begränsningar; skalor och flyttalsavrundning täcks av egna tester.
 - Migration från tom installation och från föregående databasversion bevarar existerande data.
-- Receptkontrakt, dubblettavvisning, lagerkontroll och visningsfiltrering täcks av `generate.test.ts`, `view-model.test.ts` och Edge Function-tester.
-- Sex Vitest-testfiler / 34 tester. CI kör lint, typkontroll, Vitest och `deno test`.
+- Receptkontrakt, preferensvalidering, maxtid, dubblettavvisning, lagerkontroll och visningsfiltrering täcks av `generate.test.ts`, `view-model.test.ts` och Edge Function-tester.
+- Sex Vitest-testfiler / 36 tester. CI kör lint, typkontroll, Vitest och `deno test`.
 
 **Manuellt verifierat i sessionen:**
 
-- Receptgenerering med riktig Gemini-nyckel ger ett recept i appen.
+- Receptgenerering med riktig Gemini-nyckel ger ett recept i appen, även med den uppdaterade v1.1-funktionen deployad.
 
 **Att kontrollera i samband med PR-granskning:**
 
@@ -139,4 +140,4 @@ Routes i `src/app/` hålls tunna: de importerar skärmar från `src/screens/` oc
 - [MVP](mvp.md) · [Databasschema](databasschema.md) · [Sprint 1](sprintar/sprint-1/planning.md) · [Sprint 3](sprintar/sprint-3/planning.md).
 - [Expo SQLite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/) · [Drizzle / Expo SQLite](https://orm.drizzle.team/docs/sqlite/connect-expo-sqlite) · [Supabase Edge Functions](https://supabase.com/docs/guides/functions).
 
-**Senast uppdaterad:** 2026-11-25 (receptflöde med modal och egen receptskärm på feature-branch).
+**Senast uppdaterad:** 2026-11-30 (receptpreferenser på feature-branch och uppdaterad Edge Function deployad).

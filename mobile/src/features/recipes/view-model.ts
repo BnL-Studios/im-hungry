@@ -1,5 +1,6 @@
 import { formatQuantity } from "@/features/inventory/units";
 import type { RecipeResult } from "./generate";
+import { describePreferences } from "./preferences";
 
 export interface RecipeIngredientRow {
   id: number;
@@ -9,6 +10,7 @@ export interface RecipeIngredientRow {
 export interface RecipeView {
   title: string;
   timeMinutes: number;
+  summary: string;
   ingredients: RecipeIngredientRow[];
   steps: string[];
 }
@@ -26,6 +28,7 @@ export function toRecipeView(result: RecipeResult | null | undefined): RecipeVie
   return {
     title: recipe.title,
     timeMinutes: recipe.estimatedCookingTime,
+    summary: describePreferences(result.preferences),
     ingredients: recipe.ingredients.flatMap(({ id, quantity, unit }) => {
       const name = names.get(id);
       if (!name || !Number.isFinite(quantity) || quantity <= 0) return [];

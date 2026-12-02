@@ -1,5 +1,5 @@
+import { ApiError } from "../../../shared/recipe-contract.ts";
 import { handle } from "./handler.ts";
-import { ApiError } from "./core.ts";
 
 const url = "http://127.0.0.1:8787/functions/v1/generate-recipe";
 const stock = [{ id: 1, name: "Ägg", quantity: 2, unit: "qty" }];
@@ -15,6 +15,7 @@ const request = (body: string, origin = "http://localhost:8081") =>
     headers: { "Content-Type": "application/json", Origin: origin },
     body,
   });
+const req = (body: unknown = { ingredients: stock }) => request(JSON.stringify(body));
 
 Deno.test("demo handler validates both directions and preserves provider errors", async () => {
   const previous = Deno.env.get("RECIPE_LOCAL_DEMO");
@@ -27,17 +28,44 @@ Deno.test("demo handler validates both directions and preserves provider errors"
     if ((await handle(request("{}", "https://example.com"))).status !== 403) {
       throw Error("Expected forbidden origin");
     }
-    for (const body of ["{", "x".repeat(17000), "{}"]) {
+    for (
+      const body of [
+        "{",
+        "x".repeat(17000),
+        "{}",
+        JSON.stringify({
+          ingredients: stock,
+          preferences: { cuisine: "unknown", maxCookingTime: 30, servings: 2 },
+        }),
+      ]
+    ) {
       if ((await handle(request(body))).status !== 400) {
         throw Error("Expected invalid request");
       }
     }
-    const req = () => request(JSON.stringify({ ingredients: stock }));
-    const result = await handle(req(), () => Promise.resolve(recipe));
+    const preferences = { cuisine: "italian", maxCookingTime: 30, servings: 4 };
+    let received: unknown;
+    const result = await handle(
+      req({ ingredients: stock, preferences }),
+      (_ingredients, selected) => {
+        received = selected;
+        return Promise.resolve(recipe);
+      },
+    );
     if (
       result.status !== 200 ||
-      JSON.stringify(await result.json()) !== JSON.stringify(recipe)
-    ) throw Error("Expected validated response");
+      JSON.stringify(await result.json()) !== JSON.stringify(recipe) ||
+      JSON.stringify(received) !== JSON.stringify(preferences)
+    ) throw Error("Expected validated response with preferences");
+
+    const tooSlow = await handle(
+      req({
+        ingredients: stock,
+        preferences: { ...preferences, maxCookingTime: 15 },
+      }),
+      () => Promise.resolve({ ...recipe, estimatedCookingTime: 20 }),
+    );
+    if (tooSlow.status !== 502) throw Error("Expected rejected time limit");
     for (
       const [generate, status] of [
         [() => Promise.resolve({ ...recipe, steps: [] }), 502],

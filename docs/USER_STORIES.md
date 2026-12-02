@@ -3,9 +3,9 @@
 > **Product goal:** Help home cooks answer *“What can I make with what I already have?”* quickly and reliably.  
 > **MVP definition:** [`mvp.md`](mvp.md)<br>
 > **Current delivery scope:** Two-person Scrum course; `Won't` means *not this time*, not rejected forever.  
-> **Updated:** 2026-11-25 (MVP flow implemented; live AI call verified on the feature branch)
+> **Updated:** 2026-11-30 (MVP flow implemented; v1.1 Edge Function deployed; live AI call verified)
 
-> **Status 2026-11-25:** US-01–US-04 (inventory) are merged to `main` (#122, #130, #141). The AI flow from #140–#142 is implemented on `screen-and-page-for-generate-recipe` with a `/generate-recipe` modal and a separate `/recipe` screen: US-05 (generation), US-68 (recipe view) and US-67 (errors/no-recipe) are present in code. A real Gemini call has produced a recipe in the app. Issues #22, #23, #24, #143 and #129 are still open on GitHub until the PR is merged; #125–#128 are closed. #135 (amounts in the steps) and #138 (auth/rate limiting) remain open. The backlog below remains the full product scope, not a status list.
+> **Status 2026-11-30:** US-01–US-04 (inventory) are merged to `main` (#122, #130, #141). The AI flow from #140–#142 is merged via #150 with a `/generate-recipe` modal and a separate `/recipe` screen: US-05 (generation), US-68 (recipe view) and US-67 (errors/no-recipe) are in `main`. A real Gemini call has produced a recipe in the app. On `feature/us-26-27-28-recipe-preferences`, US-26/US-27/US-28 add cuisine, maximum time and servings to contract v1.1; the updated Edge Function is deployed and those issues remain open until PR merge. #135 (amounts in the steps) and #138 (auth/rate limiting) remain open. The backlog below remains the full product scope, not a status list.
 
 ## Priority and size overview
 

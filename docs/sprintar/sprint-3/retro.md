@@ -11,7 +11,7 @@
   Skriv ärligt. Det här är bra underlag för er individuella reflektion.
 -->
 
-> **Kodstatus 2026-11-25:** Retron är ännu inte genomförd. På `screen-and-page-for-generate-recipe` finns #143/#129 i kod (modal + egen receptskärm, testad med riktig Gemini), men korten är öppna tills PR:en mergas. #25, #28–#31 och #135 saknas.
+> **Kodstatus 2026-11-30:** Retron är ännu inte genomförd. #143/#129 är mergade via #150. På `feature/us-26-27-28-recipe-preferences` finns #29–#31 i kod (kök, maxtid och portioner), men korten är öppna tills PR:en mergas. #25, #28 och #135 saknas.
 
 **Datum:**
 **Deltagare:**

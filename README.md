@@ -4,20 +4,20 @@
 
 Projektet byggs av **BnL Studios** inom en Scrum-kurs. Det är under utveckling, inte en färdig app.
 
-> **Aktuellt läge (2026-11-25):** Appen är en React Native-app med Expo SDK 58, TypeScript och Expo Router. Matförrådet lagras **lokalt på telefonen** med **SQLite och Drizzle ORM** och kan visas, läggas till, ändras och tas bort. Flikarna är **Hem**, **Generate Recipe** och **Råvaror**; Generate öppnar modalen `/generate-recipe` och ett lyckat recept visas på `/recipe`. Receptflödet använder en **deployad Supabase Edge Function** och ett kontrakt som delas mellan mobil och server i `shared/recipe-contract.ts`. Receptgenerering är manuellt testad med riktig Gemini-nyckel. Koden ligger på branchen `screen-and-page-for-generate-recipe`; #143/#129 är öppna på GitHub tills PR:en mergas. Funktionen saknar auth/rate limiting (#138). Supabase används inte som matförrådsdatabas.
+> **Aktuellt läge (2026-11-30):** Appen är en React Native-app med Expo SDK 58, TypeScript och Expo Router. Matförrådet lagras **lokalt på telefonen** med **SQLite och Drizzle ORM** och kan visas, läggas till, ändras och tas bort. Flikarna är **Hem**, **Generate Recipe** och **Råvaror**; Generate öppnar modalen `/generate-recipe` och ett lyckat recept visas på `/recipe`. Grundflödet är mergat via #150. På `feature/us-26-27-28-recipe-preferences` finns dessutom val för kök/stil, maxtid och portioner i kontrakt v1.1. Den uppdaterade Edge Functionen är deployad och receptgenerering fungerar i appen; de nya valen är testerstade men inte separat manuellt verifierade. Funktionen saknar auth/rate limiting (#138). Supabase används inte som matförrådsdatabas.
 
 ## Mål och MVP
 
 Målgrupp: studenter och andra som ofta har råvaror hemma men svårt att bestämma vad de kan laga med just de mängderna.
 
-| Ingår i MVP:n | Hur det ska fungera | Status (2026-11-25) |
+| Ingår i MVP:n | Hur det ska fungera | Status (2026-11-30) |
 |---|---|---|
 | Matförråd | Visa, lägga till, korrigera och ta bort råvaror med mängd och enhet. | Implementerat (US-01–US-04). Skalor räknas om till basenheterna g/ml/st. |
 | Lokal lagring | Inventariet finns kvar efter omstart och kan hanteras utan internet. | Implementerat med Expo SQLite + Drizzle. |
-| Ett receptförslag | Skicka en begäran till Edge Function och visa ett AI-genererat recept utifrån råvarorna som finns. | Implementerat (#140–#142): modalen skickar endast `ingredients` och validerar svaret mot snapshot och aktuellt saldo. Riktigt AI-anrop är testat i appen. |
+| Ett receptförslag | Skicka en begäran till Edge Function och visa ett AI-genererat recept utifrån råvarorna som finns. | Implementerat (#140–#142, #29–#31 på feature-branch): modalen skickar `ingredients` och validerade preferenser samt validerar svaret mot snapshot och aktuellt saldo. Riktigt AI-anrop är testat i appen. |
 | Resultat och fel | Visa recepttitel, tid, ingredienser, mängder och steg, eller ett begripligt felmeddelande. | Implementerat på `/recipe`: titel, tid, ingredienser och numrerade steg samt laddnings-, fel- och tom-lägen i modalen. |
 
-Utanför MVP:n: mat-humör, val av kök, användarkonton, molnsynkronisering, favoriter, recepthistorik, automatiska avdrag ur matförrådet, avancerade preferenser, inköpslistor och streckkodsskanning. **Inventariet fungerar offline; receptgenerering kräver internet.** Lokal data synkroniseras inte mellan enheter och kan förloras vid avinstallation.
+Utanför MVP:n: mat-humör, användarkonton, molnsynkronisering, favoriter, recepthistorik, automatiska avdrag ur matförrådet, avancerade preferenser utöver kök/maxtid/portioner, inköpslistor och streckkodsskanning. **Inventariet fungerar offline; receptgenerering kräver internet.** Lokal data synkroniseras inte mellan enheter och kan förloras vid avinstallation.
 
 Se [MVP](docs/mvp.md), [Product Backlog](docs/USER_STORIES.md), [sprint 1](docs/sprintar/sprint-1/planning.md), [sprint 2](docs/sprintar/sprint-2/planning.md), [sprint 3](docs/sprintar/sprint-3/planning.md) och [AI-integrationsdesignen](docs/ai-integration.md).
 
@@ -26,13 +26,13 @@ Se [MVP](docs/mvp.md), [Product Backlog](docs/USER_STORIES.md), [sprint 1](docs/
 | Del | Val | Status |
 |---|---|---|
 | Mobilapp | React Native, Expo SDK 58, TypeScript och Expo Router | Implementerad i `mobile/` |
-| Navigation | Tre flikar: Hem, Generate Recipe och Råvaror; `add-ingredient`, `edit-ingredient` och `/generate-recipe` som modaler samt `/recipe` som egen skärm | Implementerad på branchen |
+| Navigation | Tre flikar: Hem, Generate Recipe och Råvaror; `add-ingredient`, `edit-ingredient` och `/generate-recipe` som modaler samt `/recipe` som egen skärm | Implementerad |
 | Lokal databas | Expo SQLite | Implementerad |
 | ORM och migrationer | Drizzle ORM + Drizzle Kit | Implementerade; två migrationer |
 | Matförrådets UI | Lista från SQLite, lägga till/ändra/ta bort, skalor, validering och fel/empty-state | Implementerat (PR #122 + sprint 2) |
-| Recept-gateway | Supabase Edge Functions (Deno/TypeScript); [API-kontrakt v1](docs/ai-integration.md) med endast ingredienslista in och fyra receptfält ut | Implementerad och deployad (#140, #142); kontraktet ligger i `shared/recipe-contract.ts` |
+| Recept-gateway | Supabase Edge Functions (Deno/TypeScript); [API-kontrakt v1.1](docs/ai-integration.md) med ingredienslista + valfria preferenser in och fyra receptfält ut | Uppdaterad funktion deployad (#29–#31 på feature-branch); kontraktet ligger i `shared/recipe-contract.ts` |
 | AI-tjänst | `gemini-3.5-flash-lite` som kodstandard; `gemini-3.8-flash` är designvalet och kan sättas med `GEMINI_MODEL` | Edge Function anropar Gemini med serverhemligheten `GEMINI_API`; `GEMINI_BACKUP_MODEL` är valfritt. Riktiga anrop ger recept i appen. |
-| Test | Vitest: validering, skalor, enheter, migrationer, receptklient och receptvy | 6 testfiler, 34 tester |
+| Test | Vitest: validering, skalor, enheter, migrationer, receptklient och receptvy | 6 testfiler, 36 tester |
 | CI | GitHub Actions: mobilapp, Edge Function och Supabase Preview | Jobben finns i `ci.yml`; status för den uppdaterade branchen kontrolleras i PR-granskningen |
 | Process | Scrum, trunk-based development, granskade PR:er, squash merge | Dokumenterat |
 
@@ -44,13 +44,13 @@ flowchart TD
       DB[(Lokal SQLite)]
       App --> Logic --> DB
     end
-    App -->|"HTTPS: endast ingredients"| Edge[Supabase Edge Function - deployad]
+    App -->|"HTTPS: ingredients + valfria preferenser"| Edge[Supabase Edge Function]
     Edge -->|"GEMINI_API som serverhemlighet"| AI[Gemini - standard gemini-3.5-flash-lite]
     AI -->|"strukturerat recept"| Edge
     Edge -->|"validerat 4-fältsrecept"| App[/recipe]
 ```
 
-Hela kedjan är implementerad och deployad, och riktig generering är testad i appen. Kvar är auth/rate limiting (#138) och ett medvetet modellval.
+Hela kedjan är implementerad, och den uppdaterade v1.1-funktionen är deployad. Riktig generering fungerar i appen. Kvar är auth/rate limiting (#138) och ett medvetet modellval.
 
 **Viktig säkerhetsgräns:** API-nyckeln (`GEMINI_API`) ligger bara som hemlighet i Edge Function, aldrig i appen. Funktionens indata och AI-svar valideras. Funktionen är i dagsläget publik utan användarautentisering eller rate limiting (#138 är öppen); begränsa missbruk och kostnader innan bred publicering. Klienten kontrollerar receptets mängder mot sitt lokala inventarie; funktionens begäran är inte bevis för vad som faktiskt är lagrat på telefonen.
 
@@ -86,10 +86,10 @@ Testfilerna ligger i `mobile/src/features/`:
 - `inventory/scales.test.ts` testar skalornas omvandling till basenheter och flyttalsavrundning.
 - `inventory/units.test.ts` testar enheter och formatering.
 - `inventory/migrations.test.ts` kör de riktiga SQL-migrationerna mot en temporär SQLite-databas och kontrollerar att `CHECK`-begränsningarna stoppar ogiltiga rader.
-- `recipes/generate.test.ts` testar receptklientens anrop, endpoint-validering och felhantering.
-- `recipes/view-model.test.ts` testar att receptvyn bara visar råvaror med giltigt namn och positiv mängd.
+- `recipes/generate.test.ts` testar receptklientens anrop, preferenser, endpoint-validering och felhantering.
+- `recipes/view-model.test.ts` testar att receptvyn visar valen och bara råvaror med giltigt namn och positiv mängd.
 
-Totalt 6 testfiler / 34 tester. [GitHub Actions-CI](.github/workflows/ci.yml) kör vid PR och push till `main` tre jobs: `Mobile (Node 22)` (installation, Expo-konfiguration, lint, typkontroll och Vitest), `Recipe Edge Function` (`deno test`) och `Supabase Preview`.
+Totalt 6 testfiler / 36 tester. [GitHub Actions-CI](.github/workflows/ci.yml) kör vid PR och push till `main` tre jobs: `Mobile (Node 22)` (installation, Expo-konfiguration, lint, typkontroll och Vitest), `Recipe Edge Function` (`deno test`) och `Supabase Preview`.
 
 **Branch protection:** kontrollerna heter **Mobile (Node 22)**, **Recipe Edge Function** och **Supabase Preview**. Om branch protection fortfarande kräver den gamla kontrollen **Backend (Java 21)** måste en GitHub-administratör byta till de nya kontrollerna. Detta sker inte automatiskt.
 
@@ -97,20 +97,20 @@ Totalt 6 testfiler / 34 tester. [GitHub Actions-CI](.github/workflows/ci.yml) k�
 
 ## Aktuellt läge
 
-Läge 2026-11-25 (sprint 3, feature-branchen `screen-and-page-for-generate-recipe` ovanpå `main`):
+Läge 2026-11-30 (sprint 3, feature-branchen `feature/us-26-27-28-recipe-preferences` ovanpå `main`):
 
 - Flikarna **Hem**, **Generate Recipe** och **Råvaror**; `add-ingredient`, `edit-ingredient` och `/generate-recipe` öppnas som modaler, och `/recipe` är en egen skärm.
 - Startsidan visar **Im hungry** och tre instruktionssteg.
 - Råvarulistan läser från lokal SQLite via Drizzle och `useLiveQuery`; lägga till, ändra mängd och ta bort med bekräftelse fungerar.
 - Två Drizzle-migrationer med `CHECK`-begränsningar för positiv mängd och tillåtna enheter.
-- Generate-fliken öppnar modalen: snapshot → Edge Function → validering mot nuvarande saldo → `/recipe`. Tomt lager, nätverksfel och timeout visas som svenska meddelanden i modalen. Inget skrivs tillbaka till förrådet.
-- `shared/recipe-contract.ts` används av både mobilapp och Edge Function; 6 Vitest-testfiler (34 tester). CI-jobben finns i `ci.yml`.
+- Generate-fliken öppnar modalen med val för kök/stil, maxtid och portioner: snapshot → Edge Function → validering mot nuvarande saldo → `/recipe`. Tomt lager, nätverksfel och timeout visas som svenska meddelanden i modalen. Inget skrivs tillbaka till förrådet.
+- `shared/recipe-contract.ts` används av både mobilapp och Edge Function; 6 Vitest-testfiler (36 tester). CI-jobben finns i `ci.yml`.
 
 Återstår innan PR:en kan mergas:
 
-- PR-granskning/merge för #143 och #129 samt kontroll av GitHub Actions på den uppdaterade branchen.
+- PR-granskning/merge för #29–#31 samt kontroll av GitHub Actions på den uppdaterade branchen.
 - Auth/rate limiting (#138) innan endpointen exponeras bredare.
-- Uppdatera boarden: #22, #23, #24, #143 och #129 är öppna trots att koden finns. #135 (mängder i stegen) är inte implementerat. Mat-humör (US-06) skjuts upp till efter MVP.
+- Kontrollera boardstatus för #29–#31. #135 (mängder i stegen) är inte implementerat. Mat-humör (#25) och ett nytt förslag (#28) skjuts upp.
 
 **Legacy:** Spring Boot-koden är borttagen. Ingen Java-server eller molndatabas behövs för matförrådet i målarkitekturen.
 
@@ -145,7 +145,7 @@ im-hungry/
 │   │   ├── features/recipes/        # generate, context, view-model + tester
 │   │   └── db/                      # Drizzle-schema, client, provider
 │   └── ...
-├── shared/recipe-contract.ts        # API-kontrakt v1, delat med Edge Function
+├── shared/recipe-contract.ts        # API-kontrakt v1.1, delat med Edge Function
 ├── supabase/functions/generate-recipe/  # Deno: index.ts, core.ts, tester
 ├── docs/
 │   ├── arkitektur.md                # Lokal SQLite + implementerad Edge Function
@@ -186,7 +186,7 @@ Vi använder kortlivade branches från `main`, pull requests, minst en annan per
 | [MVP](docs/mvp.md) | Omfattning och avgränsningar |
 | [Product Backlog](docs/USER_STORIES.md) | User stories och acceptanskriterier |
 | [Arkitektur](docs/arkitektur.md) | Ansvar, dataflöden, AI-gateway och säkerhet |
-| [AI-integrationsdesign](docs/ai-integration.md) | Modellval, gratisnivå, ingredients-request, fyra receptfält, felkoder, validering och implementeringsstatus |
+| [AI-integrationsdesign](docs/ai-integration.md) | Modellval, gratisnivå, request med valfria preferenser, fyra receptfält, felkoder, validering och implementeringsstatus |
 | [Databasschema](docs/databasschema.md) · [DBML](docs/databasschema.dbml) | Lokal SQLite-modell |
 | [Beslutslogg](docs/beslutslogg.md) | Tidigare och gällande teknikbeslut |
 | [Git-arbetsflöde](docs/git-workflow.md) | Branches, PR, CI och squash merge |
@@ -195,4 +195,4 @@ Vi använder kortlivade branches från `main`, pull requests, minst en annan per
 | [Sprintdokumentation](docs/sprintar/) | Planning, standup, review, retro |
 | [Individuella reflektioner](docs/reflektioner/) | Kursreflektioner |
 
-**Senast uppdaterad:** 2026-11-25 (receptflöde implementerat på feature-branch; sprint 3 pågår).
+**Senast uppdaterad:** 2026-11-30 (receptpreferenser på feature-branch; sprint 3 pågår).

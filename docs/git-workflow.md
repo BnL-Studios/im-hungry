@@ -54,7 +54,7 @@ CI-workflowen [`ci.yml`](../.github/workflows/ci.yml) kör på **Node 22** och g
 2. Validerar att `package.json` har `expo`/`expo-router` och att `app.json` är giltig JSON.
 3. `npm run lint` (`expo lint`).
 4. `npx tsc --noEmit`.
-5. `npm test` (Vitest: validering, skalor, enheter, riktiga SQL-migrationer, receptklient och receptvy — 6 filer / 34 tester).
+5. `npm test` (Vitest: validering, skalor, enheter, riktiga SQL-migrationer, receptklient och receptvy — 6 filer / 36 tester).
 
 Dessutom kör CI `Recipe Edge Function` (`deno test`) och `Supabase Preview`. Jobben var gröna på `b6e14b6` (2026-11-23); status för den uppdaterade feature-branchen kontrolleras i PR-granskningen.
 
@@ -62,7 +62,7 @@ Dessutom kör CI `Recipe Edge Function` (`deno test`) och `Supabase Preview`. Jo
 
 **Branch protection:** PR #104 är mergad och legacy-Spring Boot är borttagen. CI-kontrollerna heter **Mobile (Node 22)**, **Recipe Edge Function** och **Supabase Preview**. Om branch protection fortfarande kräver den gamla kontrollen **Backend (Java 21)** måste en GitHub-administratör byta till de nya kontrollerna. Annars kan PR-merge blockeras trots grön ny CI. GitHub-inställningen uppdateras **inte** automatiskt av `ci.yml`.
 
-**Aktuell feature-branch:** `screen-and-page-for-generate-recipe` innehåller genereringsmodalen `/generate-recipe` och receptskärmen `/recipe`. #143 och #129 är öppna på GitHub trots koden — kod på branch, issue/PR-status separat; #135 är inte implementerat.
+**Aktuell feature-branch:** `feature/us-26-27-28-recipe-preferences` innehåller val för kök/stil, maxtid och portioner i `/generate-recipe`; grundflödet med `/generate-recipe` och `/recipe` är mergat via #150. #29–#31 är öppna på GitHub tills PR:en mergas; den uppdaterade Edge Functionen är deployad. #135 är inte implementerat.
 
 ## Kodgranskning
 
@@ -84,4 +84,4 @@ Dessutom kör CI `Recipe Edge Function` (`deno test`) och `Supabase Preview`. Jo
 
 Följ upp branchlivslängd, väntetid på PR-granskning och CI-problem vid retrospektivet.
 
-**Senast uppdaterad:** 2026-11-25 (receptflöde med modal och egen skärm på feature-branch).
+**Senast uppdaterad:** 2026-11-30 (receptpreferenser på feature-branch; uppdaterad Edge Function deployad).

@@ -23,13 +23,13 @@
 
 > Efter sprinten ska användaren kunna hålla matförrådet korrekt (ändra mängd/ta bort råvara) och påbörja/få ett första fungerande receptflöde från lagret: begära ett AI-förslag (US-05), läsa ett komplett recept (US-68) och förstå när inget giltigt recept kan erbjudas (US-67).
 
-**Uppnåddes sprintmålet?** Delvis — receptflödet är implementerat på branch och manuellt E2E-testat av användaren mot riktig Gemini, men #143/#129 är öppna på GitHub och #135 är inte implementerat (implementerat på branch, issue/PR-status separat).
+**Uppnåddes sprintmålet? (läge 2026-11-25):** Delvis — receptflödet var implementerat på branch och manuellt E2E-testat av användaren mot riktig Gemini, men #143/#129 var öppna på GitHub och #135 var inte implementerat. #143/#129 mergades senare via #150.
 
 ### Blev klart
 
 > Enligt DoD krävs granskad PR och merge till `main`. Tabellen nedan skiljer därför på kod på branch och mergat läge; markera inte något som DoD-klart utan verifierad PR/merge.
 
-> **Kodstatus 2026-11-25:** inventory (US-01–US-04) och receptkedjan US-05/US-67/US-68 finns på `main` via #122, #130 och #140–#142. På `screen-and-page-for-generate-recipe` är receptflödet ombyggt till modalen `/generate-recipe` och skärmen `/recipe`. Riktig Gemini-generering är testad i appen med hemligheten `GEMINI_API`; lokala tsc/lint/Vitest är gröna. #22/#23/#24/#143/#129 är öppna på GitHub trots implementerad kod, och #138 (auth/rate limiting) är öppen.
+> **Historisk kodstatus 2026-11-25:** inventory (US-01–US-04) och receptkedjan US-05/US-67/US-68 fanns på `main` via #122, #130 och #140–#142. På `screen-and-page-for-generate-recipe` var receptflödet ombyggt till modalen `/generate-recipe` och skärmen `/recipe`. Riktig Gemini-generering var testad i appen med hemligheten `GEMINI_API`; lokala tsc/lint/Vitest var gröna. #143/#129 mergades senare via #150; aktuellt läge finns i [sprint 3](../../sprintar/sprint-3/review.md).
 
 | Issue | Story | Visas av |
 |---|---|---|
@@ -39,7 +39,7 @@
 
 | Issue | Story | Varför inte klar | Vad händer med den? |
 |---|---|---|---|
-| #143 / #129 | Receptflödet (kod finns på branch) | GitHub-issues fortfarande öppna; PR/merge inte verifierad här | Implementerat på branch, issue/PR-status separat |
+| #143 / #129 | Receptflödet (läge 2026-11-25) | Då öppna på GitHub; mergades senare via #150 | Historiskt läge, issue/PR-status separat |
 | #135 | Mängder i tillagningsstegen | Inte implementerat | Öppet kort; mängder ska in i stegen |
 
 ### Demoplan
@@ -60,7 +60,7 @@
 
 ## Del 2: Efter reviewn
 
-> Sprinten avslutades 2026-11-20. Fyll på om reviewns feedback saknas; receptflödet är implementerat på branch, issue/PR-status separat (#143/#129 öppna, #135 ej implementerat).
+> Sprinten avslutades 2026-11-20. Fyll på om reviewns feedback saknas. Historiskt läge 2026-11-25: receptflödet var implementerat på branch; #143/#129 mergades senare via #150 och #135 är inte implementerat.
 
 ### Feedback
 

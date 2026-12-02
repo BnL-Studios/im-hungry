@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useDatabase } from "@/db/client";
 import { readInventory } from "@/features/inventory/repository";
+import type { RecipePreferences } from "../../../../shared/recipe-contract";
 import { generateFromInventory } from "./generate";
 import { useRecipeContext } from "./recipe-context";
 
@@ -12,13 +13,13 @@ export function useGenerateRecipe() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function generate(): Promise<boolean> {
+  async function generate(preferences: RecipePreferences): Promise<boolean> {
     if (pending.current) return false;
     pending.current = true;
     setLoading(true);
     setError("");
     try {
-      save(await generateFromInventory(() => readInventory(db)));
+      save(await generateFromInventory(() => readInventory(db), preferences));
       return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Kunde inte generera recept.");
