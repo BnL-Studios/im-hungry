@@ -4,6 +4,7 @@ import {
   generateRecipe,
   isNoRecipe,
   parseRecipeRequest,
+  readRecipeBody,
   validateRecipe,
 } from "./core.ts";
 
@@ -36,19 +37,7 @@ Deno.serve(async (request: Request) => {
       throw new ApiError("INVALID_REQUEST", 400, "Expected JSON.");
     }
 
-    const rawBody = await request.text();
-
-    if (rawBody.length > 16_384) {
-      throw new ApiError("INVALID_REQUEST", 400, "Request too large.");
-    }
-
-    let body: unknown;
-
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      throw new ApiError("INVALID_REQUEST", 400, "Invalid JSON.");
-    }
+    const body = await readRecipeBody(request);
 
     const { ingredients, preferences } = parseRecipeRequest(body);
     const recipe = await generateRecipe(ingredients, { preferences });
