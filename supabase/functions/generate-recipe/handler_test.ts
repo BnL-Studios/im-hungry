@@ -85,6 +85,26 @@ Deno.test("demo handler validates both directions and preserves provider errors"
     if ((await handle(cuisineRequest(), () => Promise.resolve({
       ...recipe, ingredients: [{ id: 1, quantity: 3, unit: "qty" }],
     }))).status !== 502) throw Error("Cuisine cannot override inventory");
+    const settings = { maxCookingTime: 15, servings: 2, mealType: "lunch", complexity: "simple" };
+    const settingsRequest = () => request(JSON.stringify({ ingredients: stock, preferences: settings }));
+    const settingsResponse = await handle(settingsRequest(), (_inventory, options) => {
+      if (JSON.stringify(options?.preferences) !== JSON.stringify(settings)) throw Error("Missing settings");
+      return Promise.resolve({ ...recipe, servings: 2 });
+    });
+    if (settingsResponse.status !== 200) throw Error("Expected matching recipe");
+    for (const value of [
+      { ...recipe, servings: 2, estimatedCookingTime: 16 },
+      { ...recipe, servings: 1 },
+      recipe,
+      { title: "", ingredients: [], steps: [], estimatedCookingTime: 0, servings: 0 },
+    ]) {
+      const response = await handle(settingsRequest(), () => Promise.resolve(value));
+      if (response.status !== 422) throw Error("Expected no feasible recipe");
+    }
+    const insufficientStock = await handle(settingsRequest(), () => Promise.resolve({
+      ...recipe, servings: 2, ingredients: [{ id: 1, quantity: 3, unit: "qty" }],
+    }));
+    if (insufficientStock.status !== 502) throw Error("Expected stock rejection");
     const req = () => request(JSON.stringify({ ingredients: stock }));
     const result = await handle(req(), () => Promise.resolve(recipe));
     if (
