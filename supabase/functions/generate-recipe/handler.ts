@@ -5,6 +5,7 @@ import {
   parseRecipeRequest,
   readRecipeBody,
   validateRecipe,
+  matchesRecipeConstraints,
 } from "./core.ts";
 
 const demoOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -49,6 +50,9 @@ export async function handle(request: Request, generate = generateRecipe) {
     }
     if (!validateRecipe(recipe, inventory)) {
       throw new ApiError("INVALID_RECIPE", 502, "Invalid recipe.");
+    }
+    if (!matchesRecipeConstraints(recipe, preferences)) {
+      throw new ApiError("NO_RECIPE", 422, "No recipe satisfying the requested time and servings was found.");
     }
     return Response.json(recipe, { headers });
   } catch (cause) {
