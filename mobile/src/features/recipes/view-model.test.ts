@@ -15,9 +15,10 @@ const result: RecipeResult = {
     ],
     steps: ["Stek riset.", "Blanda i ägget."],
     estimatedCookingTime: 15,
+    servings: 2,
   },
   preferences: {
-    cuisine: "any",
+    cuisines: [],
     maxCookingTime: 30,
     servings: 2,
   },
@@ -27,7 +28,7 @@ it("visar de fyra fälten med namn från snapshoten", () => {
   expect(toRecipeView(result)).toEqual({
     title: "Stekt kokt ris med ägg",
     timeMinutes: 15,
-    summary: "Valfri stil · max 30 min · 2 portioner",
+    summary: "max 30 min · 2 portioner",
     ingredients: [
       { id: 1, text: "Kokt ris · 200 g" },
       { id: 2, text: "Ägg · 2 st" },
@@ -56,4 +57,18 @@ it("döljer råvaror utan namn i snapshoten eller med ogiltig mängd", () => {
 
 it("ger inget recept när inget har genererats", () => {
   expect(toRecipeView(null)).toBeNull();
+});
+
+it("visar önskemål och bekräftat portionsantal, utan att skala mängderna", () => {
+  const selected = toRecipeView({ ...result,
+    preferences: { cravings: ["fresh"], cuisines: ["thai"], mealType: "lunch", complexity: "simple", servings: 4 },
+    recipe: { ...result.recipe, servings: 4 },
+  });
+  expect(selected?.summary).toBe("Fräscht · Thailändskt · Lunch · Enkelt · 4 portioner");
+  expect(selected?.ingredients).toEqual(toRecipeView(result)?.ingredients);
+});
+
+it("visar inte önskat portionsantal som om det vore bekräftat", () => {
+  const recipe = { ...result.recipe, servings: undefined };
+  expect(toRecipeView({ ...result, recipe })?.summary).toBe("max 30 min");
 });
