@@ -56,6 +56,8 @@ flowchart TD
 
 Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `name` (1–80 tecken), positivt ändligt `quantity` och `unit` (`g`, `ml` eller `qty`; i användargränssnittet visas `qty` som `st`). Begäran måste innehålla minst en råvara; det finns ingen fast övre gräns för antal råvaror. Hela matförrådet skickas utan att kapa listan. Både hostad funktion och lokal demo begränsar requestens storlek till 256 KiB (UTF-8) för att undvika orimligt stora anrop. Avvisa okända toppnivåfält, dubblett-ID och otillåtna enheter. US-06 lägger till det valfria objektet `preferences`, exempelvis `"preferences": { "cravings": ["comforting", "spicy"] }`. Tillåtna värden är `comforting`, `fresh`, `hearty`, `light`, `indulgent`, `spicy`, `sweet` och `adventurous`. Utelämnad eller tom lista betyder Överraska mig. Okända värden, dubbletter och okända preferensfält avvisas med HTTP 400. Äldre anrop med enbart `ingredients` fungerar fortfarande.
 
+US-26 lägger till `preferences.cuisines`, en valfri lista med ett eller flera kök: `swedish`, `italian`, `french`, `greek`, `mexican`, `indian`, `thai`, `japanese`, `chinese`, `korean`, `middle-eastern`. Tom eller utelämnad lista betyder alla kök. Kök och mat-humör kan kombineras; båda är önskemål och lagerreglerna går alltid först.
+
 ### Lyckat svar (HTTP 200: exakt fyra toppnivåfält)
 
 ```json
