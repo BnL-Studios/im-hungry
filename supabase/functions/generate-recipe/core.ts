@@ -21,6 +21,32 @@ export type {
   Unit,
 } from "../../../shared/recipe-contract.ts";
 
+// Bound transport size, not the number of ingredients in a household.
+export const MAX_REQUEST_BYTES = 256 * 1024;
+
+export async function readRecipeBody(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new ApiError("INVALID_REQUEST", 400, "Expected JSON.");
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length;
+    if (bytes > MAX_REQUEST_BYTES) {
+      await reader.cancel();
+      throw new ApiError("REQUEST_TOO_LARGE", 413, "Request too large.");
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  try {
+    return JSON.parse(text + decoder.decode());
+  } catch {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid JSON.");
+  }
+}
+
 // JSON schema used to guide Gemini's output.
 export const recipeSchema = {
   type: "object",
