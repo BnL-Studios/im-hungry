@@ -1,5 +1,5 @@
 import { handle } from "./handler.ts";
-import { ApiError } from "./core.ts";
+import { ApiError, MAX_REQUEST_BYTES } from "./core.ts";
 
 const url = "http://127.0.0.1:8787/functions/v1/generate-recipe";
 const stock = [{ id: 1, name: "Ägg", quantity: 2, unit: "qty" }];
@@ -27,11 +27,30 @@ Deno.test("demo handler validates both directions and preserves provider errors"
     if ((await handle(request("{}", "https://example.com"))).status !== 403) {
       throw Error("Expected forbidden origin");
     }
-    for (const body of ["{", "x".repeat(17000), "{}"]) {
+    for (const body of ["{", "{}"]) {
       if ((await handle(request(body))).status !== 400) {
         throw Error("Expected invalid request");
       }
     }
+    const tooLarge = await handle(request("x".repeat(MAX_REQUEST_BYTES + 1)), () => {
+      throw Error("Provider must not be called");
+    });
+    if (tooLarge.status !== 413) throw Error("Expected payload size rejection");
+    if ((await tooLarge.json()).error.code !== "REQUEST_TOO_LARGE") {
+      throw Error("Expected payload size error");
+    }
+    const largeStock = Array.from({ length: 300 }, (_, i) => ({
+      ...stock[0], id: i + 1, name: `Råvara ${i + 1} med ett längre namn`,
+    }));
+    const largeBody = JSON.stringify({ ingredients: largeStock });
+    if (new TextEncoder().encode(largeBody).length <= 16_384) {
+      throw Error("Fixture should exceed old size limit");
+    }
+    const largeResponse = await handle(request(largeBody), (received) => {
+      if (received.length !== largeStock.length) throw Error("Lost ingredients");
+      return Promise.resolve(recipe);
+    });
+    if (largeResponse.status !== 200) throw Error("Expected large inventory accepted");
     const moodRequest = () => request(JSON.stringify({
       ingredients: stock,
       preferences: { cravings: ["hearty", "spicy"] },
