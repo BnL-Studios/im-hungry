@@ -249,3 +249,18 @@ Deno.test("Selected cravings are soft guidance in the Gemini prompt", async () =
   assert(prompt.includes("do not exceed their quantities"));
   assert(prompt.includes(JSON.stringify(inventory)));
 });
+
+Deno.test("Large inventories retain every valid ingredient and stock validation", () => {
+  const largeStock: Ingredient[] = Array.from({ length: 300 }, (_, i) => ({
+    id: i + 1, name: `Råvara ${i + 1}`, quantity: 100, unit: "g",
+  }));
+  const parsed = parseRecipeRequest({
+    ingredients: largeStock, preferences: { cravings: ["fresh"] },
+  });
+  assert(parsed.ingredients.length === 300);
+  const last = { ...recipe, ingredients: [{ id: 300, quantity: 100, unit: "g" }] };
+  assert(validateRecipe(last, parsed.ingredients));
+  assert(!validateRecipe({
+    ...last, ingredients: [{ id: 300, quantity: 101, unit: "g" }],
+  }, parsed.ingredients));
+});
