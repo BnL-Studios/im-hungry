@@ -59,6 +59,10 @@ drizzle/                       # Genererade SQL-migrationer och metadata
 
 Routes i `src/app/` hålls tunna och importerar skärmar och logik från `src/screens/` och `src/features/`. Allt som inte är en route ska ligga utanför `src/app/`.
 
+## Native UI
+
+Vi använder native-komponenter där det är möjligt, främst Expo Router för navigation, headers, modaler och toolbars samt plattformens egna kontroller. Undvik att bygga egna kopior av systemets UI. Anpassade React Native-komponenter används när det behövs, t.ex. för korten där användaren väljer vad den är sugen på. Behåll fungerande alternativ på Android och webben.
+
 ## Arkitektur
 
 - **UI och navigation:** Expo Router + React Native/TypeScript. Tre flikar: Hem, Generate Recipe och Råvaror. Rot-layouten har en Stack med modal routes för lägg till/ändra och receptgenerering; lyckad generering navigerar till `/recipe`. Appen är låst till ljust läge (`userInterfaceStyle: "light"`).
@@ -67,7 +71,7 @@ Routes i `src/app/` hålls tunna och importerar skärmar och logik från `src/sc
 - **Lägga till:** `AddIngredientScreen` använder numeriskt tangentbord, validerar med `parseIngredientInput` och sparar med `useAddIngredient`. Ingen SQL och ingen duplicerad validering i skärmen.
 - **Ändra och ta bort:** `EditIngredientScreen` validerar med `parseQuantityInput` och skriver med `useUpdateIngredient`. Borttagning sker via `useRemoveIngredient` först efter bekräftelse (`Alert.alert` på native, `window.confirm` på webb).
 - **Migrationer:** Drizzle Kit-genererade, versionshanterade filer i `drizzle/`. De körs vid appstart innan databasfrågor utförs.
-- **Recept:** Vid receptbegäran skickas **ingredienserna** (ID, namn, mängd, basenhet) via HTTPS till den deployade **Supabase Edge Function** `generate-recipe`, som anropar Gemini med serverhemligheten `GEMINI_API`. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. Vid framgång returneras exakt fyra toppnivåfält: `title`, `ingredients`, `steps` och `estimatedCookingTime` (minuter). Klienten validerar svaret mot snapshoten, läser lagret igen och filtrerar bort råvaror utan giltigt namn/positiv mängd innan visning på `/recipe`. Mat-humör tillkommer efter MVP och ingår inte i request v1. Se [kontrakt v1, fel och validering](../docs/ai-integration.md).
+- **Recept:** Vid receptbegäran skickas **ingredienserna** (ID, namn, mängd, basenhet) via HTTPS till den deployade **Supabase Edge Function** `generate-recipe`, som anropar Gemini med serverhemligheten `GEMINI_API`. Koden defaultar till `gemini-3.5-flash-lite`; `GEMINI_MODEL` och `GEMINI_BACKUP_MODEL` kan sättas på servern. Vid framgång returneras exakt fyra toppnivåfält: `title`, `ingredients`, `steps` och `estimatedCookingTime` (minuter). Klienten validerar svaret mot snapshoten, läser lagret igen och filtrerar bort råvaror utan giltigt namn/positiv mängd innan visning på `/recipe`. Mat-humör skickas som valfria preferenser efter MVP (US-06). Se [kontrakt v1, fel och validering](../docs/ai-integration.md).
 - **Enheter och skalor:** `g`, `ml` och `qty` (visas som `st`). `scales.ts` erbjuder mg/g/kg, ml/dl/L och st/dussin och räknar om med flyttalsavrundning innan värdet sparas i basenhet. Databasen stoppar mängder som inte är positiva och enheter utanför listan.
 
 ## Flödet för att lägga till en råvara
