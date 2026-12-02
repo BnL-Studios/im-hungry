@@ -2,6 +2,7 @@ import { router, Stack } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Button,
   Platform,
   Pressable,
   ScrollView,
@@ -30,13 +31,16 @@ export default function GenerateRecipeModalScreen() {
     <View style={styles.container}>
       <Stack.Screen options={{
         headerTransparent: false,
-        headerBackVisible: Platform.OS === "web",
+        headerBackVisible: false,
+        headerRight: Platform.OS === "ios" ? undefined : () => (
+          <Button title="Stäng" disabled={loading} onPress={handleClose} />
+        ),
         gestureEnabled: !loading,
       }} />
-      {Platform.OS !== "web" && (
+      {Platform.OS === "ios" && (
         <Stack.Toolbar placement="right">
           <Stack.Toolbar.Button
-            icon={Platform.OS === "ios" ? "xmark" : undefined}
+            icon="xmark"
             accessibilityLabel="Stäng"
             disabled={loading}
             onPress={handleClose}
