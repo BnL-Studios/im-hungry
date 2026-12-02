@@ -1,6 +1,7 @@
 import {
   parseIngredients,
   validateRecipe,
+  matchesRecipeConstraints,
   type Ingredient,
   type Recipe,
   type RecipePreferences,
@@ -40,6 +41,8 @@ export async function generateFromInventory(
       "Recepttjänsten är inte konfigurerad. Kontrollera EXPO_PUBLIC_SUPABASE_URL i mobile/.env.",
     );
   }
+  const constrained = preferences.maxCookingTime !== undefined || preferences.servings !== undefined;
+  const noMatchingRecipe = "Hittade inget recept som uppfyller vald tid och portionsantal med ditt matförråd. Ändra inställningarna och försök igen.";
   const rows = await readInventory();
   if (!rows.length) throw new Error("Lägg till råvaror i matförrådet först.");
   let snapshot: Ingredient[];
@@ -63,7 +66,7 @@ export async function generateFromInventory(
       method: "POST", headers,
       body: JSON.stringify({
         ingredients: snapshot,
-        ...(preferences.cravings?.length || preferences.cuisines?.length ? { preferences } : {}),
+        ...(preferences.cravings?.length || preferences.cuisines?.length || preferences.maxCookingTime !== undefined || preferences.servings !== undefined || preferences.mealType !== undefined || preferences.complexity !== undefined ? { preferences } : {}),
       }), signal: controller.signal,
     });
     body = await response.json();
@@ -78,7 +81,7 @@ export async function generateFromInventory(
       });
 
       throw new Error(
-        messages[code] ??
+        (code === "NO_RECIPE" && constrained ? noMatchingRecipe : messages[code]) ??
           `Recepttjänsten svarade med HTTP ${response.status}${
             code ? ` (${code})` : ""
           }.`,
@@ -93,6 +96,7 @@ export async function generateFromInventory(
     clearTimeout(timer);
   }
   if (!validateRecipe(body, snapshot)) throw new Error(messages.INVALID_RECIPE);
+  if (!matchesRecipeConstraints(body, preferences)) throw new Error(noMatchingRecipe);
   const current = await readInventory();
   if (!validateRecipe(body, current) || body.ingredients.some(({ id }) =>
     current.find(item => item.id === id)?.name.trim() !== snapshot.find(item => item.id === id)?.name
