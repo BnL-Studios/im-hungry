@@ -94,3 +94,37 @@ it("combines cravings and cuisines without changing stock", async () => {
     ingredients: stock, preferences,
   });
 });
+
+it("sends all four settings together and accepts the matching recipe", async () => {
+  const preferences = { maxCookingTime: 30, servings: 2, mealType: "dinner", complexity: "simple" } as const;
+  const response = { ...recipe, servings: 2 };
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(response));
+  await expect(generateFromInventory(() => stock, endpoint, send, preferences)).resolves.toEqual({
+    recipe: response, snapshot: stock,
+  });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({ ingredients: stock, preferences });
+});
+
+it("rejects time or serving count mismatches without displaying the recipe", async () => {
+  for (const response of [
+    { ...recipe, servings: 2, estimatedCookingTime: 31 },
+    { ...recipe, servings: 1 },
+    recipe,
+  ]) {
+    await expect(generateFromInventory(() => stock, endpoint, async () => Response.json(response), {
+      maxCookingTime: 30, servings: 2,
+    })).rejects.toThrow("uppfyller");
+  }
+});
+
+it("explains when selected constraints cannot be satisfied", async () => {
+  await expect(generateFromInventory(() => stock, endpoint, async () =>
+    Response.json({ error: { code: "NO_RECIPE" } }, { status: 422 }),
+    { servings: 12 })).rejects.toThrow("uppfyller");
+});
+
+it("does not bypass inventory checks when serving count matches", async () => {
+  await expect(generateFromInventory(() => stock, endpoint, async () => Response.json({
+    ...recipe, servings: 2, ingredients: [{ id: 1, quantity: 121, unit: "g" }],
+  }), { servings: 2 })).rejects.toThrow("stämde inte");
+});
