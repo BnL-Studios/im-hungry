@@ -5,6 +5,8 @@ import {
   parseIngredients,
   parseRecipeRequest,
   validateRecipe,
+  matchesRecipeConstraints,
+  isNoRecipe,
   type Ingredient,
 } from "./core.ts";
 
@@ -298,4 +300,57 @@ Deno.test("Gemini gets cuisine and craving guidance without relaxing stock rules
   assert(prompt.includes("bright, fresh flavours"));
   assert(prompt.includes("Do not invent unavailable ingredients"));
   assert(prompt.includes("do not exceed their quantities"));
+});
+
+Deno.test("All recipe settings are parsed together, with strict bounds", async () => {
+  const preferences = {
+    cravings: ["fresh"], cuisines: ["thai"], maxCookingTime: 30,
+    servings: 2, mealType: "dinner", complexity: "simple",
+  };
+  const parsed = parseRecipeRequest({ ingredients: inventory, preferences });
+  assert(JSON.stringify(parsed.preferences) === JSON.stringify(preferences));
+  for (const invalid of [
+    { maxCookingTime: 0 }, { maxCookingTime: 481 }, { maxCookingTime: 1.5 },
+    { maxCookingTime: "30" }, { maxCookingTime: null }, { servings: 0 },
+    { servings: 13 }, { servings: 2.5 }, { servings: "2" }, { servings: null },
+    { mealType: "unknown" }, { mealType: ["lunch"] }, { complexity: "unknown" },
+    { complexity: null }, { extra: true },
+  ]) {
+    await expectError(async () => parseRecipeRequest({
+      ingredients: inventory, preferences: invalid,
+    }), "INVALID_REQUEST");
+  }
+});
+
+Deno.test("Requested constraints are checked against the actual validated response", () => {
+  const matched = { ...recipe, servings: 2 };
+  assert(validateRecipe(matched, inventory));
+  assert(matchesRecipeConstraints(matched, { servings: 2, maxCookingTime: 15 }));
+  assert(!matchesRecipeConstraints(matched, { maxCookingTime: 14 }));
+  assert(!matchesRecipeConstraints(matched, { servings: 3 }));
+  assert(validateRecipe(recipe, inventory));
+  assert(!matchesRecipeConstraints(recipe, { servings: 2 }));
+  assert(!validateRecipe({ ...matched, servings: 0 }, inventory));
+  assert(!validateRecipe({ ...matched, servings: 13 }, inventory));
+  assert(!validateRecipe({ ...matched, estimatedCookingTime: null }, inventory));
+  assert(!validateRecipe({ ...matched, ingredients: [{ id: 2, quantity: 5, unit: "qty" }] }, inventory));
+  assert(isNoRecipe({ title: "", ingredients: [], steps: [], estimatedCookingTime: 0, servings: 0 }));
+});
+
+Deno.test("Gemini gets all preferences and a conditional serving schema", async () => {
+  await generateRecipe(inventory, {
+    preferences: { maxCookingTime: 30, servings: 2, mealType: "breakfast", complexity: "effortless" },
+    apiKey: "test-key", model: "primary", backupModel: "primary",
+    fetcher: async (_url, init) => {
+      const body = JSON.parse(String(init.body));
+      const prompt = body.contents[0].parts[0].text;
+      assert(prompt.includes("at most 30 minutes"));
+      assert(prompt.includes("exactly 2 realistic servings"));
+      assert(prompt.includes("suitable for breakfast"));
+      assert(prompt.includes("minimal active effort"));
+      assert(body.generationConfig.responseJsonSchema.required.includes("servings"));
+      assert(body.generationConfig.responseJsonSchema.properties.servings.enum.join(",") === "0,2");
+      return geminiResponse({ ...recipe, servings: 2 });
+    },
+  });
 });
