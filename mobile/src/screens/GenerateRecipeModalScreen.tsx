@@ -1,9 +1,10 @@
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ComponentProps } from "react";
 import { CRAVINGS, type Craving } from "../../../shared/recipe-contract";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -49,20 +50,27 @@ export default function GenerateRecipeModalScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.heading}>Generera recept</Text>
-        <Pressable
-          accessibilityLabel="Stäng"
-          accessibilityRole="button"
-          disabled={loading}
-          onPress={handleClose}
-          style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
-        >
-          <Text style={styles.closeText}>✕</Text>
-        </Pressable>
-      </View>
+      <Stack.Screen
+        options={{
+          headerTransparent: false,
+          headerBackVisible: Platform.OS === "web",
+          gestureEnabled: !loading,
+        }}
+      />
+      {Platform.OS !== "web" && (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Button
+            icon={Platform.OS === "ios" ? "xmark" : undefined}
+            accessibilityLabel="Stäng"
+            disabled={loading}
+            onPress={handleClose}
+          >
+            Stäng
+          </Stack.Toolbar.Button>
+        </Stack.Toolbar>
+      )}
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Text style={styles.intro}>
           Hitta något gott att laga med det du har hemma.
         </Text>
@@ -126,17 +134,7 @@ export default function GenerateRecipeModalScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  heading: { fontSize: 24, fontWeight: "bold" },
-  close: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  closeText: { fontSize: 20, color: "#475569" },
+  scroll: { flex: 1 },
   content: { padding: 24, gap: 16 },
   intro: { fontSize: 16, color: "#334155" },
   preferences: { gap: 8 },
