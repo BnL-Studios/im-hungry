@@ -29,7 +29,7 @@ export default function GeneratedRecipeScreen() {
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <Text style={styles.title}>{view.title}</Text>
-      <Text style={styles.time}>⏱ {view.timeMinutes} min</Text>
+      <Text style={styles.time}>⏱ {view.timeMinutes} min{view.servings !== undefined ? ` · ${view.servings} ${view.servings === 1 ? "portion" : "portioner"}` : ""}</Text>
 
       <Text style={styles.section}>Ingredienser</Text>
       {view.ingredients.map(({ id, text }) => (
