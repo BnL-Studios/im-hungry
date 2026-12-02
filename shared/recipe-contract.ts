@@ -14,8 +14,16 @@ export const CRAVINGS = [
 
 export type Craving = typeof CRAVINGS[number];
 
+export const CUISINES = [
+  "swedish", "italian", "french", "greek", "mexican", "indian",
+  "thai", "japanese", "chinese", "korean", "middle-eastern",
+] as const;
+
+export type Cuisine = typeof CUISINES[number];
+
 export type RecipePreferences = {
   cravings?: Craving[];
+  cuisines?: Cuisine[];
 };
 
 export type RecipeRequest = {
@@ -114,22 +122,34 @@ export function parseRecipeRequest(body: unknown): RecipeRequest {
   if (!("preferences" in body)) return { ingredients };
 
   const preferences = body.preferences;
-  if (!isObject(preferences) || !Object.keys(preferences).every(key => key === "cravings")) {
+  if (!isObject(preferences) || !Object.keys(preferences).every(key => key === "cravings" || key === "cuisines")) {
     throw new ApiError("INVALID_REQUEST", 400, "Invalid recipe preferences.");
   }
-  if (!("cravings" in preferences)) return { ingredients, preferences: {} };
 
-  const cravings = preferences.cravings;
-  if (
-    !Array.isArray(cravings) ||
-    cravings.length > CRAVINGS.length ||
-    !cravings.every(value => CRAVINGS.some(craving => craving === value)) ||
-    new Set(cravings).size !== cravings.length
-  ) {
-    throw new ApiError("INVALID_REQUEST", 400, "Invalid cravings.");
+  const result: RecipePreferences = {};
+  if ("cravings" in preferences) {
+    result.cravings = parseSelections(preferences.cravings, CRAVINGS, "cravings");
   }
+  if ("cuisines" in preferences) {
+    result.cuisines = parseSelections(preferences.cuisines, CUISINES, "cuisines");
+  }
+  return { ingredients, preferences: result };
+}
 
-  return { ingredients, preferences: { cravings: cravings as Craving[] } };
+function parseSelections<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  label: string,
+): T[] {
+  if (
+    !Array.isArray(value) ||
+    value.length > allowed.length ||
+    !value.every(item => allowed.some(option => option === item)) ||
+    new Set(value).size !== value.length
+  ) {
+    throw new ApiError("INVALID_REQUEST", 400, `Invalid ${label}.`);
+  }
+  return value as T[];
 }
 
 export function isNoRecipe(value: unknown): boolean {
