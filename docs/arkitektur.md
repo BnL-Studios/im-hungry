@@ -125,7 +125,7 @@ Routes i `src/app/` hålls tunna: de importerar skärmar från `src/screens/` oc
 
 **Manuellt verifierat i sessionen:**
 
-- Receptgenerering med riktig Gemini-nyckel ger ett recept i appen, även med den uppdaterade v1.1-funktionen deployad.
+- Receptgenerering med riktig Gemini-nyckel har testats med v1.1; v1.2 behöver deployas och verifieras.
 
 **Att kontrollera i samband med PR-granskning:**
 
