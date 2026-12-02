@@ -6,6 +6,7 @@ import {
   parseRecipeRequest,
   readRecipeBody,
   validateRecipe,
+  matchesRecipeConstraints,
 } from "./core.ts";
 
 const corsHeaders = {
@@ -50,6 +51,9 @@ Deno.serve(async (request: Request) => {
       throw new ApiError("INVALID_RECIPE", 502, "Recipe failed validation.");
     }
 
+    if (!matchesRecipeConstraints(recipe, preferences)) {
+      throw new ApiError("NO_RECIPE", 422, "No recipe satisfying the requested time and servings was found.");
+    }
     return Response.json(recipe, { headers: corsHeaders });
   } catch (cause) {
     if (cause instanceof ApiError) {
