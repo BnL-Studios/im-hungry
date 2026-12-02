@@ -1,13 +1,16 @@
 import { router, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ComponentProps } from "react";
-import { CRAVINGS, type Craving } from "../../../shared/recipe-contract";
+import { CRAVINGS, CUISINES, type Craving, type Cuisine } from "../../../shared/recipe-contract";
 import {
   ActivityIndicator,
+  Button,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -27,9 +30,31 @@ const cravingOptions: Record<Craving, {
   adventurous: { label: "Äventyrligt", icon: "compass-outline" },
 };
 
+const cuisineLabels: Record<Cuisine, string> = {
+  swedish: "Svenskt",
+  italian: "Italienskt",
+  french: "Franskt",
+  greek: "Grekiskt",
+  mexican: "Mexikanskt",
+  indian: "Indiskt",
+  thai: "Thailändskt",
+  japanese: "Japanskt",
+  chinese: "Kinesiskt",
+  korean: "Koreanskt",
+  "middle-eastern": "Mellanöstern",
+};
+
 export default function GenerateRecipeModalScreen() {
   const { generate, loading, error } = useGenerateRecipe();
   const [cravings, setCravings] = useState<Craving[]>([]);
+  const [cuisines, setCuisines] = useState<Cuisine[]>([]);
+  const [cuisinePickerOpen, setCuisinePickerOpen] = useState(false);
+
+  function toggleCuisine(cuisine: Cuisine, enabled: boolean) {
+    setCuisines(current => enabled
+      ? current.includes(cuisine) ? current : [...current, cuisine]
+      : current.filter(item => item !== cuisine));
+  }
 
   function toggleCraving(craving: Craving) {
     setCravings(current =>
@@ -40,7 +65,7 @@ export default function GenerateRecipeModalScreen() {
   }
 
   async function handleGenerate() {
-    if (await generate({ cravings })) router.replace("/recipe");
+    if (await generate({ cravings, cuisines })) router.replace("/recipe");
   }
 
   function handleClose() {
@@ -110,8 +135,42 @@ export default function GenerateRecipeModalScreen() {
           </View>
         </View>
 
+        <View style={styles.preferences}>
+          <Text style={styles.sectionTitle}>Anpassa receptet</Text>
+          <Text>Kök: {cuisines.length ? cuisines.map(cuisine => cuisineLabels[cuisine]).join(", ") : "Alla"}</Text>
+          <Button title="Välj kök" disabled={loading} onPress={() => setCuisinePickerOpen(true)} />
+        </View>
+
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       </ScrollView>
+
+      <Modal
+        visible={cuisinePickerOpen}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setCuisinePickerOpen(false)}
+      >
+        <View style={styles.container}>
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+            <Text style={styles.sectionTitle}>Välj kök</Text>
+            <Text style={styles.hint}>Välj ett eller flera kök. Inga val betyder alla.</Text>
+            <Button title="Rensa val" disabled={cuisines.length === 0} onPress={() => setCuisines([])} />
+            {CUISINES.map(cuisine => (
+              <View key={cuisine} style={styles.cuisineRow}>
+                <Text>{cuisineLabels[cuisine]}</Text>
+                <Switch
+                  accessibilityLabel={cuisineLabels[cuisine]}
+                  value={cuisines.includes(cuisine)}
+                  onValueChange={enabled => toggleCuisine(cuisine, enabled)}
+                />
+              </View>
+            ))}
+          </ScrollView>
+          <View style={styles.footer}>
+            <Button title="Klar" onPress={() => setCuisinePickerOpen(false)} />
+          </View>
+        </View>
+      </Modal>
 
       <View style={styles.footer}>
         <Pressable
@@ -157,6 +216,7 @@ const styles = StyleSheet.create({
   cravingSelected: { borderColor: "#208AEF", backgroundColor: "#EAF4FF" },
   cravingLabel: { fontSize: 13, fontWeight: "500", textAlign: "center", color: "#334155" },
   cravingLabelSelected: { color: "#1769B4", fontWeight: "600" },
+  cuisineRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   error: { color: "#b91c1c" },
   footer: { padding: 24, paddingTop: 12 },
   primary: {
