@@ -12,6 +12,7 @@ export interface RecipeResult {
 }
 
 const messages: Record<string, string> = {
+  REQUEST_TOO_LARGE: "Matförrådet är för stort för att skickas i en enda receptbegäran.",
   NO_RECIPE: "Det går inte att laga ett recept med de här råvarorna.",
   RATE_LIMITED: "AI-tjänstens kvot är nådd. Försök igen senare.",
   TIMEOUT: "Det tog för lång tid att generera receptet.",
@@ -45,7 +46,7 @@ export async function generateFromInventory(
   try {
     snapshot = parseIngredients({ ingredients: rows.map(({ id, name, quantity, unit }) => ({ id, name, quantity, unit })) });
   } catch {
-    throw new Error("Kontrollera råvarorna. Högst 50 råvaror kan skickas.");
+    throw new Error("Kontrollera att råvarorna har giltiga mängder, namn och enheter.");
   }
   const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
