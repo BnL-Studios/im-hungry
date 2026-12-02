@@ -51,3 +51,9 @@ it("döljer råvaror utan namn i snapshoten eller med ogiltig mängd", () => {
 it("ger inget recept när inget har genererats", () => {
   expect(toRecipeView(null)).toBeNull();
 });
+
+it("visar receptets portionsantal utan att ändra ingrediensmängderna", () => {
+  const withServings = toRecipeView({ ...result, recipe: { ...result.recipe, servings: 2 } });
+  expect(withServings?.servings).toBe(2);
+  expect(withServings?.ingredients).toEqual(toRecipeView(result)?.ingredients);
+});
