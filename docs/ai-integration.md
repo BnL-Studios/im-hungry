@@ -54,7 +54,7 @@ flowchart TD
 }
 ```
 
-Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `name` (1–80 tecken), positivt ändligt `quantity` och `unit` (`g`, `ml` eller `qty`; i användargränssnittet visas `qty` som `st`). Begäran tillåter exempelvis 1–50 unika ingredienser. Avvisa okända toppnivåfält, dubblett-ID, otillåtna enheter och för stora requests. US-06 lägger till det valfria objektet `preferences`, exempelvis `"preferences": { "cravings": ["comforting", "spicy"] }`. Tillåtna värden är `comforting`, `fresh`, `hearty`, `light`, `indulgent`, `spicy`, `sweet` och `adventurous`. Utelämnad eller tom lista betyder Överraska mig. Okända värden, dubbletter och okända preferensfält avvisas med HTTP 400. Äldre anrop med enbart `ingredients` fungerar fortfarande.
+Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `name` (1–80 tecken), positivt ändligt `quantity` och `unit` (`g`, `ml` eller `qty`; i användargränssnittet visas `qty` som `st`). Begäran måste innehålla minst en råvara; det finns ingen fast övre gräns för antal råvaror. Hela matförrådet skickas utan att kapa listan. Både hostad funktion och lokal demo begränsar requestens storlek till 256 KiB (UTF-8) för att undvika orimligt stora anrop. Avvisa okända toppnivåfält, dubblett-ID och otillåtna enheter. US-06 lägger till det valfria objektet `preferences`, exempelvis `"preferences": { "cravings": ["comforting", "spicy"] }`. Tillåtna värden är `comforting`, `fresh`, `hearty`, `light`, `indulgent`, `spicy`, `sweet` och `adventurous`. Utelämnad eller tom lista betyder Överraska mig. Okända värden, dubbletter och okända preferensfält avvisas med HTTP 400. Äldre anrop med enbart `ingredients` fungerar fortfarande.
 
 ### Lyckat svar (HTTP 200: exakt fyra toppnivåfält)
 
@@ -97,6 +97,7 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 
 - `NO_RECIPE` (422): tillgängligt lager räcker inte till ett giltigt recept; visa begripligt meddelande.
 - `INVALID_REQUEST` (400): tom/ogiltig ingredienslista, dubblett-ID, otillåten enhet, ogiltiga preferenser eller felaktig JSON.
+- `REQUEST_TOO_LARGE` (413): requesten överskrider storleksgränsen.
 - `RATE_LIMITED` (429): API-kvot eller rate limit nådd.
 - `MODEL_UNAVAILABLE` (502/503), `MODEL_ERROR` (502), `INVALID_RECIPE` (502), `TIMEOUT` (504) och `INTERNAL_ERROR` (500): tekniska fel utan att exponera hemligheter eller leverantörens råa internfel. `METHOD_NOT_ALLOWED` (405) returneras för andra metoder än POST/OPTIONS.
 - Nätverksfel kan uppstå utan HTTP-svar och ska visas tydligt i appen. Inventariet ska fortfarande fungera offline.
