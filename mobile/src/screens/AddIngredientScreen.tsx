@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useAddIngredient } from "@/features/inventory/repository";
@@ -18,7 +18,7 @@ export default function AddIngredientScreen() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [focus, setFocus] = useState<"name" | "quantity" | null>(null);
-  const quantityRef = useRef<TextInput>(null);
+  const quantityRef = useRef<TextInputInstance>(null);
   const choices = useChoiceMenu();
   const decimal = allowsScaledDecimal(option);
 
