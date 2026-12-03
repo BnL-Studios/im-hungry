@@ -15,6 +15,8 @@ Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje b
 | **05** | [Utvecklingsflöde: Trunk-Based Development](#beslut-05) | 2026-10-27 | **Gäller** |
 | **06** | [Lokal mobilarkitektur: Expo, SQLite och Drizzle](#beslut-06) | 2026-11-02 | **Gäller** |
 | **07** | [AI-gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Gäller; implementerad och deployad** |
+| **08** | [Visuell identitet och UI/UX](#beslut-08) | 2026-12-03 | **Gäller; gemensamt beslut av Benjamin och Leo** |
+| **09** | [Designsystem: typografi, färger och komponenter](#beslut-09) | 2026-12-03 | **Gäller; ej implementerat** |
 
 ---
 
@@ -263,6 +265,68 @@ Detaljer och API-kontrakt finns i [arkitekturdokumentet](arkitektur.md) och [AI-
 
 ---
 
+<a id="beslut-08"></a>
+## 08 — Visuell identitet och UI/UX
+
+**Datum:** 2026-12-03 · **Status:** Gäller; gemensamt beslut av Benjamin och Leo. Skärmlayout återstår; designsystemets grund har valts i beslut 09.
+
+> **Beslut**
+> Vi utgår från färgpaletten Fresh Kitchen och Bob Le Chef som en levande kockmössa. Gränssnittet ska vara rent, luftigt och native-first, med ett sammanhängande, lekfullt och platt illustrationsspråk. Vi (Benjamin och Leo) har också valt UI-koncept A — Fresh & Friendly som grund för den fortsatta skärmdesignen.
+
+### Bakgrund
+
+Hittills har vi prioriterat funktionaliteten. När vi nu arbetar med appens utseende vill vi skapa en tydlig identitet där Bob känns som användarens egen kock.
+
+### Övervägda alternativ
+
+- Färgpaletter: Fresh Kitchen (vald), Chez Bob och Pop Kitchen.
+- Karaktärsdesign: mänsklig kock, abstrakt figur och levande kockmössa (vald).
+- Traditionell tecknad restaurangmaskot eller enkel platt illustration (vald, med Duolingo som främsta inspirationsreferens).
+- UI-koncept: A — Fresh & Friendly (valt), B — Kitchen Editorial och C — Playful Kitchen.
+
+### Motivering
+
+En enkel, igenkännbar figur kan uttrycka olika känslor och användas i många storlekar. Fresh Kitchen ger en ljus, fräsch grund med tydliga accenter. Native-first och gott om luft ger plats för Bob utan att göra vardagsfunktionerna svårare att använda. Fresh & Friendly ligger närmast vår gemensamma ambition om ett rent, luftigt och lekfullt gränssnitt med Bob i en tydlig roll.
+
+### Konsekvenser
+
+- Följ den godkända Bob-referensen och färgpaletten i [UI/UX och visuell identitet](ui-ux-design.md).
+- Utveckla illustrationsspråket konsekvent för övrig grafik; använd plattformens funktionella ikoner där det passar.
+- Utgå från Fresh & Friendly och beslut 09 vid fortsatt skärmdesign. Befintliga flikar och funktioner ändras inte genom detta beslut.
+- Vi fattar fortsatta designbeslut gemensamt och dokumenterar val och motivering löpande. Ändringar i kod och dokument granskas genom PR.
+
+---
+
+<a id="beslut-09"></a>
+## 09 — Designsystem: typografi, färger och komponenter
+
+**Datum:** 2026-12-03 · **Status:** Gäller; gemensamt beslut av Benjamin och Leo. Implementering och verifiering återstår.
+
+> **Beslut**
+> Vi väljer Fredoka för uttrycksfulla rubriker och plattformens systemtypsnitt för funktionell text. Komponentriktningen är Soft & Friendly: limefärgade, pillformade primärknappar med forestgrön text, mjukt rundade fält, generös spacing och få dekorativa ramar eller skuggor. Vi utgår från de semantiska färger, storlekar och radier som dokumenteras i [designsystemet](ui-ux-design.md).
+
+### Bakgrund
+
+Efter att ha valt Fresh & Friendly behövde vi en gemensam grund för komponenter och typografi så att kommande skärmar får ett konsekvent uttryck.
+
+### Övervägda alternativ
+
+- Typografi: Fredoka + systemtypsnitt (valt), Nunito + systemtypsnitt och Plus Jakarta Sans + systemtypsnitt.
+- Komponentformer: Soft & Friendly (valt), Modern & Structured och Native & Understated.
+
+### Motivering
+
+Fredokas mjuka former passar Bob och ger rubrikerna en egen identitet, medan systemtypsnittet behåller den naturliga läsbarheten i vardagsfunktionerna. Rundade huvudhandlingar, öppna listor och luftiga ytor passar det valda uttrycket utan att göra hela gränssnittet till en illustration. Forest på Lime har beräknad kontrast 8,19:1; vit text på Lime har endast 1,46:1 och används därför inte för huvudknappar.
+
+### Konsekvenser
+
+- Utgå från gemensamma färg-, typografi-, spacing- och komponenttokens vid implementation. Storlekar och radier är startvärden som anpassas vid behov.
+- Använd native navigation, sheets, menyer och pickers där det passar. Undvik att bygga om systembeteenden för dekoration.
+- Verifiera fontlicens, svenska tecken, dynamisk textstorlek, kontrast, tillgängliga etiketter, tryckytor, minskad rörelse och tillstånd på iOS/Android.
+- Skärmlayout, slutlig navigation, Bob-tillstånd och ytterligare illustrationer är nästa designsteg. Inga ändringar i appkod görs genom dokumentationsbeslutet.
+
+---
+
 ## Uppdateringar
 
 | Datum | Ändring | Varför |
@@ -276,3 +340,5 @@ Detaljer och API-kontrakt finns i [arkitekturdokumentet](arkitektur.md) och [AI-
 | 2026-11-23 | Status synkad med `main`: receptflödet implementerat/deployat (#140–#142). Dokumenterat att koden läser `GEMINI_API` och defaultar till Flash-Lite. | Inga nya teknikbeslut; beskrivningen skulle matcha koden tills modell/secret verifierats. |
 | 2026-11-25 | Receptflödet dokumenterat med `/generate-recipe`-modal och `/recipe`-skärm på feature-branch; riktig Gemini-generering verifierad, 6 testfiler / 34 tester. | Dokumentationen ska spegla koden och skilja kodstatus från öppna issue/PR:er (#143/#129, #135, #138). |
 | 2026-11-30 | Kontrakt v1.1 utökar requesten med validerade preferenser för kök, maxtid och portioner; svaret är fortfarande fyra fält. 6 testfiler / 36 tester. | #29–#31 ska kunna staplas på receptflödet utan att inventariet ändras eller contractet blir bredare i svaret. |
+| 2026-12-03 | Beslut 08 och UI/UX-dokument tillagda. | Bevara teamets gemensamma val av varumärkesriktning och Fresh & Friendly samt skilja dem från öppna detaljfrågor. |
+| 2026-12-03 | Beslut 09 tillagt. | Dokumentera vårt gemensamma val av Fredoka, systemtypsnitt, Soft & Friendly och designsystemets grund. |

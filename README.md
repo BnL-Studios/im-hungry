@@ -189,6 +189,7 @@ Vi använder kortlivade branches från `main`, pull requests, minst en annan per
 | [AI-integrationsdesign](docs/ai-integration.md) | Modellval, gratisnivå, request med valfria preferenser, receptfält inklusive portionsantal, felkoder, validering och implementeringsstatus |
 | [Databasschema](docs/databasschema.md) · [DBML](docs/databasschema.dbml) | Lokal SQLite-modell |
 | [Beslutslogg](docs/beslutslogg.md) | Tidigare och gällande teknikbeslut |
+| [UI/UX och visuell identitet](docs/ui-ux-design.md) | Varumärke, Bob Le Chef, illustrationsspråk och designförslag |
 | [Git-arbetsflöde](docs/git-workflow.md) | Branches, PR, CI och squash merge |
 | [Definition of Done](docs/definition-of-done.md) | Kvalitetskrav per story |
 | [Gruppkontrakt](docs/gruppkontrakt.md) | Teamregler |
