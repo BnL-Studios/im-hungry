@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Bob } from "@/components/Bob";
-import { Button, EmptyState } from "@/components/ui";
+import { Bob } from "@/ui/Bob";
+import { Button } from "@/ui/Button";
+import { EmptyState } from "@/ui/EmptyState";
 import { useRecipeContext } from "@/features/recipes/recipe-context";
 import {
   nextStep,
@@ -10,7 +11,8 @@ import {
   stepState,
   toCookingView,
 } from "@/features/recipes/cooking";
-import { colors, fonts, radius, space, type } from "@/theme";
+import { colors, radii, spacing, typography } from "@/ui/theme";
+import { DisplayText } from "@/ui/DisplayText";
 
 /** Matlagningsläge: ett steg i taget med Bob som sällskap. */
 export default function CookingModeScreen() {
@@ -22,11 +24,11 @@ export default function CookingModeScreen() {
     return (
       <View style={styles.emptyScreen}>
         <EmptyState
-          variant="empty-pantry"
+          pose="emptyPantry"
           title="Inget att laga ännu"
           description="Välj ett receptförslag först, så guidar Bob dig genom stegen."
           actionLabel="Till receptet"
-          onAction={() => router.back()}
+          onAction={() => { if (router.canGoBack()) router.back(); else router.replace("/recipe"); }}
         />
       </View>
     );
@@ -39,12 +41,12 @@ export default function CookingModeScreen() {
     <View style={styles.screen}>
       <View style={styles.hero}>
         <Bob
-          variant="cooking"
+          pose="cooking"
           size={104}
           accessibilityLabel="Bob Le Chef lagar mat"
         />
         <Text style={styles.eyebrow}>Vi lagar</Text>
-        <Text style={styles.title}>{view.title}</Text>
+        <DisplayText style={styles.title}>{view.title}</DisplayText>
         <Text style={styles.meta}>⏱ {view.timeMinutes} min</Text>
       </View>
 
@@ -117,85 +119,82 @@ const styles = StyleSheet.create({
   },
   hero: {
     alignItems: "center",
-    gap: space.xs,
-    paddingHorizontal: space.xl,
-    paddingTop: space.lg,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.lg,
   },
   eyebrow: {
-    fontFamily: fonts.headingMedium,
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     color: colors.textMuted,
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
   title: {
-    fontFamily: fonts.heading,
-    fontSize: type.sectionTitle,
+    fontSize: typography.section,
     color: colors.text,
     textAlign: "center",
   },
   meta: {
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     fontWeight: "600",
     color: colors.brandForeground,
   },
   progressTrack: {
-    marginHorizontal: space.xl,
-    marginTop: space.lg,
+    marginHorizontal: spacing.xl,
+    marginTop: spacing.lg,
     height: 10,
-    borderRadius: radius.pill,
+    borderRadius: radii.pill,
     backgroundColor: colors.surfaceSubtle,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
-    borderRadius: radius.pill,
+    borderRadius: radii.pill,
     backgroundColor: colors.actionPrimary,
   },
   stepCount: {
-    marginTop: space.sm,
-    marginHorizontal: space.xl,
-    fontSize: type.meta,
+    marginTop: spacing.sm,
+    marginHorizontal: spacing.xl,
+    fontSize: typography.metadata,
     fontWeight: "600",
     color: colors.textMuted,
   },
   ingredientScroll: {
     flexGrow: 0,
-    marginTop: space.md,
+    marginTop: spacing.md,
   },
   ingredientStrip: {
-    gap: space.sm,
-    paddingHorizontal: space.xl,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
   },
   ingredientChip: {
     backgroundColor: colors.surfaceSubtle,
-    borderRadius: radius.pill,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   ingredientChipText: {
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     fontWeight: "600",
     color: colors.text,
   },
   stepPage: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: space.xl,
-    paddingVertical: space.xl,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xl,
   },
   step: {
-    fontFamily: fonts.heading,
     fontSize: 28,
     lineHeight: 38,
     color: colors.text,
   },
   footer: {
     flexDirection: "row",
-    gap: space.md,
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.divider,
     backgroundColor: colors.background,

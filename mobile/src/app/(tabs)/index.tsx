@@ -1,141 +1,81 @@
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Bob } from "@/components/Bob";
-import { Button } from "@/components/ui";
-import { colors, fonts, radius, space, type } from "@/theme";
-
-const steps = [
-  "Lägg till det du har hemma under Råvaror.",
-  "Tryck på Laga och välj vad du är sugen på.",
-  "Spara förslaget – eller be Bob om ett nytt.",
-];
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useInventoryItems } from "@/features/inventory/repository";
+import { getHomeState } from "@/features/inventory/home-state";
+import { Bob } from "@/ui/Bob";
+import { DisplayText } from "@/ui/DisplayText";
+import { Button } from "@/ui/Button";
+import { colors, spacing, touchTarget, typography } from "@/ui/theme";
 
 export default function Page() {
-  return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.page}
-      contentInsetAdjustmentBehavior="automatic"
-    >
-      <View style={styles.hero}>
-        <Bob variant="welcome" size={210} accessibilityLabel="Bob Le Chef hälsar" />
-        <Text style={styles.greeting}>Hej, hungrig?</Text>
-        <Text style={styles.title}>Vad ska vi laga?</Text>
-        <Text style={styles.lead}>
-          Bob tittar i ditt förråd och föreslår något gott att laga.
-        </Text>
-        <Button
-          label="Hitta något att laga"
-          onPress={() => router.push("/generate-recipe")}
-          style={styles.cta}
-        />
-        <Pressable
-          accessibilityLabel="Visa mina råvaror"
-          accessibilityRole="link"
-          onPress={() => router.push("/ingredients")}
-          style={({ pressed }) => [pressed ? styles.pressed : null]}
-        >
-          <Text style={styles.link}>Se mina råvaror</Text>
-        </Pressable>
-      </View>
+  const { data, error, updatedAt } = useInventoryItems();
+  const state = getHomeState({ hasError: Boolean(error), hasLoaded: updatedAt !== undefined, ingredientCount: data.length });
+  const { width } = useWindowDimensions();
+  const bobSize = Math.min(232, Math.max(100, width - spacing.xl * 2));
+  const title = state === "empty" ? "Vad har du hemma?" : state === "error" ? "Oj, något gick fel" : "Vad är du sugen på?";
+  const pose = state === "empty" ? "emptyPantry" : state === "error" ? "worried" : "welcome";
 
-      <View style={styles.steps}>
-        <Text style={styles.stepsTitle}>Så funkar det</Text>
-        {steps.map((step, index) => (
-          <View key={step} style={styles.stepRow}>
-            <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>{index + 1}</Text>
-            </View>
-            <Text style={styles.stepText}>{step}</Text>
+  function openPantry() {
+    router.navigate("/ingredients");
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+      <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+        <DisplayText variant="screen" style={styles.brand}>I&apos;m Hungry!</DisplayText>
+        <View style={styles.hero}>
+          <View style={styles.greeting}>
+            {state === "ready" && <DisplayText variant="screen" style={styles.center}>Hej!</DisplayText>}
+            <DisplayText variant="display" style={styles.center}>{title}</DisplayText>
           </View>
-        ))}
-      </View>
-    </ScrollView>
+          <Bob pose={pose} size={bobSize} />
+          {state === "loading" ? (
+            <View style={styles.status} accessibilityLiveRegion="polite">
+              <ActivityIndicator color={colors.brandForeground} />
+              <Text style={styles.description}>Läser dina råvaror…</Text>
+            </View>
+          ) : state === "error" ? (
+            <View style={styles.status} accessibilityLiveRegion="polite">
+              <Text style={styles.description}>Kunde inte läsa matförrådet.</Text>
+              <Button label="Visa råvaror" icon="arrow-forward" onPress={openPantry} />
+            </View>
+          ) : (
+            <View style={styles.status}>
+              {state === "empty" && <Text style={styles.description}>Vi behöver några råvaror för att komma igång.</Text>}
+              <Button
+                label={state === "empty" ? "Lägg till råvara" : "Jag är hungrig!"}
+                icon={state === "empty" ? "add" : "arrow-forward"}
+                onPress={() => router.push(state === "empty" ? "/add-ingredient" : "/generate-recipe")}
+              />
+            </View>
+          )}
+          {state !== "error" && (
+            <Pressable accessibilityRole="button" onPress={openPantry} style={({ pressed }) => [styles.pantry, pressed && styles.pressed]}>
+              <Ionicons name="basket-outline" size={20} color={colors.textMuted} accessible={false} />
+              <Text style={styles.pantryText}>
+                Mina råvaror{state === "ready" ? ` · ${data.length}` : ""}
+              </Text>
+              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} accessible={false} />
+            </Pressable>
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  page: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.lg,
-    paddingBottom: space.xxxl,
-    gap: space.xxxl,
-  },
-  hero: {
-    alignItems: "center",
-    gap: space.sm,
-  },
-  greeting: {
-    marginTop: space.sm,
-    fontFamily: fonts.headingMedium,
-    fontSize: type.meta,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    color: colors.textMuted,
-  },
-  title: {
-    fontFamily: fonts.heading,
-    fontSize: type.display,
-    lineHeight: 44,
-    textAlign: "center",
-    color: colors.text,
-  },
-  lead: {
-    maxWidth: 320,
-    fontSize: type.body,
-    lineHeight: 24,
-    textAlign: "center",
-    color: colors.textMuted,
-  },
-  cta: {
-    alignSelf: "stretch",
-    marginTop: space.md,
-  },
-  link: {
-    paddingVertical: space.sm,
-    fontSize: type.list,
-    fontWeight: "600",
-    color: colors.brandForeground,
-    textDecorationLine: "underline",
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  steps: {
-    gap: space.md,
-  },
-  stepsTitle: {
-    fontFamily: fonts.heading,
-    fontSize: type.sectionTitle,
-    color: colors.text,
-  },
-  stepRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: space.md,
-  },
-  stepNumber: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.pill,
-    backgroundColor: colors.actionPrimary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepNumberText: {
-    fontFamily: fonts.headingMedium,
-    fontSize: type.meta,
-    color: colors.brandForeground,
-  },
-  stepText: {
-    flex: 1,
-    fontSize: type.list,
-    lineHeight: 24,
-    color: colors.text,
-    paddingTop: 3,
-  },
+  safe: { flex: 1, backgroundColor: colors.background },
+  page: { flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xxl, alignItems: "center" },
+  brand: { textAlign: "center", fontSize: typography.section },
+  hero: { flexGrow: 1, width: "100%", maxWidth: 480, justifyContent: "center", alignItems: "center", gap: spacing.xl, paddingVertical: spacing.xxl },
+  greeting: { gap: spacing.xs, alignItems: "center" },
+  center: { textAlign: "center" },
+  status: { alignSelf: "stretch", gap: spacing.lg, alignItems: "center" },
+  description: { color: colors.textMuted, fontSize: typography.body, textAlign: "center" },
+  pantry: { minHeight: touchTarget, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, paddingHorizontal: spacing.sm },
+  pantryText: { color: colors.textMuted, fontSize: typography.metadata, flexShrink: 1, textAlign: "center" },
+  pressed: { opacity: 0.7 },
 });

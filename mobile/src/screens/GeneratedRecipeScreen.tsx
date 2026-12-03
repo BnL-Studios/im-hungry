@@ -1,12 +1,14 @@
 import { router } from "expo-router";
 import { useRef } from "react";
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
-import { Bob } from "@/components/Bob";
-import { Button, EmptyState } from "@/components/ui";
+import { Bob } from "@/ui/Bob";
+import { Button } from "@/ui/Button";
+import { EmptyState } from "@/ui/EmptyState";
 import { useGenerateRecipe } from "@/features/recipes/useGenerateRecipe";
 import { useRecipeContext } from "@/features/recipes/recipe-context";
 import { toRecipeView } from "@/features/recipes/view-model";
-import { colors, fonts, radius, space, type } from "@/theme";
+import { colors, radii, spacing, typography } from "@/ui/theme";
+import { DisplayText } from "@/ui/DisplayText";
 
 /** Receptläge: Bobs förslag med valen "Vi lagar detta!" och ett nytt förslag. */
 export default function GeneratedRecipeScreen() {
@@ -26,7 +28,7 @@ export default function GeneratedRecipeScreen() {
     return (
       <View style={styles.emptyScreen}>
         <EmptyState
-          variant="no-results"
+          pose="no-results"
           title="Inget recept att visa ännu"
           description="Generera ett recept från råvarorna i ditt förråd först."
           actionLabel="Generera recept"
@@ -45,14 +47,14 @@ export default function GeneratedRecipeScreen() {
       >
         <View style={styles.hero}>
           <Bob
-            variant={loading ? "thinking" : "recipe-ready"}
+            pose={loading ? "thinking" : "recipe-ready"}
             size={132}
             accessibilityLabel={
               loading ? "Bob Le Chef tänker" : "Bob Le Chef har ett förslag"
             }
           />
           <Text style={styles.eyebrow}>Bob Le Chef föreslår</Text>
-          <Text style={styles.title}>{view.title}</Text>
+          <DisplayText style={styles.title}>{view.title}</DisplayText>
           <Text style={styles.meta}>⏱ {view.timeMinutes} min</Text>
           {view.summary ? (
             <Text style={styles.summary}>{view.summary}</Text>
@@ -92,7 +94,8 @@ export default function GeneratedRecipeScreen() {
 
         <Button
           label="Vi lagar detta!"
-          onPress={() => router.push("./cook")}
+          disabled={loading}
+          onPress={() => router.push("/cook")}
         />
 
         <Button
@@ -117,57 +120,55 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   page: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.lg,
-    paddingBottom: space.xxl,
-    gap: space.xxl,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.xxl,
   },
   hero: {
     alignItems: "center",
-    gap: space.sm,
+    gap: spacing.sm,
   },
   eyebrow: {
-    marginTop: space.sm,
-    fontFamily: fonts.headingMedium,
-    fontSize: type.meta,
+    marginTop: spacing.sm,
+    fontSize: typography.metadata,
     color: colors.textMuted,
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
   title: {
-    fontFamily: fonts.heading,
-    fontSize: type.screenTitle,
+    fontSize: typography.screen,
     color: colors.text,
     textAlign: "center",
     lineHeight: 36,
   },
   meta: {
-    fontSize: type.body,
+    fontSize: typography.body,
     fontWeight: "600",
     color: colors.brandForeground,
   },
   summary: {
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     color: colors.textMuted,
     textAlign: "center",
     lineHeight: 20,
   },
   section: {
-    gap: space.md,
+    gap: spacing.md,
   },
   sectionTitle: {
-    fontFamily: fonts.heading,
-    fontSize: type.sectionTitle,
+    fontWeight: "600",
+    fontSize: typography.section,
     color: colors.text,
   },
   list: {
-    gap: space.sm,
+    gap: spacing.sm,
   },
   ingredientRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: space.md,
-    paddingVertical: space.sm,
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.divider,
   },
@@ -175,32 +176,32 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     marginTop: 7,
-    borderRadius: radius.pill,
+    borderRadius: radii.pill,
     backgroundColor: colors.actionPrimary,
   },
   ingredientText: {
     flex: 1,
-    fontSize: type.list,
+    fontSize: typography.body,
     color: colors.text,
     lineHeight: 24,
   },
   step: {
-    fontSize: type.list,
+    fontSize: typography.body,
     color: colors.text,
     lineHeight: 26,
   },
   footer: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-    gap: space.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.md,
     backgroundColor: colors.background,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.divider,
   },
   error: {
     color: colors.destructive,
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     lineHeight: 20,
   },
 });
