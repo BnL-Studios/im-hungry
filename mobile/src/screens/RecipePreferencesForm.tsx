@@ -7,9 +7,7 @@ import {
   type Craving, type Cuisine, type RecipePreferences,
 } from "../../../shared/recipe-contract";
 import {
-  ActionSheetIOS,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,8 +15,10 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "@/components/ui";
-import { colors, fonts, radius, space, type } from "@/theme";
+import { Button } from "@/ui/Button";
+import { ChoiceMenu, useChoiceMenu } from "@/ui/ChoiceMenu";
+import { colors, radii, spacing, typography } from "@/ui/theme";
+import { DisplayText } from "@/ui/DisplayText";
 
 const cravingOptions: Record<Craving, {
   icon: ComponentProps<typeof Ionicons>["name"];
@@ -34,7 +34,6 @@ const cravingOptions: Record<Craving, {
 };
 
 type Choice = { label: string; select: () => void; selected?: boolean };
-type ChoicePicker = { title: string; choices: Choice[] };
 
 interface Props {
   value: RecipePreferences;
@@ -48,7 +47,7 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
   const { maxCookingTime, mealType, complexity } = value;
   const servings = value.servings ?? MIN_SERVINGS;
   const [cuisinePickerOpen, setCuisinePickerOpen] = useState(false);
-  const [choicePicker, setChoicePicker] = useState<ChoicePicker | null>(null);
+  const choiceMenu = useChoiceMenu();
   const insets = useSafeAreaInsets();
 
   function setCravings(next: Craving[]) { onChange({ ...value, cravings: next }); }
@@ -75,15 +74,7 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
 
   function choose(title: string, choices: Choice[]) {
     if (loading) return;
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions({
-        title,
-        options: [...choices.map(choice => choice.label), "Avbryt"],
-        cancelButtonIndex: choices.length,
-      }, index => choices[index]?.select());
-    } else {
-      setChoicePicker({ title, choices });
-    }
+    choiceMenu.open({ title, choices: choices.map(choice => ({ label: choice.label, selected: choice.selected, onSelect: choice.select })) });
   }
 
   function toggleCuisine(cuisine: Cuisine, enabled: boolean) {
@@ -294,9 +285,9 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
         presentationStyle="pageSheet"
         onRequestClose={() => setCuisinePickerOpen(false)}
       >
-        <View style={[styles.modal, { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md }]}>
+        <View style={[styles.modal, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Välj kök</Text>
+            <DisplayText style={styles.modalTitle}>Välj kök</DisplayText>
             <Text style={styles.hint}>Inga val betyder alla kök.</Text>
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
@@ -344,71 +335,25 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
         </View>
       </Modal>
 
-      <Modal
-        visible={choicePicker !== null}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setChoicePicker(null)}
-      >
-        <View style={[styles.modal, { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md }]}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{choicePicker?.title}</Text>
-          </View>
-          <ScrollView contentContainerStyle={styles.modalContent}>
-            {choicePicker?.choices.map(choice => (
-              <Pressable
-                key={choice.label}
-                accessibilityLabel={choice.label}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: choice.selected }}
-                onPress={() => {
-                  choice.select();
-                  setChoicePicker(null);
-                }}
-                style={({ pressed }) => [
-                  styles.optionRow,
-                  pressed ? styles.pressed : null,
-                ]}
-              >
-                <Text style={[styles.optionText, choice.selected ? styles.optionTextSelected : null]}>
-                  {choice.label}
-                </Text>
-                <Ionicons
-                  name={choice.selected ? "checkmark-circle" : "ellipse-outline"}
-                  size={22}
-                  color={choice.selected ? colors.brandForeground : colors.textMuted}
-                />
-              </Pressable>
-            ))}
-          </ScrollView>
-          <View style={styles.modalFooter}>
-            <Button
-              label="Avbryt"
-              variant="secondary"
-              onPress={() => setChoicePicker(null)}
-              style={styles.modalButton}
-            />
-          </View>
-        </View>
-      </Modal>
+      <ChoiceMenu menu={choiceMenu.menu} onClose={choiceMenu.close} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   preferences: {
-    gap: space.xxl,
+    gap: spacing.xxl,
   },
   section: {
-    gap: space.md,
+    gap: spacing.md,
   },
   sectionTitle: {
-    fontFamily: fonts.heading,
-    fontSize: type.sectionTitle,
+    fontWeight: "600",
+    fontSize: typography.section,
     color: colors.text,
   },
   hint: {
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     lineHeight: 20,
     color: colors.textMuted,
   },
@@ -416,27 +361,27 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    rowGap: space.sm,
-    marginTop: space.xs,
+    rowGap: spacing.sm,
+    marginTop: spacing.xs,
   },
   cravingCard: {
     width: "31%",
     minHeight: 96,
-    paddingHorizontal: space.xs,
-    paddingVertical: space.md,
-    borderRadius: radius.choice,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.md,
+    borderRadius: radii.field,
     backgroundColor: colors.surfaceSubtle,
     alignItems: "center",
     justifyContent: "center",
-    gap: space.sm,
+    gap: spacing.sm,
   },
   cravingSelected: {
     backgroundColor: colors.actionPrimary,
   },
   cravingCheck: {
     position: "absolute",
-    top: space.xs,
-    right: space.xs,
+    top: spacing.xs,
+    right: spacing.xs,
   },
   cravingLabel: {
     fontSize: 13,
@@ -449,48 +394,47 @@ const styles = StyleSheet.create({
   },
   group: {
     backgroundColor: colors.surface,
-    borderRadius: radius.surface,
-    paddingHorizontal: space.lg,
+    borderRadius: radii.surface,
+    paddingHorizontal: spacing.lg,
   },
   row: {
     alignItems: "center",
     borderBottomColor: colors.divider,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
-    gap: space.md,
+    gap: spacing.md,
     justifyContent: "space-between",
     minHeight: 62,
-    paddingVertical: space.sm,
+    paddingVertical: spacing.sm,
   },
   rowText: {
     flex: 1,
     gap: 2,
   },
   rowLabel: {
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     color: colors.textMuted,
   },
   rowValue: {
-    fontSize: type.list,
+    fontSize: typography.body,
     fontWeight: "600",
     color: colors.text,
   },
   stepper: {
     alignItems: "center",
     flexDirection: "row",
-    gap: space.md,
+    gap: spacing.md,
   },
   stepperButton: {
     alignItems: "center",
     backgroundColor: colors.surfaceSubtle,
-    borderRadius: radius.pill,
-    height: 40,
+    borderRadius: radii.pill,
+    height: 48,
     justifyContent: "center",
-    width: 40,
+    width: 48,
   },
   stepperValue: {
-    fontFamily: fonts.headingMedium,
-    fontSize: type.body,
+    fontSize: typography.body,
     color: colors.text,
     minWidth: 24,
     textAlign: "center",
@@ -506,18 +450,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   modalHeader: {
-    gap: space.xs,
-    paddingHorizontal: space.xl,
-    paddingBottom: space.md,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.md,
   },
   modalTitle: {
-    fontFamily: fonts.heading,
-    fontSize: type.screenTitle,
+    fontSize: typography.screen,
     color: colors.text,
   },
   modalContent: {
-    paddingHorizontal: space.xl,
-    paddingBottom: space.xxl,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xxl,
   },
   optionRow: {
     alignItems: "center",
@@ -526,10 +469,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     minHeight: 56,
-    paddingVertical: space.sm,
+    paddingVertical: spacing.sm,
   },
   optionText: {
-    fontSize: type.list,
+    fontSize: typography.body,
     color: colors.text,
   },
   optionTextSelected: {
@@ -538,9 +481,9 @@ const styles = StyleSheet.create({
   },
   modalFooter: {
     flexDirection: "row",
-    gap: space.md,
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
   },
   modalButton: {
     flex: 1,

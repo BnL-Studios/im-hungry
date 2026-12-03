@@ -28,8 +28,8 @@ export type ParseQuantityResult =
   | { ok: false; error: string };
 
 /**
- * Validerar en mängd. Add-formuläret kräver heltal; redigering tillåter
- * decimaler så att befintliga värden kan sparas oförändrade.
+ * Validerar en mängd. Add-formuläret kräver heltal i basenheter och styck; skalade mått
+ * kan tillåta decimaler. Redigering tillåter decimaler.
  */
 export function parseQuantityInput(
   input: string,
@@ -78,7 +78,7 @@ export function parseIngredientInput(
   }
 
   const parsedQuantity = parseQuantityInput(input.quantity, {
-    integerOnly: true,
+    integerOnly: !((input.unit === "g" || input.unit === "ml") && (input.scaleFactor ?? 1) !== 1),
   });
   let quantity = Number.NaN;
 
@@ -96,6 +96,8 @@ export function parseIngredientInput(
 
     if (!Number.isFinite(quantity) || quantity > QUANTITY_MAX) {
       errors.quantity = "Mängden är för stor.";
+    } else if (quantity <= 0) {
+      errors.quantity = "Mängden måste vara större än 0.";
     }
   }
 

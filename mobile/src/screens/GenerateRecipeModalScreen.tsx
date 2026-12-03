@@ -9,11 +9,12 @@ import {
   View,
 } from "react-native";
 import { DEFAULT_PREFERENCES } from "../../../shared/recipe-contract";
-import { Bob } from "@/components/Bob";
-import { Button } from "@/components/ui";
+import { Bob } from "@/ui/Bob";
+import { Button } from "@/ui/Button";
 import { useGenerateRecipe } from "@/features/recipes/useGenerateRecipe";
 import { useRecipeContext } from "@/features/recipes/recipe-context";
-import { colors, fonts, space, type } from "@/theme";
+import { colors, spacing, typography } from "@/ui/theme";
+import { DisplayText } from "@/ui/DisplayText";
 import RecipePreferencesForm from "./RecipePreferencesForm";
 
 export default function GenerateRecipeModalScreen() {
@@ -57,13 +58,13 @@ export default function GenerateRecipeModalScreen() {
       >
         <View style={styles.hero}>
           <Bob
-            variant={loading ? "thinking" : "recipe-ready"}
+            pose={loading ? "thinking" : "recipe-ready"}
             size={128}
             accessibilityLabel={
               loading ? "Bob Le Chef tänker" : "Bob Le Chef är redo"
             }
           />
-          <Text style={styles.title}>Vad är du sugen på?</Text>
+          <DisplayText style={styles.title}>Vad är du sugen på?</DisplayText>
           <Text style={styles.intro}>
             Bob hittar något gott att laga med det du har hemma.
           </Text>
@@ -104,39 +105,38 @@ const styles = StyleSheet.create({
   },
   content: {
     alignSelf: "center",
-    gap: space.xxl,
+    gap: spacing.xxl,
     maxWidth: 560,
-    padding: space.xl,
+    padding: spacing.xl,
     width: "100%",
   },
   hero: {
     alignItems: "center",
-    gap: space.sm,
+    gap: spacing.sm,
   },
   title: {
-    fontFamily: fonts.heading,
-    fontSize: type.screenTitle,
+    fontSize: typography.screen,
     color: colors.text,
     textAlign: "center",
   },
   intro: {
     maxWidth: 340,
-    fontSize: type.body,
+    fontSize: typography.body,
     lineHeight: 24,
     color: colors.textMuted,
     textAlign: "center",
   },
   error: {
     color: colors.destructive,
-    fontSize: type.meta,
+    fontSize: typography.metadata,
     lineHeight: 20,
   },
   footer: {
     backgroundColor: colors.background,
     borderTopColor: colors.divider,
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
   },
 });
