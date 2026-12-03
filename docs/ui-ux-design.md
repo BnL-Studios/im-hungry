@@ -134,9 +134,9 @@ Layoutmål: safe area, liten ordmärkesyta (ej slutlig logotyp), flexibel luftig
 
 Navigationens form och startsidans grund är gemensamt valda. Exakta mått, tillgänglighet, SVG och slutlig copy verifieras under implementation. Ingen appkod ändras i denna dokumentations-PR.
 
-## Råvaror och råvaruhantering — designförslag
+## Råvaror och råvaruhantering — gemensamt vald riktning
 
-**Status:** Förslag för gemensam genomgång av Benjamin och Leo. Ingen ny design beslutad i detta avsnitt.
+**Status:** Gemensamt beslut av Benjamin och Leo 2026-12-03, se beslut 11. Implementation i separat feature-PR; verifiering återstår.
 
 ### Nuläge och avgränsning
 
@@ -146,29 +146,29 @@ Navigationens form och startsidans grund är gemensamt valda. Exakta mått, till
 
 | Alternativ | Avvägning |
 |---|---|
-| A — Illustrerad lista (rekommendation nu) | En öppen rad per råvara, lätt att läsa även vid stort förråd. |
+| A — Illustrerad lista (valt nu) | En öppen rad per råvara, lätt att läsa även vid stort förråd. |
 | B — Grid | Större illustrationer och mer visuellt uttryck; mindre effektivt för stora listor och långa namn. |
 | C — Kategoriserad lista (framtida riktning) | Naturliga grupper, men kräver kategoridata och egen funktionalitet. |
 
-Förslag A: creamfärgad bakgrund, en tydlig Fredoka-rubrik (undvik dubblerad native header), synlig limefärgad plusknapp, sökfält under rubriken, därefter en öppen lista med illustration/ikon till vänster, namn, mängd till höger och diskret menyikon. Ingen kortbakgrund per rad. Använd en gemensam generisk Ionicons-råvarusymbol tills riktiga illustrationer finns. Ingen extern bildhämtning eller AI för ikoner i stylingarbetet. Namn och mängd är fortsatt faktiska lagrade uppgifter. Långa namn och dynamisk textstorlek får inte klippas.
+Valt A: creamfärgad bakgrund, en tydlig Fredoka-rubrik (undvik dubblerad native header), synlig limefärgad plusknapp, sökfält under rubriken, därefter en öppen lista med illustration/ikon till vänster, namn, mängd till höger och diskret menyikon. Ingen kortbakgrund per rad. Använd en gemensam generisk Ionicons-råvarusymbol tills riktiga illustrationer finns. Ingen extern bildhämtning eller AI för ikoner i stylingarbetet. Namn och mängd är fortsatt faktiska lagrade uppgifter. Långa namn och dynamisk textstorlek får inte klippas.
 
-Sök är ett föreslaget litet lokalt funktionstillägg: filtrera namn direkt utan AI/nätverk eller ändring av databas. Behåll alfabetisk sortering. Visa separat läge för inga sökträffar och tomt förråd. Vänta med filter, gridinställning, kategori och AI-genererade ikoner tills motsvarande behov/funktioner har beslutats.
+Sök är ett valt litet lokalt funktionstillägg: filtrera namn direkt utan AI/nätverk eller ändring av databas. Behåll alfabetisk sortering. Visa separat läge för inga sökträffar och tomt förråd. Vänta med filter, gridinställning, kategori och AI-genererade ikoner tills motsvarande behov/funktioner har beslutats.
 
 ### Interaktioner
 
 - Tryck på raden öppnar befintlig mängdredigering. En tillgänglig menyknapp ger synlig väg till Ändra mängd och Ta bort. Använd native menyer där möjligt, med motsvarande webbfallback. Eventuella swipe/long-press-gester är kompletterande, inte enda åtkomst.
 - Borttagning behåller befintlig bekräftelse och felhantering.
-- Lägg till öppnar befintlig modal. Föreslagen layout: namn, mängd och enhets-/skalval i en kompakt grupp, en stor limeknapp Spara råvara. Enhet och skala kan presenteras som ett synligt val (t.ex. kg), men befintliga faktorer, basenheter och validering måste bevaras. Ingen ny AI-inmatning i denna iteration.
-- Mängdredigering: råvarunamn och aktuell mängd, nytt mängdfält med enhet, tydlig spara-knapp. Redigering av namn eller enhet är inte befintlig funktion.
+- Lägg till öppnar befintlig modal. Vald layout: namn, mängd och ett kombinerat enhets-/skalval, en stor limeknapp Spara råvara. Alla åtta befintliga skalor bevaras. För att stödja exemplet 1,5 kg tillåts decimaler i skalade vikt-/volymmått; heltalskravet kvarstår för basenheter och styck/dussin. Befintliga faktorer, basenheter, positiva mängder och maxgräns bevaras. Ingen ny AI-inmatning i denna iteration.
+- Mängdredigering: råvarunamn och aktuell mängd, nytt mängdfält med enhet, tydlig spara-knapp. Direktinmatning med +/- för styck. Redigering av namn eller enhet är inte befintlig funktion.
 - Bob är diskret i tomt förråd och fel-/laddningslägen där han hjälper användaren, inte i varje rad. Återanvänd #161 och befintlig Bob-komponent när #164 är integrerad.
 
 ### Tillgänglighet och genomförande
 
-Använd delade tokens från designbeslut 09, Ionicons och plattformsnära beteende. Sikta på minst 48 logiska enheters tryckyta, läsbara mängder, etiketter på ikonknappar, valindikator utöver färg, tangentbordsstöd och safe areas. Behåll virtualiserad lista för stora förråd. Efter godkännande implementeras råvaruvyn och modalerna i en egen avgränsad PR som bygger på #164. Inga framtida funktioner eller nya databasfält införs utan separat beslut.
+Använd delade tokens från designbeslut 09, Ionicons och plattformsnära beteende. Sikta på minst 48 logiska enheters tryckyta, läsbara mängder, etiketter på ikonknappar, valindikator utöver färg, tangentbordsstöd och safe areas. Behåll virtualiserad lista för stora förråd. Råvaruvyn och modalerna implementeras i en egen avgränsad PR som bygger på #164. Inga framtida funktioner eller nya databasfält införs utan separat beslut.
 
 ## Fortsatt arbete
 
-1. Ta fram detaljerad design för råvarulista, lägg till/redigera, receptmodal och receptresultat; definiera tillstånd och rörelse för Bob.
+1. Ta fram detaljerad design för receptmodal och receptresultat; definiera tillstånd och rörelse för Bob.
 2. Verifiera typsnitt, komponenter, kontraster och tillgänglighet på iOS/Android; komplettera illustrationer och tokens där det behövs.
 3. Implementera stegvis via små PR:er utan att ändra befintlig funktionalitet oavsiktligt.
 
@@ -181,6 +181,6 @@ Använd delade tokens från designbeslut 09, Ionicons och plattformsnära beteen
 | 2026-12-03 | Gemensamt beslut | A — Fresh & Friendly valt framför B och C. Detaljerad layout och navigation återstår. |
 | 2026-12-03 | Gemensamt beslut | Fredoka + native systemtypsnitt, Soft & Friendly, semantiska färger, limeknappar med foresttext, komponentformer och generös spacing valda. Verifiering återstår. |
 | 2026-12-03 | Gemensamt beslut | Navigation A med upphöjd, större och visuellt avskild Bob-knapp enligt referensskiss; startsida A med diskret råvarulänk. Framtida destinationer läggs till när funktionerna finns. |
-| 2026-12-03 | Förslag | Illustrerad råvarulista, lokalt sökfält, radmenyer och förenklade befintliga råvarumodaler; kategorier och AI-ikoner senare. |
+| 2026-12-03 | Gemensamt beslut | Illustrerad råvarulista, lokalt sökfält, radmenyer och kombinerat enhets-/skalval. Generisk ikon tills SVG-bibliotek finns; kategorier och AI-ikoner senare. |
 
 Uppdatera detta dokument och [beslutsloggen](beslutslogg.md) när en riktning faktiskt väljs. Dokumentera alternativ, skäl, konsekvenser och vilka skisser/assets som ligger till grund för valet.
