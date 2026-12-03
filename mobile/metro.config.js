@@ -10,6 +10,11 @@ if (!config.resolver.assetExts.includes("wasm")) {
   config.resolver.assetExts.push("wasm");
 }
 
+// Bundle Bob's local SVG illustrations for expo-image.
+if (!config.resolver.assetExts.includes("svg")) {
+  config.resolver.assetExts.push("svg");
+}
+
 // Support Drizzle's generated SQL migration imports.
 if (!config.resolver.sourceExts.includes("sql")) {
   config.resolver.sourceExts.push("sql");

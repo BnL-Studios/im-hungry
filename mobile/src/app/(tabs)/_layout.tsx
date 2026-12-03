@@ -1,62 +1,32 @@
-
 import { router, Tabs } from "expo-router";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { FreshTabBar } from "@/ui/FreshTabBar";
+import { colors } from "@/ui/theme";
 
 export default function TabLayout() {
-    return (
-        <Tabs
-            screenOptions={{
-                headerShown: true,
-                tabBarActiveTintColor: "#208AEF",
-            }}
-        >
-            <Tabs.Screen
-                name="index"
-                options={{
-                    title: "Hem",
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons
-                            name={focused ? "home" : "home-outline"}
-                            size={size}
-                            color={typeof color === "string" ? color : "#64748b"}
-                        />
-                    ),
-                }}
-            />
-
-            <Tabs.Screen
-                name="generate"
-                options={{
-                    title: "Generate Recipe",
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons
-                            name={focused ? "sparkles" : "sparkles-outline"}
-                            size={size}
-                            color={typeof color === "string" ? color : "#64748b"}
-                        />
-                    ),
-                }}
-                listeners={{
-                    tabPress: (event) => {
-                        event.preventDefault();
-                        router.push("/generate-recipe");
-                    },
-                }}
-            />
-
-            <Tabs.Screen
-                name="ingredients"
-                options={{
-                    title: "Råvaror",
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons
-                            name={focused ? "basket" : "basket-outline"}
-                            size={size}
-                            color={typeof color === "string" ? color : "#64748b"}
-                        />
-                    ),
-                }}
-            />
-        </Tabs>
-    );
+  return (
+    <Tabs
+      tabBar={(props) => <FreshTabBar {...props} />}
+      screenOptions={{
+        headerShown: true,
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.brandForeground,
+        headerShadowVisible: false,
+        tabBarActiveTintColor: colors.brandForeground,
+        tabBarInactiveTintColor: colors.textMuted,
+      }}
+    >
+      <Tabs.Screen name="index" options={{ title: "Hem", headerShown: false }} />
+      <Tabs.Screen
+        name="generate"
+        options={{ title: "Bob" }}
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            router.push("/generate-recipe");
+          },
+        }}
+      />
+      <Tabs.Screen name="ingredients" options={{ title: "Råvaror" }} />
+    </Tabs>
+  );
 }
