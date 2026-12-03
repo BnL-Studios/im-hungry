@@ -9,10 +9,10 @@ import { colors, radii, spacing, touchTarget, typography } from "./theme";
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
 /**
- * Custom visual shell; Expo Router still owns route state and tab events.
+ * Custom visual shell; Expo Router still owns route state and navigation.
  * The raised circle occupies real layout space so its upper half remains tappable.
  */
-export function FreshTabBar({ state, navigation }: TabBarProps) {
+export function FreshTabBar({ state }: TabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[
@@ -46,6 +46,8 @@ export function FreshTabBar({ state, navigation }: TabBarProps) {
             );
           }
 
+          // Use Expo Router's public route API: the tab bar callback does not
+          // reliably provide a React Navigation navigation object at runtime.
           const focused = state.index === index;
           const home = route.name === "index";
           const label = home ? "Hem" : "Råvaror";
@@ -59,10 +61,8 @@ export function FreshTabBar({ state, navigation }: TabBarProps) {
               accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
               onPress={() => {
-                const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-                if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+                if (!focused) router.navigate(home ? "/" : "/ingredients");
               }}
-              onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
               style={({ pressed }) => [styles.item, styles.destination, pressed && styles.pressed]}
             >
               <Ionicons name={icon} size={26} color={color} accessible={false} />
