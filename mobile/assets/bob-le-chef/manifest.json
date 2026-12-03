@@ -1,0 +1,305 @@
+{
+  "version": "1.0.0",
+  "viewBox": [
+    0,
+    0,
+    256,
+    280
+  ],
+  "palette": {
+    "lime": "#B8DC43",
+    "basil": "#2C4C2E",
+    "tomato": "#FD9B75",
+    "lemon": "#FDD55D",
+    "cream": "#FEF8F1",
+    "sage": "#DEE5BF"
+  },
+  "assets": [
+    {
+      "id": "classic",
+      "label": "Classic Bob",
+      "category": "concepts",
+      "file": "concepts/classic.svg"
+    },
+    {
+      "id": "bold",
+      "label": "Bold Bob",
+      "category": "concepts",
+      "file": "concepts/bold.svg"
+    },
+    {
+      "id": "curious",
+      "label": "Curious Bob",
+      "category": "concepts",
+      "file": "concepts/curious.svg"
+    },
+    {
+      "id": "cheery",
+      "label": "Cheery Bob",
+      "category": "concepts",
+      "file": "concepts/cheery.svg"
+    },
+    {
+      "id": "foodie",
+      "label": "Foodie Bob",
+      "category": "concepts",
+      "file": "concepts/foodie.svg"
+    },
+    {
+      "id": "zen",
+      "label": "Zen Bob",
+      "category": "concepts",
+      "file": "concepts/zen.svg"
+    },
+    {
+      "id": "playful",
+      "label": "Playful Bob",
+      "category": "concepts",
+      "file": "concepts/playful.svg"
+    },
+    {
+      "id": "helper",
+      "label": "Helper Bob",
+      "category": "concepts",
+      "file": "concepts/helper.svg"
+    },
+    {
+      "id": "happy",
+      "label": "Happy",
+      "category": "emotions",
+      "file": "emotions/happy.svg"
+    },
+    {
+      "id": "excited",
+      "label": "Excited",
+      "category": "emotions",
+      "file": "emotions/excited.svg"
+    },
+    {
+      "id": "thinking",
+      "label": "Thinking",
+      "category": "emotions",
+      "file": "emotions/thinking.svg"
+    },
+    {
+      "id": "proud",
+      "label": "Proud",
+      "category": "emotions",
+      "file": "emotions/proud.svg"
+    },
+    {
+      "id": "surprised",
+      "label": "Surprised",
+      "category": "emotions",
+      "file": "emotions/surprised.svg"
+    },
+    {
+      "id": "worried",
+      "label": "Worried",
+      "category": "emotions",
+      "file": "emotions/worried.svg"
+    },
+    {
+      "id": "sleepy",
+      "label": "Sleepy",
+      "category": "emotions",
+      "file": "emotions/sleepy.svg"
+    },
+    {
+      "id": "celebrating",
+      "label": "Celebrating",
+      "category": "emotions",
+      "file": "emotions/celebrating.svg"
+    },
+    {
+      "id": "welcome",
+      "label": "Welcome",
+      "category": "scenarios",
+      "file": "scenarios/welcome.svg"
+    },
+    {
+      "id": "loading",
+      "label": "Finding a recipe",
+      "category": "scenarios",
+      "file": "scenarios/loading.svg"
+    },
+    {
+      "id": "cooking",
+      "label": "Stirring the bowl",
+      "category": "scenarios",
+      "file": "scenarios/cooking.svg"
+    },
+    {
+      "id": "tasting",
+      "label": "Taste test",
+      "category": "scenarios",
+      "file": "scenarios/tasting.svg"
+    },
+    {
+      "id": "recipe-ready",
+      "label": "Recipe ready",
+      "category": "scenarios",
+      "file": "scenarios/recipe-ready.svg"
+    },
+    {
+      "id": "ingredient-added",
+      "label": "Ingredient added",
+      "category": "scenarios",
+      "file": "scenarios/ingredient-added.svg"
+    },
+    {
+      "id": "empty-pantry",
+      "label": "Empty pantry",
+      "category": "scenarios",
+      "file": "scenarios/empty-pantry.svg"
+    },
+    {
+      "id": "no-results",
+      "label": "No recipes found",
+      "category": "scenarios",
+      "file": "scenarios/no-results.svg"
+    },
+    {
+      "id": "retry",
+      "label": "Try again",
+      "category": "scenarios",
+      "file": "scenarios/retry.svg"
+    },
+    {
+      "id": "saved",
+      "label": "Recipe saved",
+      "category": "scenarios",
+      "file": "scenarios/saved.svg"
+    },
+    {
+      "id": "timer",
+      "label": "Cooking timer",
+      "category": "scenarios",
+      "file": "scenarios/timer.svg"
+    },
+    {
+      "id": "finished",
+      "label": "Meal complete",
+      "category": "scenarios",
+      "file": "scenarios/finished.svg"
+    }
+  ],
+  "animations": [
+    {
+      "id": "blink",
+      "poster": "concepts/classic.svg",
+      "loop": true,
+      "frames": [
+        {
+          "file": "frames/blink/00.svg",
+          "durationMs": 1900
+        },
+        {
+          "file": "frames/blink/01.svg",
+          "durationMs": 60
+        },
+        {
+          "file": "frames/blink/02.svg",
+          "durationMs": 90
+        },
+        {
+          "file": "frames/blink/03.svg",
+          "durationMs": 60
+        }
+      ]
+    },
+    {
+      "id": "welcome-wave",
+      "poster": "scenarios/welcome.svg",
+      "loop": true,
+      "frames": [
+        {
+          "file": "frames/welcome-wave/00.svg",
+          "durationMs": 160
+        },
+        {
+          "file": "frames/welcome-wave/01.svg",
+          "durationMs": 90
+        },
+        {
+          "file": "frames/welcome-wave/02.svg",
+          "durationMs": 100
+        },
+        {
+          "file": "frames/welcome-wave/03.svg",
+          "durationMs": 90
+        },
+        {
+          "file": "frames/welcome-wave/04.svg",
+          "durationMs": 100
+        },
+        {
+          "file": "frames/welcome-wave/05.svg",
+          "durationMs": 100
+        }
+      ]
+    },
+    {
+      "id": "stir",
+      "poster": "scenarios/cooking.svg",
+      "loop": true,
+      "frames": [
+        {
+          "file": "frames/stir/00.svg",
+          "durationMs": 130
+        },
+        {
+          "file": "frames/stir/01.svg",
+          "durationMs": 130
+        },
+        {
+          "file": "frames/stir/02.svg",
+          "durationMs": 130
+        },
+        {
+          "file": "frames/stir/03.svg",
+          "durationMs": 130
+        },
+        {
+          "file": "frames/stir/04.svg",
+          "durationMs": 130
+        },
+        {
+          "file": "frames/stir/05.svg",
+          "durationMs": 130
+        }
+      ]
+    },
+    {
+      "id": "celebration-hop",
+      "poster": "emotions/celebrating.svg",
+      "loop": true,
+      "frames": [
+        {
+          "file": "frames/celebration-hop/00.svg",
+          "durationMs": 130
+        },
+        {
+          "file": "frames/celebration-hop/01.svg",
+          "durationMs": 80
+        },
+        {
+          "file": "frames/celebration-hop/02.svg",
+          "durationMs": 80
+        },
+        {
+          "file": "frames/celebration-hop/03.svg",
+          "durationMs": 110
+        },
+        {
+          "file": "frames/celebration-hop/04.svg",
+          "durationMs": 80
+        },
+        {
+          "file": "frames/celebration-hop/05.svg",
+          "durationMs": 80
+        }
+      ]
+    }
+  ]
+}
