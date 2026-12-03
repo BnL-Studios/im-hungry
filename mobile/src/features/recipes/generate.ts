@@ -36,6 +36,7 @@ export async function generateFromInventory(
   preferences: RecipePreferences = DEFAULT_PREFERENCES,
   endpoint: string | undefined = hostedRecipeUrl,
   request = fetch,
+  avoidTitles: string[] = [],
 ): Promise<RecipeResult> {
   let selected: RecipePreferences;
   try {
@@ -67,13 +68,33 @@ export async function generateFromInventory(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 50000);
+  const avoid = [...new Set(avoidTitles.map(title => title.trim()).filter(Boolean))]
+    .slice(0, 20);
+  const createRequest = (includeAvoid: boolean) => ({
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      ingredients: snapshot,
+      preferences: selected,
+      ...(includeAvoid && avoid.length ? { avoidTitles: avoid } : {}),
+    }),
+    signal: controller.signal,
+  });
   let body;
   try {
-    const response = await request(endpoint, {
-      method: "POST", headers,
-      body: JSON.stringify({ ingredients: snapshot, preferences: selected }), signal: controller.signal,
-    });
+    let response = await request(endpoint, createRequest(true));
     body = await response.json();
+    if (
+      !response.ok &&
+      response.status === 400 &&
+      body?.error?.code === "INVALID_REQUEST" &&
+      avoid.length
+    ) {
+      // En äldre deployad funktion avvisar det nya fältet. Hämta ett förslag
+      // utan historik i stället för att visa ett tekniskt fel för användaren.
+      response = await request(endpoint, createRequest(false));
+      body = await response.json();
+    }
     if (!response.ok) {
       const code = body?.error?.code;
       const message = body?.error?.message ?? body?.message;

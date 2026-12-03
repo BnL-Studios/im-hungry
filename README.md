@@ -104,13 +104,13 @@ Läge 2026-12-02 (sprint 3, `feature/extended-recipe-preferences` ovanpå #151):
 - Råvarulistan läser från lokal SQLite via Drizzle och `useLiveQuery`; lägga till, ändra mängd och ta bort med bekräftelse fungerar.
 - Två Drizzle-migrationer med `CHECK`-begränsningar för positiv mängd och tillåtna enheter.
 - Generate-fliken öppnar modalen med val för mat-humör, kök, maxtid, portioner, måltid och svårighetsgrad: snapshot → Edge Function → validering mot nuvarande saldo → `/recipe`. Tomt lager, nätverksfel och timeout visas som svenska meddelanden i modalen. Inget skrivs tillbaka till förrådet.
-- `shared/recipe-contract.ts` används av både mobilapp och Edge Function; 6 Vitest-testfiler (44 tester). CI-jobben finns i `ci.yml`.
+- `shared/recipe-contract.ts` används av både mobilapp och Edge Function; 7 Vitest-testfiler (49 tester). CI-jobben finns i `ci.yml`.
 
 Återstår innan PR:en kan mergas:
 
 - Granska utökade receptpreferenser, kontrollera CI och testa v1.2 i appen.
 - Auth/rate limiting (#138) innan endpointen exponeras bredare.
-- Kontrollera boardstatus för #25 och #29–#31. #135 (mängder i stegen) och #28 (nytt förslag) återstår.
+- Manuellt verifiera #28 (nytt förslag), #135 (mängder i stegen), #145 (undvik upprepade förslag) och #147 (realistiska recept) mot riktig Gemini. Koden är uppdaterad men funktionen är inte deployad i denna ändring.
 
 **Legacy:** Spring Boot-koden är borttagen. Ingen Java-server eller molndatabas behövs för matförrådet i målarkitekturen.
 

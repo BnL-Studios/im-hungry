@@ -5,7 +5,7 @@
 > **Current delivery scope:** Two-person Scrum course; `Won't` means *not this time*, not rejected forever.  
 > **Updated:** 2026-12-02 (PR #151 merged; extended preferences on feature branch)
 
-> **Status 2026-12-02:** US-01–US-04 and the AI recipe flow are merged via #122, #130, #141 and #150. PR #151 merged cuisine, maximum time and servings. On `feature/extended-recipe-preferences`, US-06 and extended configuration options are implemented in code with a backward-compatible v1.2 contract; CI, deployment and manual verification remain. #28 (another suggestion), #135 (amounts in steps) and #138 (auth/rate limiting) remain. The backlog below remains the full product scope, not a status list.
+> **Status 2026-12-03:** US-01–US-04 and the AI recipe flow are merged via #122, #130, #141 and #150. PR #151 merged cuisine, maximum time and servings. On `feature/extended-recipe-preferences`, US-06 and extended configuration options are implemented in code with a backward-compatible v1.2 contract; CI, deployment and manual verification remain. #28 (another suggestion), #135 (amounts in steps) and #145 (avoid repeated suggestions) are implemented in the working tree and need manual verification. #147 has a sharper chef prompt but still needs real-Gemini evaluation. #138 (auth/rate limiting) remains. The backlog below remains the full product scope, not a status list.
 
 ## Priority and size overview
 

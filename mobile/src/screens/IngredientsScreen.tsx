@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { router } from "expo-router";
 import {
@@ -12,12 +11,14 @@ import {
   View,
   type ListRenderItemInfo,
 } from "react-native";
+import { EmptyState } from "@/components/ui";
 import {
   useInventoryItems,
   useRemoveIngredient,
 } from "@/features/inventory/repository";
 import { formatQuantity } from "@/features/inventory/units";
 import type { InventoryItem } from "@/db/schema";
+import { colors, fonts, radius, space, type } from "@/theme";
 
 async function confirmRemove(name: string): Promise<boolean> {
   if (Platform.OS === "web") {
@@ -57,9 +58,12 @@ export default function IngredientsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.heading}>Mina råvaror</Text>
-        {/* Plain Pressable + router.push: <Link asChild> merges styles as an
-            object, which drops a function style and hides this button. */}
+        <View style={styles.headerText}>
+          <Text style={styles.heading}>Mina råvaror</Text>
+          <Text style={styles.subheading}>
+            Det du har hemma just nu.
+          </Text>
+        </View>
         <Pressable
           accessibilityLabel="Lägg till råvara"
           accessibilityRole="button"
@@ -73,14 +77,23 @@ export default function IngredientsScreen() {
         </Pressable>
       </View>
 
-      {actionError ? <Text style={styles.error}>{actionError}</Text> : null}
+      {actionError ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {actionError}
+        </Text>
+      ) : null}
 
       {error ? (
-        <Text style={styles.error}>
-          Kunde inte läsa matförrådet. Försök igen.
-        </Text>
+        <EmptyState
+          variant="worried"
+          title="Kunde inte läsa förrådet"
+          description="Försök igen om en stund."
+        />
       ) : isLoading ? (
-        <ActivityIndicator style={styles.loading} />
+        <ActivityIndicator
+          color={colors.brandForeground}
+          style={styles.loading}
+        />
       ) : (
         <FlatList<InventoryItem>
           contentContainerStyle={styles.listContent}
@@ -88,9 +101,13 @@ export default function IngredientsScreen() {
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           keyExtractor={(item) => item.id.toString()}
           ListEmptyComponent={
-            <Text style={styles.empty}>
-              Du har inte lagt till några råvaror än.
-            </Text>
+            <EmptyState
+              variant="empty-pantry"
+              title="Förrådet är tomt"
+              description="Lägg till några råvaror så kan Bob börja föreslå recept."
+              actionLabel="Lägg till råvara"
+              onAction={() => router.push("/add-ingredient")}
+            />
           }
           renderItem={({ item }: ListRenderItemInfo<InventoryItem>) => (
             <View style={styles.item}>
@@ -112,7 +129,7 @@ export default function IngredientsScreen() {
                   }
                   style={({ pressed }) => [
                     styles.actionButton,
-                    pressed ? styles.actionPressed : null,
+                    pressed ? styles.pressed : null,
                   ]}
                 >
                   <Text style={styles.actionText}>Ändra</Text>
@@ -124,7 +141,7 @@ export default function IngredientsScreen() {
                   onPress={() => void handleRemove(item.id, item.name)}
                   style={({ pressed }) => [
                     styles.actionButton,
-                    pressed ? styles.actionPressed : null,
+                    pressed ? styles.pressed : null,
                     removing ? styles.disabled : null,
                   ]}
                 >
@@ -144,105 +161,105 @@ export default function IngredientsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
+    paddingHorizontal: space.xl,
+    paddingTop: space.md,
+    backgroundColor: colors.background,
   },
   header: {
-    alignItems: "center",
     flexDirection: "row",
+    alignItems: "flex-start",
     justifyContent: "space-between",
-    marginBottom: 8,
+    gap: space.md,
+    marginBottom: space.lg,
+  },
+  headerText: {
+    flex: 1,
+    gap: space.xs,
   },
   heading: {
-    fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: fonts.heading,
+    fontSize: type.screenTitle,
+    color: colors.text,
+  },
+  subheading: {
+    fontSize: type.meta,
+    color: colors.textMuted,
   },
   addButton: {
-    backgroundColor: "#208AEF",
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
     minHeight: 44,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.actionPrimary,
     alignItems: "center",
     justifyContent: "center",
-    // Skugga – iOS
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    // Skugga – Android
-    elevation: 3,
   },
   addButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
+    fontFamily: fonts.headingMedium,
+    fontSize: type.meta,
+    color: colors.brandForeground,
   },
   pressed: {
-    opacity: 0.8,
+    opacity: 0.72,
   },
   listContent: {
     flexGrow: 1,
-    paddingBottom: 24,
+    paddingBottom: space.xxl,
   },
   item: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 16,
+    gap: space.md,
+    paddingVertical: space.lg,
+    minHeight: 64,
   },
   itemInfo: {
     flexShrink: 1,
+    gap: 2,
   },
   name: {
-    fontSize: 16,
+    fontSize: type.list,
+    fontWeight: "600",
+    color: colors.text,
     flexShrink: 1,
   },
   quantity: {
-    color: "#6B7280",
-    fontSize: 14,
-    marginTop: 2,
+    fontSize: type.meta,
+    color: colors.textMuted,
   },
   actions: {
     flexDirection: "row",
-    gap: 8,
+    gap: space.sm,
   },
   actionButton: {
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    minHeight: 40,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceSubtle,
+    alignItems: "center",
+    justifyContent: "center",
   },
   actionText: {
-    fontSize: 13,
+    fontSize: type.meta,
     fontWeight: "600",
+    color: colors.brandForeground,
   },
   removeText: {
-    color: "#B91C1C",
-  },
-  actionPressed: {
-    opacity: 0.7,
+    color: colors.destructive,
   },
   disabled: {
     opacity: 0.5,
   },
   separator: {
-    height: 1,
-    backgroundColor: "#E5E5E5",
-  },
-  empty: {
-    textAlign: "center",
-    marginTop: 40,
-    color: "#777777",
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.divider,
   },
   error: {
-    color: "#B91C1C",
-    marginTop: 24,
-    textAlign: "center",
+    marginBottom: space.md,
+    fontSize: type.meta,
+    color: colors.destructive,
   },
   loading: {
-    alignSelf: "center",
-    marginTop: 40,
+    marginTop: space.xxl,
   },
 });

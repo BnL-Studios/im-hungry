@@ -43,8 +43,8 @@ export async function handle(request: Request, generate = generateRecipe) {
     ) {
       throw new ApiError("INVALID_REQUEST", 400, "Expected JSON.");
     }
-    const { ingredients: inventory, preferences, legacyResponse } = parseRecipeRequest(await readRecipeBody(request));
-    const recipe = await generate(inventory, preferences);
+    const { ingredients: inventory, preferences, avoidTitles = [], legacyResponse } = parseRecipeRequest(await readRecipeBody(request));
+    const recipe = await generate(inventory, preferences, { avoidTitles });
     if (isNoRecipe(recipe)) {
       throw new ApiError("NO_RECIPE", 422, "No feasible recipe.");
     }

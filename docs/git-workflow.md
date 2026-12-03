@@ -62,7 +62,7 @@ Dessutom kör CI `Recipe Edge Function` (`deno test`) och `Supabase Preview`. Jo
 
 **Branch protection:** PR #104 är mergad och legacy-Spring Boot är borttagen. CI-kontrollerna heter **Mobile (Node 22)**, **Recipe Edge Function** och **Supabase Preview**. Om branch protection fortfarande kräver den gamla kontrollen **Backend (Java 21)** måste en GitHub-administratör byta till de nya kontrollerna. Annars kan PR-merge blockeras trots grön ny CI. GitHub-inställningen uppdateras **inte** automatiskt av `ci.yml`.
 
-**Aktuell feature-branch:** `feature/us-26-27-28-recipe-preferences` innehåller val för kök/stil, maxtid och portioner i `/generate-recipe`; grundflödet med `/generate-recipe` och `/recipe` är mergat via #150. #29–#31 är öppna på GitHub tills PR:en mergas; den uppdaterade Edge Functionen är deployad. #135 är inte implementerat.
+**Aktuell feature-branch:** `feature/us-26-27-28-recipe-preferences` innehåller val för kök/stil, maxtid och portioner i `/generate-recipe`; grundflödet med `/generate-recipe` och `/recipe` är mergat via #150. #29–#31 är öppna på GitHub tills PR:en mergas; den uppdaterade Edge Functionen är deployad. #135, #28 och #145 är implementerade i arbetsträdet men inte mergade/deployade. #147 har en skärpt prompt och kräver manuell AI-verifiering.
 
 ## Kodgranskning
 
