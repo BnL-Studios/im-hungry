@@ -135,7 +135,7 @@ Deno.test("Prompt includes validated preferences", async () => {
   );
 
   assert(prompt.includes("Italian"));
-  assert(prompt.includes("4 servings"));
+  assert(prompt.includes("exactly 4 realistic servings"));
   assert(prompt.includes("30 minutes"));
 });
 
