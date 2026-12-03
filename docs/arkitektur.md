@@ -1,6 +1,6 @@
 # Arkitektur — lokal databas och implementerad AI-gateway
 
-**Status (2026-12-02):** Datalagret, matförrådets UI och grundflödet är mergade. Kök/maxtid/portioner mergades via #151; `feature/extended-recipe-preferences` utökar kontraktet till v1.2. Ny deploy och manuell verifiering återstår. #135 och #138 är kvar.
+**Status (2026-12-03):** Datalagret, matförrådets UI och grundflödet är mergade. Kök/maxtid/portioner mergades via #151; `feature/extended-recipe-preferences` utökar kontraktet till v1.2. Ny deploy och manuell verifiering återstår. #28, #135 och #145 är implementerade i arbetsträdet; #147 har en skärpt prompt som kräver manuell AI-verifiering. #138 är kvar.
 
 ## Översikt
 
@@ -39,13 +39,13 @@ Implementerat i sprint 1–2:
 - `AddIngredientScreen` använder numeriskt tangentbord, en skalväljare (`scales.ts`) och `parseIngredientInput`. Skalor räknas om med flyttalsavrundning till basenheterna g/ml/st innan `useAddIngredient` sparar. Formuläret öppnas som modal från fliken **Råvaror**.
 - `EditIngredientScreen` öppnas som modal via `/edit-ingredient?id=<id>`, validerar med `parseQuantityInput` och skriver med `useUpdateIngredient`.
 - `IngredientsScreen` tar bort råvaror via `useRemoveIngredient` efter bekräftelse (`Alert.alert` på native, `window.confirm` på webb).
-- Appen är låst till ljust läge (`userInterfaceStyle: "light"`) och använder primärfärgen `#208AEF` i hela flödet.
+- Appen är låst till ljust läge (`userInterfaceStyle: "light"`) och använder Fresh Kitchen-tokens i `mobile/src/theme.ts` (cream, lime, forest, Fredoka) i hela flödet.
 - SQLite-begränsningar skyddar lagrade värden även om TypeScript-validering missas: `quantity > 0` och `unit in ('g', 'ml', 'qty')`.
 - Drizzle Kit skapar granskade, versionshanterade migrationer som körs vid appstart innan databasfrågor utförs.
 - Två migrationer finns: `0000_freezing_rick_jones.sql` skapar tabellen och `0001_woozy_the_order.sql` lägger till `CHECK`-begränsningarna och bevarar befintliga rader.
 - Inventariet fungerar utan internet. Det finns **ingen** automatisk säkerhetskopia, kontosynk eller överföring mellan telefoner.
 
-**Ännu inte implementerat:** nytt receptförslag med bibehållna preferenser (#28), mängder i steg (#135) och missbruksskydd (#138).
+**Ännu inte implementerat:** missbruksskydd (#138). Nytt receptförslag med bibehållna preferenser (#28), mängder i steg (#135) och undvikande av upprepade förslag (#145) finns i arbetsträdet och kräver manuell verifiering. #147 har en skärpt prompt men är inte utvärderat mot riktig Gemini.
 
 ## 2. Receptbegäran: implementerad och deployad
 

@@ -56,7 +56,8 @@ flowchart TD
     "servings": 2,
     "mealType": "dinner",
     "complexity": "simple"
-  }
+  },
+  "avoidTitles": ["Tidigare visat receptnamn"]
 }
 ```
 
@@ -70,6 +71,7 @@ Den nya klienten skickar alltid objektet `preferences`, även om det är tomt. F
 - `servings`: heltal 1–12, standard i nya modalen 1.
 - `mealType`: `breakfast`, `brunch`, `lunch`, `dinner`, `snack`, `dessert`.
 - `complexity`: `effortless`, `simple`, `moderate`, `challenging`.
+- `avoidTitles`: valfri lista med 0–20 unika, tidigare visade receptnamn (1–120 tecken). Klienten skickar sin recepthistorik så att AI:n prioriterar ett annat förslag (#145). Fältet påverkar aldrig lager- eller tidskrav. Om en äldre deployad funktion avvisar fältet gör klienten ett automatiskt återförsök utan `avoidTitles`, så appen fungerar även innan den nya funktionen är deployad.
 
 Maxtid och portionsantal är krav. Övriga fält är önskemål som AI:n försöker uppfylla utan att gå utanför lagret. Okända fält, dubbletter och ogiltiga värden avvisas.
 
@@ -97,7 +99,7 @@ Maxtid och portionsantal är krav. Övriga fält är önskemål som AI:n försö
 
 - `title`: receptets namn, icke-tom sträng.
 - `ingredients`: använda råvaror med `id` från requesten, positiv `quantity` och samma `unit` som i inventariet. Namnet hämtas från snapshoten i appen — AI behöver inte skapa det en gång till. Implementeringen tillåter **endast unika ID:n**; dubbletter avvisas i stället för att summeras.
-- `steps`: en icke-tom lista med tydliga, ordnade tillagningssteg.
+- `steps`: en icke-tom lista med tydliga, ordnade tillagningssteg. Varje steg som använder en råvara upprepar mängd och enhet, t.ex. ”Stek 200 g ris” (#135).
 - `estimatedCookingTime`: uppskattad **total tillagningstid i minuter**, positivt heltal som inte får överstiga `preferences.maxCookingTime` när preferenser skickades.
 
 - `servings`: krävs i v1.2-svaret om portionsantal begärts och måste matcha valet. Alla mängder gäller hela receptet. Äldre v1.1-svar får inte detta extrafält.
@@ -157,9 +159,11 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 - [x] **#29 / US-26 — Kod:** modalen har flera valbara kök/matstilar, och valet skickas till Gemini. Grundversionen mergades via #151.
 - [x] **#30 / US-27 — Kod på branch:** maxtid väljs före generering och recept med längre tid avvisas av både Edge Function och klienten.
 - [x] **#31 / US-28 — Kod:** antal portioner väljs före generering, visas på receptskärmen och saknas aldrig i anropet.
-- [ ] **#135:** flytta mängderna in i tillagningsstegen. Inte implementerat.
+- [x] **#28 / #145 — Kod:** `/recipe` erbjuder ett nytt förslag med samma preferenser och historiken skickas som `avoidTitles` så att AI:n prioriterar ett annat recept.
+- [x] **#135 — Kod:** prompten kräver mängd och enhet i varje steg, och matlagningsläget visar en ingrediensrad med mängder så att användaren slipper scrolla.
+- [ ] **#147 — Prompt:** rollen som erfaren kock, realistiska proportioner och tydliga doneness-signaler är tillagda i prompten, men effekten måste verifieras manuellt mot riktig Gemini.
 
-**Status:** v1.1 mergad via #151; v1.2 finns på feature-branch och behöver deployas. CI och manuell verifiering följs upp i PR:n.
+**Status:** v1.1 mergad via #151; v1.2 finns på feature-branch och behöver deployas. #28, #135 och #145 finns i arbetsträdet; #147 är promptförbättrad men inte utvärderad. CI och manuell verifiering följs upp i PR:n.
 
 ## Kör receptflödet
 

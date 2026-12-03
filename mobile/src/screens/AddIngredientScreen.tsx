@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +11,8 @@ import {
   type TextInputInstance,
 } from "react-native";
 import { router } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { Button } from "@/components/ui";
 import { useAddIngredient } from "@/features/inventory/repository";
 import {
   getDefaultScale,
@@ -23,26 +24,9 @@ import {
   type FieldErrors,
   type IngredientField,
 } from "@/features/inventory/validation";
-
-const colors = {
-  background: "#FFFFFF",
-  text: "#111827",
-  muted: "#6B7280",
-  border: "#D1D5DB",
-  field: "#F9FAFB",
-  chip: "#F3F4F6",
-  chipSelected: "#E0EDFB",
-  primary: "#208AEF",
-  onPrimary: "#FFFFFF",
-  error: "#B91C1C",
-} as const;
-
-type Palette = typeof colors;
-
-const styles = createStyles(colors);
+import { colors, radius, space, type } from "@/theme";
 
 export default function AddIngredientScreen() {
-
   const { add, saving } = useAddIngredient();
 
   const [name, setName] = useState("");
@@ -98,7 +82,7 @@ export default function AddIngredientScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={[styles.screen, { backgroundColor: colors.background }]}
+      style={styles.screen}
     >
       <ScrollView
         contentContainerStyle={styles.content}
@@ -122,14 +106,10 @@ export default function AddIngredientScreen() {
             }}
             onSubmitEditing={() => quantityRef.current?.focus()}
             placeholder="t.ex. Mjöl"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.textMuted}
             returnKeyType="next"
-            selectionColor={colors.primary}
-            style={[
-              styles.input,
-              { backgroundColor: colors.field, color: colors.text },
-              errors.name ? styles.inputInvalid : null,
-            ]}
+            selectionColor={colors.brandForeground}
+            style={[styles.input, errors.name ? styles.inputInvalid : null]}
             value={name}
           />
           {errors.name ? (
@@ -151,15 +131,11 @@ export default function AddIngredientScreen() {
             }}
             onSubmitEditing={handleSubmit}
             placeholder="t.ex. 500"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.textMuted}
             ref={quantityRef}
             returnKeyType="done"
-            selectionColor={colors.primary}
-            style={[
-              styles.input,
-              { backgroundColor: colors.field, color: colors.text },
-              errors.quantity ? styles.inputInvalid : null,
-            ]}
+            selectionColor={colors.brandForeground}
+            style={[styles.input, errors.quantity ? styles.inputInvalid : null]}
             value={quantity}
           />
           {errors.quantity ? (
@@ -171,7 +147,7 @@ export default function AddIngredientScreen() {
 
         <View style={styles.field}>
           <Text style={styles.label}>Enhet</Text>
-          <View accessibilityRole="radiogroup" style={styles.units}>
+          <View accessibilityRole="radiogroup" style={styles.chips}>
             {UNITS.map((option) => {
               const selected = unit === option;
 
@@ -187,17 +163,21 @@ export default function AddIngredientScreen() {
                   }}
                   style={({ pressed }) => [
                     styles.unit,
-                    {
-                      backgroundColor: selected ? colors.chipSelected : colors.chip,
-                      borderColor: selected ? colors.primary : colors.border,
-                    },
+                    selected ? styles.chipSelected : styles.chip,
                     pressed ? styles.pressed : null,
                   ]}
                 >
+                  {selected ? (
+                    <Ionicons
+                      name="checkmark"
+                      size={16}
+                      color={colors.brandForeground}
+                    />
+                  ) : null}
                   <Text
                     style={[
                       styles.unitText,
-                      { color: selected ? colors.primary : colors.text },
+                      selected ? styles.chipTextSelected : null,
                     ]}
                   >
                     {UNIT_LABELS[option]}
@@ -215,7 +195,7 @@ export default function AddIngredientScreen() {
 
         <View style={styles.field}>
           <Text style={styles.label}>Skala</Text>
-          <View accessibilityRole="radiogroup" style={styles.units}>
+          <View accessibilityRole="radiogroup" style={styles.chips}>
             {QUANTITY_SCALES[unit].map((scale) => {
               const selected = scaleFactor === scale.factor;
 
@@ -228,19 +208,14 @@ export default function AddIngredientScreen() {
                   onPress={() => setScaleFactor(scale.factor)}
                   style={({ pressed }) => [
                     styles.scaleUnit,
-                    {
-                      backgroundColor: selected
-                        ? colors.chipSelected
-                        : colors.chip,
-                      borderColor: selected ? colors.primary : colors.border,
-                    },
+                    selected ? styles.chipSelected : styles.chip,
                     pressed ? styles.pressed : null,
                   ]}
                 >
                   <Text
                     style={[
                       styles.scaleUnitText,
-                      { color: selected ? colors.primary : colors.text },
+                      selected ? styles.chipTextSelected : null,
                     ]}
                   >
                     {scale.label}
@@ -260,26 +235,12 @@ export default function AddIngredientScreen() {
           </Text>
         ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: saving }}
+        <Button
+          label="Spara råvara"
+          onPress={() => void handleSubmit()}
           disabled={saving}
-          onPress={handleSubmit}
-          style={({ pressed }) => [
-            styles.submit,
-            { backgroundColor: colors.primary },
-            pressed ? styles.pressed : null,
-            saving ? styles.submitDisabled : null,
-          ]}
-        >
-          {saving ? (
-            <ActivityIndicator color={colors.onPrimary} />
-          ) : (
-            <Text style={[styles.submitText, { color: colors.onPrimary }]}>
-              Spara råvara
-            </Text>
-          )}
-        </Pressable>
+          loading={saving}
+        />
 
         <Text style={styles.note}>Råvaran sparas lokalt på telefonen.</Text>
       </ScrollView>
@@ -287,97 +248,104 @@ export default function AddIngredientScreen() {
   );
 }
 
-function createStyles(colors: Palette) {
-  return StyleSheet.create({
-    screen: {
-      flex: 1,
-    },
-    content: {
-      alignSelf: "center",
-      gap: 20,
-      maxWidth: 520,
-      padding: 24,
-      width: "100%",
-    },
-    intro: {
-      color: colors.muted,
-      fontSize: 16,
-      lineHeight: 22,
-    },
-    field: {
-      gap: 8,
-    },
-    label: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: "600",
-    },
-    input: {
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.border,
-      fontSize: 18,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-    },
-    inputInvalid: {
-      borderColor: colors.error,
-    },
-    units: {
-      flexDirection: "row",
-      gap: 10,
-    },
-    unit: {
-      alignItems: "center",
-      borderRadius: 10,
-      borderWidth: 1,
-      flex: 1,
-      paddingVertical: 12,
-    },
-    unitText: {
-      fontSize: 17,
-      fontWeight: "600",
-    },
-    scaleUnit: {
-      alignItems: "center",
-      borderRadius: 8,
-      borderWidth: 1,
-      flex: 1,
-      paddingVertical: 8,
-    },
-    scaleUnitText: {
-      fontSize: 14,
-      fontWeight: "600",
-    },
-    error: {
-      color: colors.error,
-      fontSize: 14,
-    },
-    formError: {
-      color: colors.error,
-      fontSize: 15,
-    },
-    submit: {
-      alignItems: "center",
-      borderRadius: 12,
-      justifyContent: "center",
-      minHeight: 52,
-      paddingHorizontal: 20,
-    },
-    submitDisabled: {
-      opacity: 0.7,
-    },
-    submitText: {
-      fontSize: 17,
-      fontWeight: "700",
-    },
-    pressed: {
-      opacity: 0.8,
-    },
-    note: {
-      color: colors.muted,
-      fontSize: 13,
-      textAlign: "center",
-    },
-  });
-}
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    alignSelf: "center",
+    gap: space.xl,
+    maxWidth: 520,
+    padding: space.xl,
+    width: "100%",
+  },
+  intro: {
+    color: colors.textMuted,
+    fontSize: type.body,
+    lineHeight: 24,
+  },
+  field: {
+    gap: space.sm,
+  },
+  label: {
+    color: colors.text,
+    fontSize: type.list,
+    fontWeight: "600",
+  },
+  input: {
+    backgroundColor: colors.surface,
+    borderColor: colors.divider,
+    borderRadius: radius.field,
+    borderWidth: 1,
+    color: colors.text,
+    fontSize: type.body,
+    minHeight: 52,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+  },
+  inputInvalid: {
+    borderColor: colors.destructive,
+  },
+  chips: {
+    flexDirection: "row",
+    gap: space.sm,
+  },
+  chip: {
+    backgroundColor: colors.surfaceSubtle,
+    borderColor: "transparent",
+    borderWidth: 1,
+  },
+  chipSelected: {
+    backgroundColor: colors.actionPrimary,
+    borderColor: colors.actionPrimary,
+    borderWidth: 1,
+  },
+  chipTextSelected: {
+    color: colors.brandForeground,
+  },
+  unit: {
+    alignItems: "center",
+    borderRadius: radius.pill,
+    flex: 1,
+    flexDirection: "row",
+    gap: space.xs,
+    justifyContent: "center",
+    minHeight: 48,
+    paddingHorizontal: space.sm,
+  },
+  unitText: {
+    fontSize: type.list,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  scaleUnit: {
+    alignItems: "center",
+    borderRadius: radius.pill,
+    flex: 1,
+    justifyContent: "center",
+    minHeight: 42,
+    paddingHorizontal: space.sm,
+  },
+  scaleUnitText: {
+    fontSize: type.meta,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  error: {
+    color: colors.destructive,
+    fontSize: type.meta,
+  },
+  formError: {
+    color: colors.destructive,
+    fontSize: type.list,
+  },
+  pressed: {
+    opacity: 0.72,
+  },
+  note: {
+    color: colors.textMuted,
+    fontSize: type.meta,
+    textAlign: "center",
+  },
+});

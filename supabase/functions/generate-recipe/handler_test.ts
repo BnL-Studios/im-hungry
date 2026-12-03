@@ -63,6 +63,16 @@ Deno.test("demo handler validates both directions and preserves provider errors"
       return Promise.resolve(recipe);
     });
     if (selected.status !== 200) throw Error("Expected valid preferences");
+    const avoidRequest = () => request(JSON.stringify({
+      ingredients: stock,
+      preferences: {},
+      avoidTitles: ["Ägg"],
+    }));
+    const avoided = await handle(avoidRequest(), (_inventory, _preferences, options) => {
+      if (options?.avoidTitles?.[0] !== "Ägg") throw Error("Missing avoided titles");
+      return Promise.resolve(recipe);
+    });
+    if (avoided.status !== 200) throw Error("Expected avoided titles to pass through");
     const excessive = await handle(moodRequest(), () => Promise.resolve({
       ...recipe,
       ingredients: [{ id: 1, quantity: 3, unit: "qty" }],

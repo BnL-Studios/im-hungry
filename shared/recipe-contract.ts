@@ -51,6 +51,8 @@ const LEGACY_SERVINGS = [1, 2, 4, 6] as const;
 export type RecipeRequest = {
   ingredients: Ingredient[];
   preferences: RecipePreferences;
+  /** Titlar som redan visats och som AI:n bör undvika att upprepa. */
+  avoidTitles?: string[];
   legacyResponse?: true;
 };
 
@@ -137,15 +139,18 @@ export function parseIngredients(body: unknown): Ingredient[] {
 export function parseRecipeRequest(body: unknown): RecipeRequest {
   if (
     !isObject(body) ||
-    !Object.keys(body).every(key => key === "ingredients" || key === "preferences")
+    !Object.keys(body).every(key =>
+      key === "ingredients" || key === "preferences" || key === "avoidTitles"
+    )
   ) {
     throw new ApiError("INVALID_REQUEST", 400, "Invalid recipe request.");
   }
 
   const ingredients = parseIngredients({ ingredients: body.ingredients });
+  const avoidTitles = parseAvoidTitles(body.avoidTitles);
   if (!("preferences" in body)) {
     // v1.1 clients without preferences relied on the original defaults.
-    return { ingredients, preferences: { maxCookingTime: 30, servings: 2 }, legacyResponse: true };
+    return { ingredients, preferences: { maxCookingTime: 30, servings: 2 }, avoidTitles, legacyResponse: true };
   }
 
   const preferences = body.preferences;
@@ -159,10 +164,29 @@ export function parseRecipeRequest(body: unknown): RecipeRequest {
     return {
       ingredients,
       preferences: { cuisines: cuisine === "any" ? [] : [cuisine], maxCookingTime, servings },
+      avoidTitles,
       legacyResponse: true,
     };
   }
-  return { ingredients, preferences: parsePreferences(preferences) };
+  return { ingredients, preferences: parsePreferences(preferences), avoidTitles };
+}
+
+/** Validate a bounded list of previously shown recipe titles. */
+export function parseAvoidTitles(value: unknown): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 20) {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid avoid titles.");
+  }
+
+  const titles = value.map(title => typeof title === "string" ? title.trim() : "");
+  if (
+    titles.some(title => title.length < 1 || title.length > 120) ||
+    new Set(titles).size !== titles.length
+  ) {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid avoid titles.");
+  }
+
+  return titles;
 }
 
 /** Validate current preference fields independently of the inventory. */

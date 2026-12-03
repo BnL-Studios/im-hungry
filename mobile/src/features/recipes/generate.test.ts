@@ -21,6 +21,38 @@ it("sends stock and preferences, reads again and hands the original snapshot to 
   expect(read).toHaveBeenCalledTimes(2);
 });
 
+it("asks the service to avoid previously shown titles", async () => {
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(recipe));
+  await generateFromInventory(() => stock, preferences, endpoint, send, [
+    "Pasta",
+    "Pasta",
+    " Soppa ",
+  ]);
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body)).avoidTitles).toEqual([
+    "Pasta",
+    "Soppa",
+  ]);
+});
+
+it("retries without avoidTitles when an older service rejects the field", async () => {
+  const send = vi.fn()
+    .mockResolvedValueOnce(Response.json(
+      { error: { code: "INVALID_REQUEST" } },
+      { status: 400 },
+    ))
+    .mockResolvedValueOnce(Response.json(recipe));
+  await expect(generateFromInventory(
+    () => stock,
+    preferences,
+    endpoint,
+    send,
+    ["Pasta"],
+  )).resolves.toEqual({ recipe, snapshot: stock, preferences });
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body)).avoidTitles).toEqual(["Pasta"]);
+  expect(JSON.parse(String(send.mock.calls[1][1]?.body))).not.toHaveProperty("avoidTitles");
+});
+
 it("rejects stock consumed during generation", async () => {
   const read = vi.fn().mockReturnValueOnce(stock).mockReturnValueOnce([]);
   await expect(generateFromInventory(read, preferences, endpoint, async () => Response.json(recipe)))

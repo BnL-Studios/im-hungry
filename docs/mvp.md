@@ -23,7 +23,7 @@ Sprint 1 avslutades 2026-11-16 och sprint 2 2026-11-20. Hela MVP-kedjan finns p�
 | Korrigera/ta bort (US-03/US-04) | Klar: implementerat och mergat via #130/#141. |
 | Recept via Edge Function/AI (US-05 m.fl.) | Grundflödet är mergat via #150: `/generate-recipe`-modal, Edge Function och `/recipe`-vy. [Kontrakt v1.1](ai-integration.md) med preferenser finns på feature-branchen och funktionen är deployad. Riktiga anrop ger recept i appen. |
 | Resultat och fel (US-67/US-68) | Egen receptskärm med titel, tid, råvaror och steg; laddnings-, fel- och tom-lägen i modalen. |
-| Mängder i stegen (#135) | **Öppet**, inte implementerat. |
+| Mängder i stegen (#135) | **Klar i kod**, kräver manuell verifiering: stegen upprepar mängd/enhet och matlagningsläget visar ingredienserna med mängder. |
 | Mat-humör (US-06) | **Efter MVP**; påverkar inte API-request v1.1. |
 
 Se [sprint 2](sprintar/sprint-2/planning.md), [sprint 3](sprintar/sprint-3/planning.md), [arkitekturen](arkitektur.md) och [AI-integrationsdesignen](ai-integration.md).

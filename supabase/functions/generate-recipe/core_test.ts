@@ -139,6 +139,56 @@ Deno.test("Prompt includes validated preferences", async () => {
   assert(prompt.includes("30 minutes"));
 });
 
+Deno.test("Prompt asks for amounts in steps and avoids previous titles", async () => {
+  let prompt = "";
+
+  await generateRecipe(inventory, DEFAULT_PREFERENCES, {
+    apiKey: "test-key",
+    model: "primary",
+    backupModel: "",
+    delay: async () => {},
+    avoidTitles: ["Stekt ris", "Risgrynsgröt"],
+    fetcher: async (_url, options) => {
+      const body = JSON.parse(String(options.body));
+      prompt = body.contents[0].parts[0].text;
+      return geminiResponse(recipe);
+    },
+  });
+
+  assert(prompt.includes("amount and unit inline"));
+  assert(prompt.includes("experienced chef"));
+  assert(prompt.includes("realistic ingredient ratios"));
+  assert(prompt.includes("Stekt ris"));
+  assert(prompt.includes("Risgrynsgröt"));
+});
+
+Deno.test("Recipe request validates avoided titles", () => {
+  const request = parseRecipeRequest({
+    ingredients: inventory,
+    preferences: {},
+    avoidTitles: ["Ris"],
+  });
+  assert(request.avoidTitles?.[0] === "Ris");
+
+  for (
+    const avoidTitles of [
+      [""],
+      ["a".repeat(121)],
+      ["Ris", "Ris"],
+      "Ris",
+      Array.from({ length: 21 }, (_, i) => `Rätt ${i}`),
+    ]
+  ) {
+    try {
+      parseRecipeRequest({ ingredients: inventory, preferences: {}, avoidTitles });
+      throw new Error("Expected rejection");
+    } catch (error) {
+      assert(error instanceof ApiError);
+      assert(error.code === "INVALID_REQUEST");
+    }
+  }
+});
+
 Deno.test("Valid recipe passes validation", () => {
   assert(validateRecipe(recipe, inventory));
 });

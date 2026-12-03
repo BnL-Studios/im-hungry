@@ -3,19 +3,21 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { Button, EmptyState } from "@/components/ui";
 import {
   useInventoryItems,
   useUpdateIngredient,
 } from "@/features/inventory/repository";
 import { formatQuantity } from "@/features/inventory/units";
 import { parseQuantityInput } from "@/features/inventory/validation";
+import { colors, fonts, radius, space, type } from "@/theme";
 
 export default function EditIngredientScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,20 +60,24 @@ export default function EditIngredientScreen() {
   if (isLoading || quantity === null) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator />
+        <ActivityIndicator color={colors.brandForeground} />
       </View>
     );
   }
 
   if (error || !item) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.message}>
-          {error
-            ? "Kunde inte läsa matförrådet. Försök igen."
-            : "Råvaran hittades inte."}
-        </Text>
-      </View>
+      <EmptyState
+        variant="worried"
+        title={error ? "Kunde inte läsa förrådet" : "Råvaran hittades inte"}
+        description={
+          error
+            ? "Försök igen om en stund."
+            : "Den kan redan vara borttagen ur förrådet."
+        }
+        actionLabel="Till råvarorna"
+        onAction={() => router.replace("/ingredients")}
+      />
     );
   }
 
@@ -80,51 +86,49 @@ export default function EditIngredientScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={styles.screen}
     >
-      <View style={styles.content}>
-        <Text style={styles.heading}>Ändra mängd</Text>
-        <Text style={styles.subheading}>
-          {item.name} · {formatQuantity(item.quantity, item.unit)}
-        </Text>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <Text style={styles.heading}>Ändra mängd</Text>
+          <Text style={styles.subheading}>
+            {item.name} · {formatQuantity(item.quantity, item.unit)}
+          </Text>
+        </View>
 
-        <Text style={styles.label}>Ny mängd</Text>
-        <TextInput
-          accessibilityLabel="Ny mängd"
-          autoFocus
-          inputMode="decimal"
-          keyboardType="decimal-pad"
-          onChangeText={(value) => {
-            setDraftQuantity(value);
-            setFormError(null);
-          }}
-          onSubmitEditing={handleSave}
-          returnKeyType="done"
-          style={styles.input}
-          value={quantity}
-        />
+        <View style={styles.field}>
+          <Text style={styles.label}>Ny mängd</Text>
+          <TextInput
+            accessibilityLabel="Ny mängd"
+            autoFocus
+            inputMode="decimal"
+            keyboardType="decimal-pad"
+            onChangeText={(value) => {
+              setDraftQuantity(value);
+              setFormError(null);
+            }}
+            onSubmitEditing={handleSave}
+            returnKeyType="done"
+            selectionColor={colors.brandForeground}
+            style={styles.input}
+            value={quantity}
+          />
+        </View>
+
         {formError ? (
           <Text accessibilityLiveRegion="polite" style={styles.error}>
             {formError}
           </Text>
         ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: saving }}
+        <Button
+          label="Spara ändring"
+          onPress={() => void handleSave()}
           disabled={saving}
-          onPress={handleSave}
-          style={({ pressed }) => [
-            styles.saveButton,
-            pressed ? styles.pressed : null,
-            saving ? styles.disabled : null,
-          ]}
-        >
-          {saving ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.saveButtonText}>Spara ändring</Text>
-          )}
-        </Pressable>
-      </View>
+          loading={saving}
+        />
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -132,67 +136,55 @@ export default function EditIngredientScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    backgroundColor: colors.background,
   },
   content: {
     alignSelf: "center",
-    gap: 12,
+    gap: space.xl,
     maxWidth: 520,
-    padding: 24,
+    padding: space.xl,
     width: "100%",
   },
   centered: {
     alignItems: "center",
+    backgroundColor: colors.background,
     flex: 1,
     justifyContent: "center",
-    padding: 24,
+    padding: space.xl,
+  },
+  header: {
+    gap: space.xs,
   },
   heading: {
-    fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: fonts.heading,
+    fontSize: type.screenTitle,
+    color: colors.text,
   },
   subheading: {
-    color: "#6B7280",
-    fontSize: 16,
-    marginBottom: 8,
+    color: colors.textMuted,
+    fontSize: type.body,
+  },
+  field: {
+    gap: space.sm,
   },
   label: {
-    fontSize: 16,
+    fontSize: type.list,
     fontWeight: "600",
+    color: colors.text,
   },
   input: {
-    borderColor: "#D1D5DB",
-    borderRadius: 10,
+    backgroundColor: colors.surface,
+    borderColor: colors.divider,
+    borderRadius: radius.field,
     borderWidth: 1,
-    fontSize: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    color: colors.text,
+    fontSize: type.body,
+    minHeight: 52,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
   },
   error: {
-    color: "#B91C1C",
-    fontSize: 14,
-  },
-  saveButton: {
-    alignItems: "center",
-    backgroundColor: "#208AEF",
-    borderRadius: 12,
-    justifyContent: "center",
-    marginTop: 8,
-    minHeight: 52,
-  },
-  saveButtonText: {
-    color: "#FFFFFF",
-    fontSize: 17,
-    fontWeight: "700",
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-  disabled: {
-    opacity: 0.7,
-  },
-  message: {
-    color: "#6B7280",
-    fontSize: 16,
-    textAlign: "center",
+    color: colors.destructive,
+    fontSize: type.meta,
   },
 });

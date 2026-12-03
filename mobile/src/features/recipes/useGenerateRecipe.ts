@@ -13,13 +13,16 @@ export function useGenerateRecipe() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function generate(preferences: RecipePreferences): Promise<boolean> {
+  async function generate(
+    preferences: RecipePreferences,
+    avoidTitles: string[] = [],
+  ): Promise<boolean> {
     if (pending.current) return false;
     pending.current = true;
     setLoading(true);
     setError("");
     try {
-      save(await generateFromInventory(() => readInventory(db), preferences));
+      save(await generateFromInventory(() => readInventory(db), preferences, undefined, fetch, avoidTitles));
       return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Kunde inte generera recept.");

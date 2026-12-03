@@ -1,25 +1,28 @@
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator,
-  Button,
+  Button as NativeButton,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { DEFAULT_PREFERENCES } from "../../../shared/recipe-contract";
+import { Bob } from "@/components/Bob";
+import { Button } from "@/components/ui";
 import { useGenerateRecipe } from "@/features/recipes/useGenerateRecipe";
+import { useRecipeContext } from "@/features/recipes/recipe-context";
+import { colors, fonts, space, type } from "@/theme";
 import RecipePreferencesForm from "./RecipePreferencesForm";
 
 export default function GenerateRecipeModalScreen() {
   const { generate, loading, error } = useGenerateRecipe();
+  const { history } = useRecipeContext();
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
 
   async function handleGenerate() {
-    if (await generate(preferences)) router.replace("/recipe");
+    if (await generate(preferences, history)) router.replace("/recipe");
   }
 
   function handleClose() {
@@ -33,7 +36,7 @@ export default function GenerateRecipeModalScreen() {
         headerTransparent: false,
         headerBackVisible: false,
         headerRight: Platform.OS === "ios" ? undefined : () => (
-          <Button title="Stäng" disabled={loading} onPress={handleClose} />
+          <NativeButton title="Stäng" disabled={loading} onPress={handleClose} />
         ),
         gestureEnabled: !loading,
       }} />
@@ -47,10 +50,24 @@ export default function GenerateRecipeModalScreen() {
           >Stäng</Stack.Toolbar.Button>
         </Stack.Toolbar>
       )}
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Text style={styles.intro}>
-          Hitta något gott att laga med det du har hemma.
-        </Text>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <View style={styles.hero}>
+          <Bob
+            variant={loading ? "thinking" : "recipe-ready"}
+            size={128}
+            accessibilityLabel={
+              loading ? "Bob Le Chef tänker" : "Bob Le Chef är redo"
+            }
+          />
+          <Text style={styles.title}>Vad är du sugen på?</Text>
+          <Text style={styles.intro}>
+            Bob hittar något gott att laga med det du har hemma.
+          </Text>
+        </View>
 
         <RecipePreferencesForm
           disabled={loading}
@@ -58,42 +75,68 @@ export default function GenerateRecipeModalScreen() {
           value={preferences}
         />
 
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
       </ScrollView>
 
       <View style={styles.footer}>
-        <Pressable
-          accessibilityLabel="Generera recept"
-          accessibilityRole="button"
-          disabled={loading}
+        <Button
+          label={loading ? "Bob tänker…" : "Generera recept"}
           onPress={() => void handleGenerate()}
-          style={({ pressed }) => [styles.primary, pressed ? styles.pressed : null]}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.primaryText}>Generera recept</Text>
-          )}
-        </Pressable>
+          disabled={loading}
+          loading={loading}
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  scroll: { flex: 1 },
-  content: { padding: 24, gap: 16 },
-  intro: { fontSize: 16, color: "#334155" },
-  error: { color: "#b91c1c" },
-  footer: { padding: 24, paddingTop: 12 },
-  primary: {
-    minHeight: 56,
-    borderRadius: 14,
-    backgroundColor: "#208AEF",
-    alignItems: "center",
-    justifyContent: "center",
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
   },
-  primaryText: { color: "#fff", fontSize: 18, fontWeight: "600" },
-  pressed: { opacity: 0.7 },
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    alignSelf: "center",
+    gap: space.xxl,
+    maxWidth: 560,
+    padding: space.xl,
+    width: "100%",
+  },
+  hero: {
+    alignItems: "center",
+    gap: space.sm,
+  },
+  title: {
+    fontFamily: fonts.heading,
+    fontSize: type.screenTitle,
+    color: colors.text,
+    textAlign: "center",
+  },
+  intro: {
+    maxWidth: 340,
+    fontSize: type.body,
+    lineHeight: 24,
+    color: colors.textMuted,
+    textAlign: "center",
+  },
+  error: {
+    color: colors.destructive,
+    fontSize: type.meta,
+    lineHeight: 20,
+  },
+  footer: {
+    backgroundColor: colors.background,
+    borderTopColor: colors.divider,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: space.xl,
+    paddingTop: space.md,
+    paddingBottom: space.xl,
+  },
 });
