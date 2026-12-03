@@ -1,7 +1,9 @@
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Button,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -27,22 +29,27 @@ export default function GenerateRecipeModalScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.heading}>Generera recept</Text>
-        <Pressable
-          accessibilityLabel="Stäng"
-          accessibilityRole="button"
-          disabled={loading}
-          onPress={handleClose}
-          style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
-        >
-          <Text style={styles.closeText}>✕</Text>
-        </Pressable>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content}>
+      <Stack.Screen options={{
+        headerTransparent: false,
+        headerBackVisible: false,
+        headerRight: Platform.OS === "ios" ? undefined : () => (
+          <Button title="Stäng" disabled={loading} onPress={handleClose} />
+        ),
+        gestureEnabled: !loading,
+      }} />
+      {Platform.OS === "ios" && (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Button
+            icon="xmark"
+            accessibilityLabel="Stäng"
+            disabled={loading}
+            onPress={handleClose}
+          >Stäng</Stack.Toolbar.Button>
+        </Stack.Toolbar>
+      )}
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Text style={styles.intro}>
-          Skicka råvarorna i matförrådet till AI:n och få ett recept tillbaka.
+          Hitta något gott att laga med det du har hemma.
         </Text>
 
         <RecipePreferencesForm
@@ -75,17 +82,7 @@ export default function GenerateRecipeModalScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  heading: { fontSize: 24, fontWeight: "bold" },
-  close: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  closeText: { fontSize: 20, color: "#475569" },
+  scroll: { flex: 1 },
   content: { padding: 24, gap: 16 },
   intro: { fontSize: 16, color: "#334155" },
   error: { color: "#b91c1c" },

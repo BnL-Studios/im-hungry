@@ -16,7 +16,7 @@ export interface RecipeView {
 }
 
 /**
- * Visar bara de fyra kontraktsfälten. Namnen kommer från snapshoten och
+ * Namnen kommer från snapshoten och
  * rader utan giltigt namn/mängd presenteras aldrig som lagliga att laga.
  */
 export function toRecipeView(result: RecipeResult | null | undefined): RecipeView | null {
@@ -28,7 +28,7 @@ export function toRecipeView(result: RecipeResult | null | undefined): RecipeVie
   return {
     title: recipe.title,
     timeMinutes: recipe.estimatedCookingTime,
-    summary: describePreferences(result.preferences),
+    summary: describePreferences(result.preferences, recipe.servings),
     ingredients: recipe.ingredients.flatMap(({ id, quantity, unit }) => {
       const name = names.get(id);
       if (!name || !Number.isFinite(quantity) || quantity <= 0) return [];

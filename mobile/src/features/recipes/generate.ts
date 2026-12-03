@@ -3,6 +3,7 @@ import {
   parseIngredients,
   parsePreferences,
   validateRecipe,
+  matchesRecipeConstraints,
   type Ingredient,
   type Recipe,
   type RecipePreferences,
@@ -15,6 +16,7 @@ export interface RecipeResult {
 }
 
 const messages: Record<string, string> = {
+  REQUEST_TOO_LARGE: "Matförrådet är för stort för en enda receptbegäran.",
   NO_RECIPE: "Inget recept matchar dina val med råvarorna du har. Prova en annan stil, längre tid eller färre portioner.",
   RATE_LIMITED: "AI-tjänstens kvot är nådd. Försök igen senare.",
   TIMEOUT: "Det tog för lång tid att generera receptet.",
@@ -54,7 +56,7 @@ export async function generateFromInventory(
   try {
     snapshot = parseIngredients({ ingredients: rows.map(({ id, name, quantity, unit }) => ({ id, name, quantity, unit })) });
   } catch {
-    throw new Error("Kontrollera råvarorna. Högst 50 råvaror kan skickas.");
+    throw new Error("Kontrollera att råvarorna har giltiga mängder, namn och enheter.");
   }
   const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -97,9 +99,10 @@ export async function generateFromInventory(
   } finally {
     clearTimeout(timer);
   }
-  if (!validateRecipe(body, snapshot, selected)) throw new Error(messages.INVALID_RECIPE);
+  if (!validateRecipe(body, snapshot)) throw new Error(messages.INVALID_RECIPE);
+  if (!matchesRecipeConstraints(body, selected)) throw new Error(messages.NO_RECIPE);
   const current = await readInventory();
-  if (!validateRecipe(body, current, selected) || body.ingredients.some(({ id }) =>
+  if (!validateRecipe(body, current) || body.ingredients.some(({ id }) =>
     current.find(item => item.id === id)?.name.trim() !== snapshot.find(item => item.id === id)?.name
   )) throw new Error("Matförrådet har ändrats. Generera ett nytt recept.");
   return { recipe: body, snapshot, preferences: selected };

@@ -5,12 +5,12 @@ import { generateFromInventory } from "./generate";
 const endpoint = "http://127.0.0.1:8787/functions/v1/generate-recipe";
 const stock = [{ id: 1, name: "Ris", unit: "g" as const, quantity: 120 }];
 const preferences: RecipePreferences = {
-  cuisine: "italian",
+  cuisines: ["italian"],
   maxCookingTime: 30,
   servings: 2,
 };
 const recipe = { title: "Ris", ingredients: [{ id: 1, quantity: 80, unit: "g" }],
-  steps: ["Tillaga riset."], estimatedCookingTime: 15 };
+  steps: ["Tillaga riset."], estimatedCookingTime: 15, servings: 2 };
 
 it("sends stock and preferences, reads again and hands the original snapshot to the result view", async () => {
   const read = vi.fn(() => stock.map(row => ({ ...row, private: true })));
@@ -43,16 +43,65 @@ it("reports no recipe separately from an invalid success response", async () => 
 it("rejects a recipe that exceeds the chosen maximum time", async () => {
   const tight: RecipePreferences = { ...preferences, maxCookingTime: 15 };
   await expect(generateFromInventory(() => stock, tight, endpoint, async () =>
-    Response.json({ ...recipe, estimatedCookingTime: 20 }))).rejects.toThrow("stämde inte");
+    Response.json({ ...recipe, estimatedCookingTime: 20 }))).rejects.toThrow("matchar dina val");
 });
 
 it("rejects unsupported preferences before calling the service", async () => {
   const send = vi.fn();
   await expect(generateFromInventory(
     () => stock,
-    { ...preferences, cuisine: "bogus" } as unknown as RecipePreferences,
+    { ...preferences, cuisines: ["bogus"] } as unknown as RecipePreferences,
     endpoint,
     send,
   )).rejects.toThrow("receptinställningar");
   expect(send).not.toHaveBeenCalled();
+});
+
+it("sends and retains every setting with the validated result", async () => {
+  const selected: RecipePreferences = {
+    cravings: ["fresh", "spicy"], cuisines: ["thai", "italian"],
+    maxCookingTime: 45, servings: 3, mealType: "dinner", complexity: "simple",
+  };
+  const response = { ...recipe, servings: 3 };
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(response));
+  await expect(generateFromInventory(() => stock, selected, endpoint, send)).resolves.toEqual({
+    recipe: response, snapshot: stock, preferences: selected,
+  });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({ ingredients: stock, preferences: selected });
+});
+
+it("supports explicitly unrestricted generation without legacy defaults", async () => {
+  const unrestricted = { title: recipe.title, ingredients: recipe.ingredients, steps: recipe.steps, estimatedCookingTime: recipe.estimatedCookingTime };
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+    Response.json({ ...unrestricted, estimatedCookingTime: 90 }));
+  await expect(generateFromInventory(() => stock, {}, endpoint, send)).resolves.toMatchObject({ preferences: {} });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toEqual({ ingredients: stock, preferences: {} });
+});
+
+it("sends all 300 inventory entries without truncation", async () => {
+  const largeStock = Array.from({ length: 300 }, (_, i) => ({ ...stock[0], id: i + 1, name: `Råvara ${i + 1}` }));
+  const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => Response.json(recipe));
+  await expect(generateFromInventory(() => largeStock, preferences, endpoint, send)).resolves.toEqual({
+    recipe, snapshot: largeStock, preferences,
+  });
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body)).ingredients).toEqual(largeStock);
+});
+
+it("rejects missing and mismatched returned serving counts", async () => {
+  for (const response of [{ ...recipe, servings: undefined }, { ...recipe, servings: 1 }]) {
+    await expect(generateFromInventory(() => stock, preferences, endpoint, async () => Response.json(response)))
+      .rejects.toThrow("matchar dina val");
+  }
+});
+
+it("does not bypass stock validation for a matching serving count", async () => {
+  await expect(generateFromInventory(() => stock, preferences, endpoint, async () => Response.json({
+    ...recipe, ingredients: [{ id: 1, quantity: 121, unit: "g" }],
+  }))).rejects.toThrow("stämde inte");
+});
+
+it("reports oversized requests separately", async () => {
+  await expect(generateFromInventory(() => stock, preferences, endpoint, async () =>
+    Response.json({ error: { code: "REQUEST_TOO_LARGE" } }, { status: 413 })))
+    .rejects.toThrow("Matförrådet är för stort");
 });

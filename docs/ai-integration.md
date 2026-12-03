@@ -1,6 +1,6 @@
 # AI-integration — beslut och kontrakt (sprint 3)
 
-**Beslutad design:** 2026-11-19 · **Status (2026-11-30):** kontrakt v1.1 med valfria receptpreferenser, Edge Function och mobilflöde är implementerade på branchen `feature/us-26-27-28-recipe-preferences`. Den uppdaterade funktionen är deployad och receptgenerering fungerar i appen; preferensvalen är testerstade men inte separat manuellt verifierade. #29–#31 finns i kod men är öppna på GitHub tills PR:en mergas; #135 och missbruksskydd (#138) är kvar.
+**Beslutad design:** 2026-11-19 · **Status (2026-12-02):** v1.1 mergad via #151. På `feature/extended-recipe-preferences` finns v1.2 med mat-humör, utökade val och bibehållen kompatibilitet med v1.1. Ny deploy och manuell verifiering återstår. #135 och missbruksskydd (#138) är kvar.
 
 Relaterade kort: [#125](https://github.com/BnL-Studios/im-hungry/issues/125) (design), [#127](https://github.com/BnL-Studios/im-hungry/issues/127) (modell och gratis API-åtkomst), [#128](https://github.com/BnL-Studios/im-hungry/issues/128) (integration), [#126](https://github.com/BnL-Studios/im-hungry/issues/126) (generera-sida), [#129](https://github.com/BnL-Studios/im-hungry/issues/129) (receptvy), [#29](https://github.com/BnL-Studios/im-hungry/issues/29) (US-26), [#30](https://github.com/BnL-Studios/im-hungry/issues/30) (US-27), [#31](https://github.com/BnL-Studios/im-hungry/issues/31) (US-28), [#22](https://github.com/BnL-Studios/im-hungry/issues/22) (US-05), [#23](https://github.com/BnL-Studios/im-hungry/issues/23) (US-68), [#24](https://github.com/BnL-Studios/im-hungry/issues/24) (US-67).
 
@@ -18,7 +18,7 @@ Verifierat 2026-11-19 i [Gemini 3.8 Flash-modellkort](https://aistudio.google.co
 
 ## 2. Arkitektur och ansvar
 
-`MVP-beslut 2026-11-19, utökat 2026-11-30:` Receptgenerering svarar med **exakt fyra fält** vid framgång: `title`, `ingredients`, `steps`, `estimatedCookingTime`. Requesten innehåller `ingredients` och får dessutom innehålla `preferences` med `cuisine`, `maxCookingTime` och `servings` (US-26–US-28). Preferences är valfria för bakåtkompatibilitet; när de saknas används `any`, 30 minuter och 2 portioner. Ingen `mood`, språkparameter, användarprofil eller fritext ingår. Mat-humör (US-06) skjuts upp till efter denna MVP.
+`MVP-beslut 2026-11-19, utökat 2026-12-02:` Requesten innehåller `ingredients` och `preferences`. v1.2 lägger till sex oberoende inställningar. De fyra grundfälten i svaret är `title`, `ingredients`, `steps` och `estimatedCookingTime`; `servings` tillkommer när den nya klienten begär portionsantal. Äldre klienter får fortfarande fyra fält.
 
 ```mermaid
 flowchart TD
@@ -27,7 +27,7 @@ flowchart TD
   SNAP -->|HTTPS: ingredients + valfria preferenser| EDGE[Supabase Edge Function: generate-recipe]
   EDGE -->|GEMINI_API som serverhemlighet| GEM[Gemini - standard gemini-3.5-flash-lite]
   GEM -->|Strukturerad JSON| EDGE
-  EDGE -->|4-fältsrecept eller HTTP-fel| CLIENT[features/recipes: schema- och lagerkontroll]
+  EDGE -->|Recept med ev. portionsantal eller HTTP-fel| CLIENT[features/recipes: schema- och lagerkontroll]
   CLIENT --> RESULT[/recipe eller begripligt felläge i modalen]
 ```
 
@@ -36,7 +36,7 @@ flowchart TD
 - **Gemini** skapar ett recept utifrån enbart listade råvaror; appen och Edge Function är ansvariga för tillgänglighetskontrollen.
 - Ingen separat Java/Node-server eller molnlagring av skafferiet behövs. Mobilens routes hålls i `src/app/`, skärmar i `src/screens/` och recept-API/validering i `src/features/recipes/`.
 
-## 3. API-kontrakt v1.1 — minsta möjliga med valfria preferenser
+## 3. API-kontrakt v1.2 — utökade preferenser
 
 **Endpoint:** `POST /functions/v1/generate-recipe` med `Content-Type: application/json`. Endpointens åtkomstskydd beskrivs i avsnitt 5.
 
@@ -50,18 +50,32 @@ flowchart TD
     { "id": 3, "name": "Lök", "quantity": 2, "unit": "qty" }
   ],
   "preferences": {
-    "cuisine": "any",
+    "cravings": ["comforting"],
+    "cuisines": ["swedish", "italian"],
     "maxCookingTime": 30,
-    "servings": 2
+    "servings": 2,
+    "mealType": "dinner",
+    "complexity": "simple"
   }
 }
 ```
 
-Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `name` (1–80 tecken), positivt ändligt `quantity` och `unit` (`g`, `ml` eller `qty`; i användargränssnittet visas `qty` som `st`). Begäran tillåter exempelvis 1–50 unika ingredienser. Avvisa okända toppnivåfält, dubblett-ID, otillåtna enheter och för stora requests.
+Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `name` (1–80 tecken), positivt ändligt `quantity` och `unit` (`g`, `ml` eller `qty`; i användargränssnittet visas `qty` som `st`). Ingen fast gräns för antal råvaror; hela listan skickas. Lokal och hostad funktion har samma storleksgräns på 256 KiB (UTF-8). Avvisa okända toppnivåfält, dubblett-ID, otillåtna enheter och för stora requests.
 
-`preferences` får utelämnas och har då värdena ovan. När fältet finns måste det innehålla exakt tre fält från fasta listor: `cuisine` är `any`, `swedish`, `italian`, `asian` eller `mexican`; `maxCookingTime` är 15, 30, 45 eller 60 minuter; `servings` är 1, 2, 4 eller 6. Fritext, `mood` och andra preferenser avvisas. AI:n får se de validerade värdena som instruktioner, aldrig som data från användaren.
+Den nya klienten skickar alltid objektet `preferences`, även om det är tomt. Följande fält är valfria:
 
-### Lyckat svar (HTTP 200: exakt fyra toppnivåfält)
+- `cravings`: flera av `comforting`, `fresh`, `hearty`, `light`, `indulgent`, `spicy`, `sweet`, `adventurous`. Tom lista eller utelämnat fält = Överraska mig.
+- `cuisines`: flera av `swedish`, `italian`, `french`, `greek`, `mexican`, `indian`, `thai`, `japanese`, `chinese`, `korean`, `middle-eastern`. `asian` stöds för äldre klienter. Tom lista eller utelämnat fält = alla.
+- `maxCookingTime`: heltal 1–480 minuter; appen erbjuder 15, 30, 45, 60, 90, 120 eller ingen gräns.
+- `servings`: heltal 1–12, standard i nya modalen 1.
+- `mealType`: `breakfast`, `brunch`, `lunch`, `dinner`, `snack`, `dessert`.
+- `complexity`: `effortless`, `simple`, `moderate`, `challenging`.
+
+Maxtid och portionsantal är krav. Övriga fält är önskemål som AI:n försöker uppfylla utan att gå utanför lagret. Okända fält, dubbletter och ogiltiga värden avvisas.
+
+**Bakåtkompatibilitet:** v1.1-anrop med exakt `cuisine`, `maxCookingTime`, `servings` normaliseras till det nya interna kontraktet, med de tidigare tillåtna värdena. Anrop utan `preferences` behåller v1.1:s standard (30 minuter, 2 portioner, valfritt kök). Båda äldre formerna får fyra svarsfält. Ett explicit tomt objekt i v1.2 innebär däremot inga extra krav.
+
+### Lyckat svar (HTTP 200: fyra grundfält samt portionsantal när det begärs)
 
 ```json
 {
@@ -76,7 +90,8 @@ Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `na
     "Tillsätt finhackad lök och stek under omrörning.",
     "Rör ner äggen och tillaga tills de är genomstekta."
   ],
-  "estimatedCookingTime": 20
+  "estimatedCookingTime": 20,
+  "servings": 2
 }
 ```
 
@@ -85,7 +100,9 @@ Ingrediensposterna motsvarar befintliga SQLite-fält: positivt heltals-`id`, `na
 - `steps`: en icke-tom lista med tydliga, ordnade tillagningssteg.
 - `estimatedCookingTime`: uppskattad **total tillagningstid i minuter**, positivt heltal som inte får överstiga `preferences.maxCookingTime` när preferenser skickades.
 
-**Ingen `status`, `recipe`-wrapper, metadata eller extra inställningar i ett lyckat svar.** Fältnamnen är kontraktets exakta stavning och ska användas likadant i Supabase, mobilapp, tester och receptskärm.
+- `servings`: krävs i v1.2-svaret om portionsantal begärts och måste matcha valet. Alla mängder gäller hela receptet. Äldre v1.1-svar får inte detta extrafält.
+
+**Ingen `status`, `recipe`-wrapper eller annan metadata i ett lyckat svar.** Fältnamnen är kontraktets exakta stavning och ska användas likadant i Supabase, mobilapp, tester och receptskärm.
 
 ### Fel (separat från lyckat recept)
 
@@ -100,8 +117,9 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 }
 ```
 
-- `NO_RECIPE` (422): tillgängligt lager räcker inte till ett giltigt recept; visa begripligt meddelande.
+- `NO_RECIPE` (422): inget giltigt recept kunde hittas med lagret och eventuella krav på tid/portioner; visa begripligt meddelande.
 - `INVALID_REQUEST` (400): tom/ogiltig ingredienslista, dubblett-ID, otillåten enhet, ogiltiga preferenser eller felaktig JSON.
+- `REQUEST_TOO_LARGE` (413): requesten är större än 256 KiB.
 - `RATE_LIMITED` (429): API-kvot eller rate limit nådd.
 - `MODEL_UNAVAILABLE` (502/503), `MODEL_ERROR` (502), `INVALID_RECIPE` (502), `TIMEOUT` (504) och `INTERNAL_ERROR` (500): tekniska fel utan att exponera hemligheter eller leverantörens råa internfel. `METHOD_NOT_ALLOWED` (405) returneras för andra metoder än POST/OPTIONS.
 - Nätverksfel kan uppstå utan HTTP-svar och ska visas tydligt i appen. Inventariet ska fortfarande fungera offline.
@@ -109,12 +127,12 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 ## 4. Receptregler och validering
 
 1. Prompten kräver att **enbart inskickade råvaror** används. Vatten, salt och stekfett får antas finnas som basvaror utan inventory-ID; andra kryddor måste finnas i listan. Ingen implicit inköpslista.
-2. Begär Geminis **structured output / JSON Schema** för de fyra fälten ovan. Validera ändå resultatet i Edge Function och mobilen: modellen är inte en källa till sanning om tillgänglighet.
+2. Begär Geminis **structured output / JSON Schema** för grundfälten och vid behov portionsantalet. Validera ändå resultatet i Edge Function och mobilen: modellen är inte en källa till sanning om tillgänglighet.
 3. Varje `ingredients[].id` måste finnas i requestens snapshot. Enheten måste matcha och den föreslagna mängden per unikt ID får inte överstiga tillgänglig mängd; dubblett-ID avvisas. Eventuella toleranser får endast avse dokumenterad flyttalsavrundning, aldrig faktisk brist.
 4. Försök inte rätta modellens recept genom att automatiskt lägga till eller öka lagerrader. Avvisa ogiltigt resultat med `INVALID_RECIPE` eller `NO_RECIPE` och visa inget som tillagningsbart.
 5. Om inventariet ändras medan anropet körs kontrollerar mobilen mot nuvarande saldo innan receptet visas. `toRecipeView` döljer dessutom rader utan snapshot-namn eller med mängd ≤ 0.
 6. Receptbegäran är **read-only**: inga råvaror läggs till, ändras eller dras av; resultatet sparas inte permanent i MVP:n.
-7. Validerade preferenser skickas som instruktioner till Gemini: vald stil ska följas när den går att göra med lagret, mängderna ska passa valt antal portioner och `estimatedCookingTime` måste ligga under maxtiden. Om kombinationen inte går att lösa returneras `NO_RECIPE` i stället för ett recept med påhittade råvaror, fel tid eller färre portioner än valet.
+7. Maxtid och portionsantal kontrolleras mot det validerade receptsvaret både på servern och i appen. AI:n bedömer rimlig portionsstorlek; lagermängder och deklarerat portionsantal kan kontrolleras deterministiskt, men inte måltidens faktiska storlek. Önskemål om kök, mat-humör, måltid och svårighetsgrad får aldrig åsidosätta lagerregler eller uttryckliga krav.
 
 [Google: Structured outputs](https://aistudio.google.com/docs/structured-output).
 
@@ -136,12 +154,12 @@ När inget rimligt recept kan genereras eller anropet misslyckas returneras ett 
 - [x] **#126 — Kod:** mobilen läser SQLite-snapshot, anropar tjänsten och visar laddning, tomt läge och fel i modalen.
 - [x] **#129 / US-68 — Kod:** `/recipe` presenterar titel, tid, råvaror och steg; mergad via #150.
 - [x] **US-05 / US-67 — Kod:** klienten läser lagret igen och avvisar ändrade/otillräckliga mängder; genereringen skriver aldrig till SQLite. Täckt av `generate.test.ts`, `view-model.test.ts` och kontraktstester.
-- [x] **#29 / US-26 — Kod på branch:** modalen har en kort lista med kök/matstil, och valet skickas till Gemini. Kortet är öppet på GitHub tills PR:en mergas.
+- [x] **#29 / US-26 — Kod:** modalen har flera valbara kök/matstilar, och valet skickas till Gemini. Grundversionen mergades via #151.
 - [x] **#30 / US-27 — Kod på branch:** maxtid väljs före generering och recept med längre tid avvisas av både Edge Function och klienten.
-- [x] **#31 / US-28 — Kod på branch:** antal portioner väljs före generering, visas på receptskärmen och saknas aldrig i anropet.
+- [x] **#31 / US-28 — Kod:** antal portioner väljs före generering, visas på receptskärmen och saknas aldrig i anropet.
 - [ ] **#135:** flytta mängderna in i tillagningsstegen. Inte implementerat.
 
-**Status:** dokumentet beskriver designbeslutet, koden på feature-branchen och den deployade v1.1-funktionen. Issue/PR-status är separat från kodstatus och driftstatus.
+**Status:** v1.1 mergad via #151; v1.2 finns på feature-branch och behöver deployas. CI och manuell verifiering följs upp i PR:n.
 
 ## Kör receptflödet
 
@@ -169,6 +187,6 @@ deno test --allow-env=RECIPE_LOCAL_DEMO,DENO_DEPLOYMENT_ID supabase/functions/ge
 
 Gemini-nyckeln används enbart på servern (`GEMINI_API`, se avsnitt 5). Innan bred publicering behövs åtkomstskydd och kvotbegränsning (#138).
 
-`generateFromInventory` returnerar en `RecipeResult` med `recipe` (de fyra API-fälten), `snapshot` (namn per ingrediens-ID) och de valda `preferences`. Resultatet hålls i `RecipeProvider` och visas på `/recipe`. Tjänsten läser lagret igen före visning och skriver aldrig till SQLite.
+`generateFromInventory` returnerar en `RecipeResult` med `recipe` (grundfälten och eventuellt portionsantal), `snapshot` (namn per ingrediens-ID) och de valda `preferences`. Resultatet hålls i `RecipeProvider` och visas på `/recipe`. Tjänsten läser lagret igen före visning och skriver aldrig till SQLite.
 
 **Senast uppdaterad:** 2026-11-30.

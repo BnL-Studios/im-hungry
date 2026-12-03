@@ -1,23 +1,5 @@
 export type Unit = "g" | "ml" | "qty";
 
-export const CUISINES = ["any", "swedish", "italian", "asian", "mexican"] as const;
-export type Cuisine = (typeof CUISINES)[number];
-
-export const MAX_COOKING_TIMES = [15, 30, 45, 60] as const;
-export const SERVINGS = [1, 2, 4, 6] as const;
-
-export type RecipePreferences = {
-  cuisine: Cuisine;
-  maxCookingTime: (typeof MAX_COOKING_TIMES)[number];
-  servings: (typeof SERVINGS)[number];
-};
-
-export const DEFAULT_PREFERENCES: RecipePreferences = {
-  cuisine: "any",
-  maxCookingTime: 30,
-  servings: 2,
-};
-
 export type Ingredient = {
   id: number;
   name: string;
@@ -25,11 +7,59 @@ export type Ingredient = {
   unit: Unit;
 };
 
+export const CRAVINGS = [
+  "comforting", "fresh", "hearty", "light", "indulgent",
+  "spicy", "sweet", "adventurous",
+] as const;
+
+export type Craving = typeof CRAVINGS[number];
+
+export const CUISINES = [
+  "swedish", "italian", "french", "greek", "mexican", "indian",
+  "thai", "japanese", "chinese", "korean", "middle-eastern",
+  "asian", // legacy v1.1 broad cuisine; not exposed in the new picker
+] as const;
+
+export type Cuisine = typeof CUISINES[number];
+
+export const MEAL_TYPES = ["breakfast", "brunch", "lunch", "dinner", "snack", "dessert"] as const;
+export type MealType = typeof MEAL_TYPES[number];
+
+export const COMPLEXITIES = ["effortless", "simple", "moderate", "challenging"] as const;
+export type CookingComplexity = typeof COMPLEXITIES[number];
+
+export const COOKING_TIME_OPTIONS = [15, 30, 45, 60, 90, 120] as const;
+export const MAX_COOKING_TIME_MINUTES = 480;
+export const MIN_SERVINGS = 1;
+export const MAX_SERVINGS = 12;
+
+export type RecipePreferences = {
+  cravings?: Craving[];
+  cuisines?: Cuisine[];
+  maxCookingTime?: number;
+  servings?: number;
+  mealType?: MealType;
+  complexity?: CookingComplexity;
+};
+
+export const DEFAULT_PREFERENCES: RecipePreferences = { servings: 1 };
+
+const LEGACY_CUISINES = ["any", "swedish", "italian", "asian", "mexican"] as const;
+const LEGACY_TIMES = [15, 30, 45, 60] as const;
+const LEGACY_SERVINGS = [1, 2, 4, 6] as const;
+
+export type RecipeRequest = {
+  ingredients: Ingredient[];
+  preferences: RecipePreferences;
+  legacyResponse?: true;
+};
+
 export type Recipe = {
   title: string;
   ingredients: { id: number; quantity: number; unit: Unit }[];
   steps: string[];
   estimatedCookingTime: number;
+  servings?: number;
 };
 
 export class ApiError extends Error {
@@ -59,54 +89,12 @@ function isUnit(value: unknown): value is Unit {
   return value === "g" || value === "ml" || value === "qty";
 }
 
-function isOneOf<T extends string | number>(values: readonly T[], value: unknown): value is T {
-  return values.includes(value as T);
-}
-
-export function parsePreferences(value: unknown): RecipePreferences {
-  if (value === undefined) return DEFAULT_PREFERENCES;
-  if (
-    !isObject(value) ||
-    !hasKeys(value, ["cuisine", "maxCookingTime", "servings"]) ||
-    !isOneOf(CUISINES, value.cuisine) ||
-    !isOneOf(MAX_COOKING_TIMES, value.maxCookingTime) ||
-    !isOneOf(SERVINGS, value.servings)
-  ) {
-    throw new ApiError("INVALID_REQUEST", 400, "Invalid preferences.");
-  }
-  return {
-    cuisine: value.cuisine,
-    maxCookingTime: value.maxCookingTime,
-    servings: value.servings,
-  };
-}
-
-export type RecipeRequest = {
-  ingredients: Ingredient[];
-  preferences: RecipePreferences;
-};
-
-export function parseRecipeRequest(body: unknown): RecipeRequest {
-  if (
-    !isObject(body) ||
-    !("ingredients" in body) ||
-    !Object.keys(body).every((key) => key === "ingredients" || key === "preferences")
-  ) {
-    throw new ApiError("INVALID_REQUEST", 400, "Invalid request.");
-  }
-  return {
-    ingredients: parseIngredients({ ingredients: body.ingredients }),
-    preferences: parsePreferences(body.preferences),
-  };
-}
-
 export function parseIngredients(body: unknown): Ingredient[] {
   if (
     !isObject(body) ||
     !hasKeys(body, ["ingredients"]) ||
     !Array.isArray(body.ingredients) ||
-    body.ingredients.length < 1 ||
-    body.ingredients.length > 50
+    body.ingredients.length < 1
   ) {
     throw new ApiError("INVALID_REQUEST", 400, "Invalid ingredient list.");
   }
@@ -145,9 +133,117 @@ export function parseIngredients(body: unknown): Ingredient[] {
   return result;
 }
 
+/** Validate the full request separately from the inventory snapshot. */
+export function parseRecipeRequest(body: unknown): RecipeRequest {
+  if (
+    !isObject(body) ||
+    !Object.keys(body).every(key => key === "ingredients" || key === "preferences")
+  ) {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid recipe request.");
+  }
+
+  const ingredients = parseIngredients({ ingredients: body.ingredients });
+  if (!("preferences" in body)) {
+    // v1.1 clients without preferences relied on the original defaults.
+    return { ingredients, preferences: { maxCookingTime: 30, servings: 2 }, legacyResponse: true };
+  }
+
+  const preferences = body.preferences;
+  if (isObject(preferences) && "cuisine" in preferences) {
+    if (!hasKeys(preferences, ["cuisine", "maxCookingTime", "servings"])) {
+      throw new ApiError("INVALID_REQUEST", 400, "Invalid legacy recipe preferences.");
+    }
+    const cuisine = parseOption(preferences.cuisine, LEGACY_CUISINES, "cuisine");
+    const maxCookingTime = parseNumberOption(preferences.maxCookingTime, LEGACY_TIMES, "maximum cooking time");
+    const servings = parseNumberOption(preferences.servings, LEGACY_SERVINGS, "servings");
+    return {
+      ingredients,
+      preferences: { cuisines: cuisine === "any" ? [] : [cuisine], maxCookingTime, servings },
+      legacyResponse: true,
+    };
+  }
+  return { ingredients, preferences: parsePreferences(preferences) };
+}
+
+/** Validate current preference fields independently of the inventory. */
+export function parsePreferences(preferences: unknown): RecipePreferences {
+  if (preferences === undefined) return {};
+  if (!isObject(preferences) || !Object.keys(preferences).every(key => ["cravings", "cuisines", "maxCookingTime", "servings", "mealType", "complexity"].includes(key))) {
+    throw new ApiError("INVALID_REQUEST", 400, "Invalid recipe preferences.");
+  }
+
+  const result: RecipePreferences = {};
+  if ("cravings" in preferences) {
+    result.cravings = parseSelections(preferences.cravings, CRAVINGS, "cravings");
+  }
+  if ("cuisines" in preferences) {
+    result.cuisines = parseSelections(preferences.cuisines, CUISINES, "cuisines");
+  }
+  if ("maxCookingTime" in preferences) {
+    result.maxCookingTime = parseInteger(preferences.maxCookingTime, 1, MAX_COOKING_TIME_MINUTES, "maximum cooking time");
+  }
+  if ("servings" in preferences) {
+    result.servings = parseInteger(preferences.servings, MIN_SERVINGS, MAX_SERVINGS, "servings");
+  }
+  if ("mealType" in preferences) {
+    result.mealType = parseOption(preferences.mealType, MEAL_TYPES, "meal type");
+  }
+  if ("complexity" in preferences) {
+    result.complexity = parseOption(preferences.complexity, COMPLEXITIES, "complexity");
+  }
+  return result;
+}
+
+function parseNumberOption<T extends number>(value: unknown, allowed: readonly T[], label: string): T {
+  const match = allowed.find(option => option === value);
+  if (match === undefined) throw new ApiError("INVALID_REQUEST", 400, `Invalid ${label}.`);
+  return match;
+}
+
+/** Preserve the four-field response expected by the v1.1 mobile client. */
+export function recipeResponse(recipe: Recipe, legacyResponse?: true): Recipe {
+  if (!legacyResponse) return recipe;
+  return { title: recipe.title, ingredients: recipe.ingredients, steps: recipe.steps, estimatedCookingTime: recipe.estimatedCookingTime };
+}
+
+function parseInteger(value: unknown, min: number, max: number, label: string): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max) {
+    throw new ApiError("INVALID_REQUEST", 400, `Invalid ${label}.`);
+  }
+  return value;
+}
+
+function parseOption<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
+  const match = allowed.find(option => option === value);
+  if (match === undefined) throw new ApiError("INVALID_REQUEST", 400, `Invalid ${label}.`);
+  return match;
+}
+
+function parseSelections<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  label: string,
+): T[] {
+  if (
+    !Array.isArray(value) ||
+    value.length > allowed.length ||
+    !value.every(item => allowed.some(option => option === item)) ||
+    new Set(value).size !== value.length
+  ) {
+    throw new ApiError("INVALID_REQUEST", 400, `Invalid ${label}.`);
+  }
+  return value as T[];
+}
+
+function hasRecipeKeys(value: Record<string, unknown>): boolean {
+  const keys = ["title", "ingredients", "steps", "estimatedCookingTime"];
+  return hasKeys(value, "servings" in value ? [...keys, "servings"] : keys);
+}
+
 export function isNoRecipe(value: unknown): boolean {
   return isObject(value) &&
-    hasKeys(value, ["title", "ingredients", "steps", "estimatedCookingTime"]) &&
+    hasRecipeKeys(value) &&
+    (!("servings" in value) || value.servings === 0) &&
     value.title === "" &&
     Array.isArray(value.ingredients) &&
     value.ingredients.length === 0 &&
@@ -159,11 +255,10 @@ export function isNoRecipe(value: unknown): boolean {
 export function validateRecipe(
   value: unknown,
   inventory: Ingredient[],
-  preferences: RecipePreferences = DEFAULT_PREFERENCES,
 ): value is Recipe {
   if (
     !isObject(value) ||
-    !hasKeys(value, ["title", "ingredients", "steps", "estimatedCookingTime"])
+    !hasRecipeKeys(value)
   ) {
     return false;
   }
@@ -177,8 +272,8 @@ export function validateRecipe(
     typeof estimatedCookingTime !== "number" ||
     !Number.isInteger(estimatedCookingTime) ||
     estimatedCookingTime < 1 ||
-    estimatedCookingTime > 480 ||
-    estimatedCookingTime > preferences.maxCookingTime ||
+    estimatedCookingTime > MAX_COOKING_TIME_MINUTES ||
+    ("servings" in value && (typeof value.servings !== "number" || !Number.isInteger(value.servings) || value.servings < MIN_SERVINGS || value.servings > MAX_SERVINGS)) ||
     !Array.isArray(steps) ||
     steps.length < 1 ||
     steps.length > 20 ||
@@ -228,4 +323,10 @@ export function validateRecipe(
   }
 
   return true;
+}
+
+/** Check only machine-verifiable constraints after validating recipe shape and stock. */
+export function matchesRecipeConstraints(recipe: Recipe, preferences: RecipePreferences = {}): boolean {
+  return (preferences.maxCookingTime === undefined || recipe.estimatedCookingTime <= preferences.maxCookingTime) &&
+    (preferences.servings === undefined || recipe.servings === preferences.servings);
 }
