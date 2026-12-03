@@ -155,7 +155,10 @@ Deno.test("Prompt asks for amounts in steps and avoids previous titles", async (
     },
   });
 
-  assert(prompt.includes("amount and unit inline"));
+  assert(prompt.includes("amount inline"));
+  assert(prompt.includes("Swedish household measures"));
+  assert(prompt.includes("1 msk"));
+  assert(prompt.includes("2 st lökar"));
   assert(prompt.includes("experienced chef"));
   assert(prompt.includes("realistic ingredient ratios"));
   assert(prompt.includes("Stekt ris"));
