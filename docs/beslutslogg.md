@@ -18,6 +18,7 @@ Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje b
 | **08** | [Visuell identitet och UI/UX](#beslut-08) | 2026-12-03 | **Gäller; gemensamt beslut av Benjamin och Leo** |
 | **09** | [Designsystem: typografi, färger och komponenter](#beslut-09) | 2026-12-03 | **Gäller; ej implementerat** |
 | **10** | [Navigation och startsida](#beslut-10) | 2026-12-03 | **Gäller; ej implementerat** |
+| **11** | [Råvarulista och råvaruhantering](#beslut-11) | 2026-12-03 | **Gäller; verifiering återstår** |
 
 ---
 
@@ -359,6 +360,36 @@ Bob är appens personlighet och receptgenereringen dess centrala handling. Den u
 
 ---
 
+<a id="beslut-11"></a>
+## 11 — Råvarulista och råvaruhantering
+
+**Datum:** 2026-12-03 · **Status:** Gemensamt beslut av Benjamin och Leo. Verifiering återstår.
+
+> **Beslut**
+> Vi väljer en luftig, illustrerad råvarulista med lokal sökning, synlig plusknapp, mängdredigering vid tryck på raden och en meny för ytterligare handlingar. Lägg till-formuläret får ett kombinerat enhets-/skalval. Vi använder en generisk ikon tills det gemensamma illustrationsbiblioteket finns.
+
+### Bakgrund
+
+Det befintliga förrådet behöver kunna hantera många råvaror utan att upprepa ändra- och ta bort-knappar på varje rad.
+
+### Övervägda alternativ
+
+- Illustrerad lista (vald), grid (avvaktar) och kategoriserad lista (framtida funktion).
+- Separata val för basenhet och skala eller ett kombinerat val (valt).
+
+### Motivering
+
+Listan ger en tydlig överblick över namn och mängd. Sökning gör större förråd lättare att navigera. Kombinerade enhetsval döljer interna lagringsdetaljer utan att ta bort befintliga skalor.
+
+### Konsekvenser
+
+- Behåll lokal SQLite, basenheter, konvertering och bekräftelse före borttagning. Stöd decimaler i skalade vikt-/volymmått för exempel som 1,5 kg; övriga heltalsregler i add-formuläret kvarstår.
+- Mängdredigering behåller direktinmatning och får stegning för styck. Inga ändringar av namn eller enhet införs i denna iteration.
+- Native-first, delade designtokens och Ionicons-fallback. Ingen ny kategoridata, AI-ikonfunktion eller extern bildhämtning.
+- Kategorier, grid och illustrationsbibliotek behandlas separat. Se [UI/UX-designen](ui-ux-design.md) och implementationsdokumentationen.
+
+---
+
 ## Uppdateringar
 
 | Datum | Ändring | Varför |
@@ -375,3 +406,4 @@ Bob är appens personlighet och receptgenereringen dess centrala handling. Den u
 | 2026-12-03 | Beslut 08 och UI/UX-dokument tillagda. | Bevara teamets gemensamma val av varumärkesriktning och Fresh & Friendly samt skilja dem från öppna detaljfrågor. |
 | 2026-12-03 | Beslut 09 tillagt. | Dokumentera vårt gemensamma val av Fredoka, systemtypsnitt, Soft & Friendly och designsystemets grund. |
 | 2026-12-03 | Beslut 10 tillagt. | Dokumentera gemensamt val av upphöjd Bob-knapp och avskalad startsida, utan att föregripa framtida funktioner. |
+| 2026-12-03 | Beslut 11 tillagt. | Dokumentera gemensamt vald råvarudesign och förenklade enhetsval. |
