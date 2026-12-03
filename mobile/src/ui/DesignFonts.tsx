@@ -6,7 +6,6 @@ import { displayFont } from "./theme";
 const FontsContext = createContext(false);
 
 export function DesignFonts({ children }: { children: ReactNode }) {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const [loaded, error] = useFonts({ [displayFont]: require("../../assets/fonts/Fredoka_600SemiBold.ttf") });
 
   useEffect(() => {

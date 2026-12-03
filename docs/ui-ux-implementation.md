@@ -52,3 +52,7 @@ En designgrund i `src/ui/`: tokens, DisplayText och lokalt Fredoka, Button med s
 Prioritering: den godkända navigationen, hemvyn, råvarulistan och formulären ersätter konkurrerande presentation. Leos återhämtningshandling vid saknad råvara eller fel bevaras. Recipe och cook behåller funktionsflöden och provisorisk layout, med gemensamma tokens, rubriker och knappar. Matlagningsinstruktioner och funktionstext använder systemfont. Generera nytt förslag spärrar matlagningsstart medan en ny recipe hämtas.
 
 Verifiering återstår: CI, simulator, samtliga receptpreferenser, val av flera kök, stänga modal, tomt förråd, alla åtta mått, sökning, redigering, borttagning, regeneration med title history, /cook med första/sista steget, saknat recept, tillgänglighet. Kontrollera Supabase-deployment separat; ingen deploy utförs i denna PR.
+
+### Uppföljning 2026-12-03
+
+Benjamin har provat den samordnade appen och återkopplat att den ser bra ut. Fullständig kontroll av alla scenarier ovan är inte separat bekräftad. Första CI-körningen för #167: Recipe Edge Function godkänd; mobilens lint stoppade körningen på ett oescapat apostroftecken i startsidan. Apostrofen och en överflödig lint-direktivkommentar korrigeras utan ändring av utseende eller funktion. Typecheck och mobiltest behöver fortfarande köras i CI.

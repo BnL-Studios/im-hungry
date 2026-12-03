@@ -24,7 +24,7 @@ export default function Page() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
-        <DisplayText variant="screen" style={styles.brand}>I'm Hungry!</DisplayText>
+        <DisplayText variant="screen" style={styles.brand}>I&apos;m Hungry!</DisplayText>
         <View style={styles.hero}>
           <View style={styles.greeting}>
             {state === "ready" && <DisplayText variant="screen" style={styles.center}>Hej!</DisplayText>}
