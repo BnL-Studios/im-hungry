@@ -94,6 +94,46 @@ Tre formalternativ för jämförelse: A — Soft & Friendly: mjuka pillformade k
 
 Vi har gemensamt valt Fredoka + systemtypsnitt och Soft & Friendly, inklusive lime med forestgrön text, generös spacing och återhållsam användning av ramar och skuggor. Storlekar och radier är utgångsvärden, inte låsta pixelmått. Pressade tillstånd får diskret färg-/skalrespons och vid behov native haptik. Inga ändringar i appkod i denna PR.
 
+## Navigation och startsida — förslag för gemensam genomgång
+
+**Status:** Förslag 2026-12-03, ej beslutade. Utgångspunkt: Fresh & Friendly och beslut 08–09.
+
+### Nuläge
+
+På main har `mobile/src/app/(tabs)/_layout.tsx` tre flikar (Hem, Generate Recipe, Råvaror). Generate-flikens tryck öppnar `/generate-recipe` som modal; den är inte en egen destination i mobilflödet. `mobile/src/app/(tabs)/index.tsx` visar en instruktionslista. Rotstacken visar även `add-ingredient`, `edit-ingredient` och `recipe`. Vi behåller funktionalitet och rutter i designförslagen.
+
+### Navigation
+
+| Alternativ | Struktur | Avvägning |
+|---|---|---|
+| A — Bob som central handling (rekommendation) | Hem, Bob/Laga (öppnar receptmodal), Råvaror | Direkt åtkomst till Bob från båda flikarna; ligger nära befintlig kod. Mittknappen är en handling, inte en destination. |
+| B — Två destinationer | Hem, Råvaror; receptknapp inne på skärmarna | Konventionellt och enkelt, men receptstart kräver synlig handling på respektive skärm. |
+| C — Framtida kök | Hem, Råvaror, Recept; receptstart via skärmhandling | Naturlig struktur när sparade recept finns. Utanför nuvarande funktionalitet. |
+
+Förslag A: behåll plattformsnära tabbar, cream/vit yta, forest för aktiv flik, dämpad färg för övriga, tunna avdelare vid behov. Använd en godkänd liten Bob-SVG för mittåtgärden om den är tydlig i ikonstorlek. Etiketten Bob respektive Laga diskuteras; tillgänglig etikett ska ange att handlingen öppnar receptgenerering. Öppning/stängning av modal bevarar föregående destination, scrollposition och fokus. Ingen ny custom floating tabbar. Headers, safe areas, systemets tillbaka- och modalbeteenden respekteras. Utvärdera C först när sparade recept faktiskt finns.
+
+### Startsida
+
+Tre layoutalternativ:
+
+| Alternativ | Uttryck | Avvägning |
+|---|---|---|
+| A — Bob i centrum | Luftig hero med godkänd Bob, kort hälsning, en stor limeknapp och liten länk till råvaror. | Tydlig identitet; kan upplevas tom om allt annat tas bort. |
+| B — Mitt kök | Mindre Bob, huvudknapp och mer framträdande inventarieöversikt. | Praktiskt, men riskerar att bli en dashboard. |
+| C — Samtal med Bob | Bob och en kort pratbubbla, huvudknapp och kontextuell väg vidare. | Personligt, men bubblor riskerar att göra varje läge för pratigt. |
+
+Rekommendation: A med en diskret kontextuell råvarulänk från B. Startsidan ska kännas som att användaren möter sin kock, inte som en instruktionssida eller dashboard. Inga AI-anrop bara för att visa hälsningar; använd lokala tillstånd och redan kända data. Förslag till korta svenska texter är exempel, inte slutlig copy.
+
+- Normalt läge (råvaror finns): Bob välkomnar användaren, rubrik i Fredoka, en tydlig limeknapp "Jag är hungrig!" som öppnar befintlig receptmodal, diskret rad till råvaror med antal om det finns från faktisk lokal data.
+- Tomt förråd: Bob med passande uttryck; "Vad har du hemma?" och primär handling "Lägg till råvara". Mittåtgärden ska fortsatt hantera tomt lager begripligt via befintligt flöde.
+- Laddning/fel för lokala råvaror: visa begriplig status och möjlighet att försöka igen där det stöds; behandla inte okänd data som tomt lager.
+- Pågående receptgenerering: hanteras i befintlig modal, inte i en ny startsidesfunktion.
+- Framtida sparade recept/pågående matlagning: lägg endast till relevanta genvägar när funktionen finns; inga tomma platshållare för ännu ej byggda features.
+
+Layoutmål: safe area, liten ordmärkesyta (ej slutlig logotyp), flexibel luftig hero, primär handling nära tumområdet, högst en diskret sekundär rad, native tabbar. Inga påhittade receptförslag, konton, inställningsfunktioner eller statistik. Vid stor text/liten skärm ska innehåll kunna scrollas och handlingarna vara nåbara. Bob-SVG ska återanvändas utan omritning; skisser med förenklad symbol är platshållare. Användaren behöver inte läsa en instruktion i flera steg för att börja laga mat.
+
+Inget navigations- eller startsidesalternativ är beslutat ännu. Uppdatera beslutsloggen när Benjamin och Leo har valt riktning. Ingen appkod ändras i denna dokumentations-PR.
+
 ## Fortsatt arbete
 
 1. Ta fram detaljerad skärmdesign och navigation utifrån den faktiska appen; definiera placering, tillstånd och rörelse för Bob.
@@ -108,5 +148,6 @@ Vi har gemensamt valt Fredoka + systemtypsnitt och Soft & Friendly, inklusive li
 | 2026-12-03 | Riktlinje | Luftigt, lekfullt, native-first och progressiv visning av sekundära funktioner. |
 | 2026-12-03 | Gemensamt beslut | A — Fresh & Friendly valt framför B och C. Detaljerad layout och navigation återstår. |
 | 2026-12-03 | Gemensamt beslut | Fredoka + native systemtypsnitt, Soft & Friendly, semantiska färger, limeknappar med foresttext, komponentformer och generös spacing valda. Verifiering återstår. |
+| 2026-12-03 | Förslag | Navigation A–C och startsida A–C; rekommendation central Bob-handling och luftig hero med diskret råvarulänk. |
 
 Uppdatera detta dokument och [beslutsloggen](beslutslogg.md) när en riktning faktiskt väljs. Dokumentera alternativ, skäl, konsekvenser och vilka skisser/assets som ligger till grund för valet.
