@@ -109,14 +109,14 @@ Deno.test("demo handler validates both directions and preserves provider errors"
     const legacy = await handle(request(JSON.stringify({
       ingredients: stock, preferences: { cuisine: "italian", maxCookingTime: 30, servings: 2 },
     })), (_inventory, selected) => {
-      if (selected.cuisines?.[0] !== "italian" || selected.servings !== 2) throw Error("Expected normalized legacy choices");
+      if (!selected || selected.cuisines?.[0] !== "italian" || selected.servings !== 2) throw Error("Expected normalized legacy choices");
       return Promise.resolve({ ...recipe, servings: 2 });
     });
     if (legacy.status !== 200 || JSON.stringify(await legacy.json()) !== JSON.stringify(recipe)) {
       throw Error("Legacy app must receive exactly four fields");
     }
     const legacyDefault = await handle(request(JSON.stringify({ ingredients: stock })), (_inventory, selected) => {
-      if (selected.maxCookingTime !== 30 || selected.servings !== 2) throw Error("Expected legacy defaults");
+      if (!selected || selected.maxCookingTime !== 30 || selected.servings !== 2) throw Error("Expected legacy defaults");
       return Promise.resolve({ ...recipe, servings: 2 });
     });
     if (legacyDefault.status !== 200 || JSON.stringify(await legacyDefault.json()) !== JSON.stringify(recipe)) {
