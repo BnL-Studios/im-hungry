@@ -1,6 +1,7 @@
 
 import { Stack } from "expo-router";
 import { DesignFonts } from "@/ui/DesignFonts";
+import { colors } from "@/ui/theme";
 import { DatabaseProvider } from "@/db/provider";
 import { RecipeProvider } from "@/features/recipes/recipe-context";
 
@@ -23,6 +24,9 @@ export default function RootLayout() {
               options={{
                 presentation: "modal",
                 title: "Lägg till råvara",
+                headerTintColor: colors.brandForeground,
+                headerStyle: { backgroundColor: colors.background },
+                headerShadowVisible: false,
               }}
             />
             <Stack.Screen
@@ -30,6 +34,9 @@ export default function RootLayout() {
               options={{
                 presentation: "modal",
                 title: "Ändra mängd",
+                headerTintColor: colors.brandForeground,
+                headerStyle: { backgroundColor: colors.background },
+                headerShadowVisible: false,
               }}
             />
             <Stack.Screen
