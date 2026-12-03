@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import type { StyleProp, ViewStyle } from "react-native";
+import type { StyleProp, ImageStyle } from "react-native";
 
 // eslint-disable @typescript-eslint/no-require-imports
 const poses = {
@@ -18,7 +18,7 @@ const poses = {
 };
 // eslint-enable @typescript-eslint/no-require-imports
 export type BobPose = keyof typeof poses;
-type Props = { pose: BobPose; size: number; style?: StyleProp<ViewStyle>; accessibilityLabel?: string };
+type Props = { pose: BobPose; size: number; style?: StyleProp<ImageStyle>; accessibilityLabel?: string };
 export function Bob({ pose, size, style, accessibilityLabel }: Props) {
   return <Image source={poses[pose]} contentFit="contain" transition={0}
     accessible={Boolean(accessibilityLabel)} accessibilityLabel={accessibilityLabel}
