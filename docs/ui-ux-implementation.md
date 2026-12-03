@@ -30,4 +30,15 @@ Manuell kontroll på iOS och Android:
 - Större text, VoiceOver/TalkBack, små skärmar, horisontellt läge, kontrast, tangentbord och tryckytor.
 - Kontrollera webbens route- och SVG-fallback där webbstöd används.
 
-Råvarulistan och övriga skärmar får sin fullständiga design i kommande avgränsade PR:er. Inga databasmigrationer eller API-ändringar.
+## Råvaror — implementation på feat/fresh-friendly-pantry
+
+Gemensamt godkänd riktning (Benjamin och Leo), se beslut 11 i dokumentations-PR #163. Bygger på #164, ännu ej verifierat på enhet.
+
+- Cream, Fredoka, lime-plusknapp, lokal sökning och virtualiserad alfabetisk lista. Tryck på raden för mängdredigering; meny för ändra/ta bort. iOS ActionSheetIOS, Android/web React Native Modal som fallback, befintlig bekräftelse före borttagning.
+- IngredientIcon är en gemensam Ionicons-fallback tills råvaruillustrationer finns. Ingen ny ikon- eller kategoridata, inget AI-anrop. Bob vid tomt förråd och läsfel.
+- Lägg till: ett enhetsval samlar samtliga åtta befintliga skalor (mg/g/kg, ml/dl/L, st/dussin). Basenheter och omräkning bevaras. För att stödja godkänt exempel 1,5 kg tillåts decimaler i skalade vikt-/volymmått; heltalskravet kvarstår för basenheter och styck/dussin. Omräknad mängd måste vara positiv och inom befintlig gräns. Redigering behåller decimalstöd och ger +/- för styck. Åtgärdar även tidigare evig laddning vid saknad råvara eller läsfel.
+- Delade formstilar, PrimaryButton och ChoiceMenu. Native stackmodaler och befintlig routing kvar. Ingen databas-/API-ändring eller npm-dependency.
+- Nya tester i presentation.test.ts: sökning, enhetsalternativ, omräkning, decimalgränser och stegning. Kör hela testsviten inklusive tidigare valideringstester.
+
+Manuell verifiering: sök med svenska tecken, rensa sök, tomt förråd vs inga träffar, lång lista och långa namn; lägg till med varje skala och decimal kg/dl; ändra mängd och avbryt; öppna meny, avbryt och bekräfta borttagning; kontrollera tangentbord, stora textstorlekar, iOS/Android/web samt Bob-navigationen. Receptflödet och framtida kategorier/AI-ikoner är inte del av denna PR.
+

@@ -26,7 +26,7 @@ export default function TabLayout() {
           },
         }}
       />
-      <Tabs.Screen name="ingredients" options={{ title: "Råvaror" }} />
+      <Tabs.Screen name="ingredients" options={{ title: "Råvaror", headerShown: false }} />
     </Tabs>
   );
 }
