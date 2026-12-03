@@ -50,6 +50,50 @@ Vi (Benjamin och Leo) har gemensamt valt A — Fresh & Friendly efter att ha jä
 
 Exakt typsnitt, komponentradier, navigation, illustrationer och färgfördelning återstår att fastställa.
 
+## Designsystem — förslag för gemensam genomgång
+
+**Status:** Förslag 2026-12-03. Inte beslutade komponenter eller implementerade tokens. Fresh & Friendly är fortsatt vald riktning.
+
+### Typografi
+
+- A: [Fredoka](https://fonts.google.com/specimen/Fredoka) för uttrycksfulla rubriker + plattformens systemtypsnitt för funktionell text (rekommenderat förslag).
+- B: [Nunito](https://fonts.google.com/specimen/Nunito) + systemtypsnitt, rundat men mer återhållsamt.
+- C: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) + systemtypsnitt, geometriskt och modernt.
+- Förslag på storlekar: display 36–40, skärmrubrik 28–32, sektionsrubrik 20–22, brödtext 16–17, listrad 16, metadata 13–14. Stöd dynamisk textstorlek och svenska tecken. Kontrollera typsnitt, licens och faktiska vikter innan integration.
+
+### Semantiska färger (förslag)
+
+| Token | Hex |
+|---|---|
+| background | #FAF8F2 |
+| surface | #FFFFFF |
+| surfaceSubtle | #F0F1E8 |
+| actionPrimary | #BEE36B |
+| brandForeground | #243C2B |
+| text | #242722 |
+| textMuted | #687265 |
+| accent | #FF805A |
+| divider | #E5E5DC |
+| destructive | #B42318 |
+
+Beräknade kontraster enligt WCAG:s relativa luminans: Forest på Cream 11,26:1; Forest på Lime 8,19:1; vit på Lime 1,46:1 (underkänd); Forest på Paprika 4,83:1; Ink på Cream 14,24:1; muted på Cream 4,73:1. Använd mörk text på lime. Fullständig kontroll av alla tillstånd, fokus, ikoner och mörkt läge återstår.
+
+### Komponenter, form och spacing
+
+Tre formalternativ för jämförelse: A mjuka pillformade knappar + rundade fält (rekommenderat); B konsekvent rundade rektanglar; C mer återhållsamma systemnära former. Förslaget A använder helrunda primära knappar, radie 12–16 för fält och val, 20–24 för större egna ytor; native sheets behåller plattformens form. Inga dekorativa skuggor på standardkontroller.
+
+- Primär handling: lime med forestgrön text, 52–56 hög; en tydlig huvudhandling per skärm.
+- Sekundär handling: forestgrön text på diskret neutral yta eller enkel textknapp. Destruktiv handling får egen semantisk färg och bekräftelse där det behövs.
+- Ikonknappar: tydlig symbol, tillgänglig etikett och tryckyta minst 48 x 48 logiska enheter som gemensamt mål (iOS normalt 44 pt, Android 48 dp).
+- Val: lime eller ljus lime med mörk bock och etikett. Markera inte val enbart med färg.
+- Fält: diskret neutral bakgrund, synlig etikett, tydlig fokus- och felstatus.
+- Listrader: öppna, illustrerade råvarurader med namn och mängd; diskret avdelare vid behov, inga kort per råvara.
+- Spacing: 4, 8, 12, 16, 24, 32, 48; skärmmarginal 20–24, listrader minst 56, sektionsavstånd 24–32. Anpassa vid större text och små skärmar.
+- Native-first gäller för tabbar, navigation, sheets, menyer, pickers och gester. Varumärkesanpassning av egna innehållskomponenter ska inte kräva att native-beteenden byggs om.
+- Tillstånd: normal, tryckt, fokus, inaktiv, laddning, fel och valt. Behåll läsbarhet och stöd skärmläsare/minskad rörelse.
+
+Inga val i detta avsnitt är gemensamt godkända ännu. Efter teamets val uppdateras avsnittet och beslutsloggen. Inga ändringar i appkod i denna PR.
+
 ## Fortsatt arbete
 
 1. Definiera färgtokens, typografi, spacing, komponenter, tillgänglighet och Bob-tillstånd.
@@ -63,5 +107,6 @@ Exakt typsnitt, komponentradier, navigation, illustrationer och färgfördelning
 | 2026-12-03 | Gemensamt beslut | Fresh Kitchen, levande kockmössa som Bob, godkänd konceptbild och sammanhängande platt illustrationsstil. |
 | 2026-12-03 | Riktlinje | Luftigt, lekfullt, native-first och progressiv visning av sekundära funktioner. |
 | 2026-12-03 | Gemensamt beslut | A — Fresh & Friendly valt framför B och C. Detaljerad layout och navigation återstår. |
+| 2026-12-03 | Förslag | Typografialternativ, semantiska färger med kontrastkontroll, komponentformer och spacing för gemensam genomgång. |
 
 Uppdatera detta dokument och [beslutsloggen](beslutslogg.md) när en riktning faktiskt väljs. Dokumentera alternativ, skäl, konsekvenser och vilka skisser/assets som ligger till grund för valet.
