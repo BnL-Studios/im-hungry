@@ -17,6 +17,8 @@ Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje b
 | **07** | [AI-gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Gäller; implementerad och deployad** |
 | **08** | [Visuell identitet och UI/UX](#beslut-08) | 2026-12-03 | **Gäller; gemensamt beslut av Benjamin och Leo** |
 | **09** | [Designsystem: typografi, färger och komponenter](#beslut-09) | 2026-12-03 | **Gäller; ej implementerat** |
+| **10** | [Navigation och startsida](#beslut-10) | 2026-12-03 | **Gäller; ej implementerat** |
+| **11** | [Råvarulista och råvaruhantering](#beslut-11) | 2026-12-03 | **Gäller; verifiering återstår** |
 
 ---
 
@@ -268,7 +270,7 @@ Detaljer och API-kontrakt finns i [arkitekturdokumentet](arkitektur.md) och [AI-
 <a id="beslut-08"></a>
 ## 08 — Visuell identitet och UI/UX
 
-**Datum:** 2026-12-03 · **Status:** Gäller; gemensamt beslut av Benjamin och Leo. Skärmlayout återstår; designsystemets grund har valts i beslut 09.
+**Datum:** 2026-12-03 · **Status:** Gäller; gemensamt beslut av Benjamin och Leo. Designsystemets grund har valts i beslut 09; navigation och startsida i beslut 10.
 
 > **Beslut**
 > Vi utgår från färgpaletten Fresh Kitchen och Bob Le Chef som en levande kockmössa. Gränssnittet ska vara rent, luftigt och native-first, med ett sammanhängande, lekfullt och platt illustrationsspråk. Vi (Benjamin och Leo) har också valt UI-koncept A — Fresh & Friendly som grund för den fortsatta skärmdesignen.
@@ -323,7 +325,68 @@ Fredokas mjuka former passar Bob och ger rubrikerna en egen identitet, medan sys
 - Utgå från gemensamma färg-, typografi-, spacing- och komponenttokens vid implementation. Storlekar och radier är startvärden som anpassas vid behov.
 - Använd native navigation, sheets, menyer och pickers där det passar. Undvik att bygga om systembeteenden för dekoration.
 - Verifiera fontlicens, svenska tecken, dynamisk textstorlek, kontrast, tillgängliga etiketter, tryckytor, minskad rörelse och tillstånd på iOS/Android.
-- Skärmlayout, slutlig navigation, Bob-tillstånd och ytterligare illustrationer är nästa designsteg. Inga ändringar i appkod görs genom dokumentationsbeslutet.
+- Navigation och startsida har valts i beslut 10; övrig skärmlayout, Bob-tillstånd och ytterligare illustrationer återstår. Inga ändringar i appkod görs genom dokumentationsbeslutet.
+
+---
+
+<a id="beslut-10"></a>
+## 10 — Navigation och startsida
+
+**Datum:** 2026-12-03 · **Status:** Gäller; gemensamt beslut av Benjamin och Leo. Implementering och verifiering återstår.
+
+> **Beslut**
+> Bob ska vara en central, större och visuellt avskild handling i navigationsfältet. Vi väljer en rund limefärgad knapp som höjs delvis ovanför navigationsfältet, enligt vår tidigare referensskiss. Startsidan ska tills vidare vara luftig och enkel med Bob i centrum, en tydlig huvudhandling och diskret åtkomst till råvaror.
+
+### Bakgrund
+
+Vi har flera idéer för startsidan och framtida destinationer, men i dagsläget finns inte funktionaliteten för att fylla dem. Receptgenereringen nås redan genom en central modalåtgärd i navigationen.
+
+### Övervägda alternativ
+
+- Navigation: central Bob-handling (valt, med upphöjd knapp), två vanliga destinationer med receptknapp i innehållet, eller en framtida navigation med sparade recept.
+- Startsida: Bob i centrum (valt), inventarieöversikt eller en mer samtalsbaserad startsida. Vi behåller en diskret råvarulänk från inventariealternativet.
+
+### Motivering
+
+Bob är appens personlighet och receptgenereringen dess centrala handling. Den upphöjda knappen skiljer handlingen från vanliga destinationer och gör den lätt att hitta. Vi vill inte fylla startsidan eller navigationen med tomma sektioner innan de planerade funktionerna finns.
+
+### Konsekvenser
+
+- Nuvarande flöde får Hem, central Bob-handling och Råvaror. Bob öppnar befintlig receptmodal utan att byta destination.
+- Den visuella tabbaren får anpassas för Bob, som ett medvetet undantag från standardutseendet. Behåll Expo Routers navigationslogik, modalbeteende, safe areas och tillgänglighet. Reservera plats för den upphöjda knappen.
+- Startsidan visar godkänd Bob-illustration, kort hälsning, primär handling för receptgenerering och en diskret råvarulänk. Vid tomt förråd erbjuds i stället att lägga till råvara; skilj okänd data från tomt lager.
+- Framtida destinationer och startsidesinnehåll läggs till när funktionerna finns. Referensskissens fem platser innebär inte att vi bygger tomma flikar nu.
+- Exakta mått, SVG, etiketter och plattformsbeteende verifieras vid implementation. Se [UI/UX och visuell identitet](ui-ux-design.md).
+
+---
+
+<a id="beslut-11"></a>
+## 11 — Råvarulista och råvaruhantering
+
+**Datum:** 2026-12-03 · **Status:** Gemensamt beslut av Benjamin och Leo. Verifiering återstår.
+
+> **Beslut**
+> Vi väljer en luftig, illustrerad råvarulista med lokal sökning, synlig plusknapp, mängdredigering vid tryck på raden och en meny för ytterligare handlingar. Lägg till-formuläret får ett kombinerat enhets-/skalval. Vi använder en generisk ikon tills det gemensamma illustrationsbiblioteket finns.
+
+### Bakgrund
+
+Det befintliga förrådet behöver kunna hantera många råvaror utan att upprepa ändra- och ta bort-knappar på varje rad.
+
+### Övervägda alternativ
+
+- Illustrerad lista (vald), grid (avvaktar) och kategoriserad lista (framtida funktion).
+- Separata val för basenhet och skala eller ett kombinerat val (valt).
+
+### Motivering
+
+Listan ger en tydlig överblick över namn och mängd. Sökning gör större förråd lättare att navigera. Kombinerade enhetsval döljer interna lagringsdetaljer utan att ta bort befintliga skalor.
+
+### Konsekvenser
+
+- Behåll lokal SQLite, basenheter, konvertering och bekräftelse före borttagning. Stöd decimaler i skalade vikt-/volymmått för exempel som 1,5 kg; övriga heltalsregler i add-formuläret kvarstår.
+- Mängdredigering behåller direktinmatning och får stegning för styck. Inga ändringar av namn eller enhet införs i denna iteration.
+- Native-first, delade designtokens och Ionicons-fallback. Ingen ny kategoridata, AI-ikonfunktion eller extern bildhämtning.
+- Kategorier, grid och illustrationsbibliotek behandlas separat. Se [UI/UX-designen](ui-ux-design.md) och implementationsdokumentationen.
 
 ---
 
@@ -342,3 +405,5 @@ Fredokas mjuka former passar Bob och ger rubrikerna en egen identitet, medan sys
 | 2026-11-30 | Kontrakt v1.1 utökar requesten med validerade preferenser för kök, maxtid och portioner; svaret är fortfarande fyra fält. 6 testfiler / 36 tester. | #29–#31 ska kunna staplas på receptflödet utan att inventariet ändras eller contractet blir bredare i svaret. |
 | 2026-12-03 | Beslut 08 och UI/UX-dokument tillagda. | Bevara teamets gemensamma val av varumärkesriktning och Fresh & Friendly samt skilja dem från öppna detaljfrågor. |
 | 2026-12-03 | Beslut 09 tillagt. | Dokumentera vårt gemensamma val av Fredoka, systemtypsnitt, Soft & Friendly och designsystemets grund. |
+| 2026-12-03 | Beslut 10 tillagt. | Dokumentera gemensamt val av upphöjd Bob-knapp och avskalad startsida, utan att föregripa framtida funktioner. |
+| 2026-12-03 | Beslut 11 tillagt. | Dokumentera gemensamt vald råvarudesign och förenklade enhetsval. |
