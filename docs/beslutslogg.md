@@ -15,6 +15,7 @@ Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje b
 | **05** | [Utvecklingsflöde: Trunk-Based Development](#beslut-05) | 2026-10-27 | **Gäller** |
 | **06** | [Lokal mobilarkitektur: Expo, SQLite och Drizzle](#beslut-06) | 2026-11-02 | **Gäller** |
 | **07** | [AI-gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Gäller; implementerad och deployad** |
+| **08** | [Visuell identitet och UI/UX](#beslut-08) | 2026-12-03 | **Grundriktning vald av Benjamin; teamgranskning återstår** |
 
 ---
 
@@ -263,6 +264,37 @@ Detaljer och API-kontrakt finns i [arkitekturdokumentet](arkitektur.md) och [AI-
 
 ---
 
+<a id="beslut-08"></a>
+## 08 — Visuell identitet och UI/UX
+
+**Datum:** 2026-12-03 · **Status:** Grundriktning vald av Benjamin; teamgranskning återstår. Skärmlayout och komponentdesign är ännu inte beslutade.
+
+> **Beslut**
+> Vi utgår från färgpaletten Fresh Kitchen och Bob Le Chef som en levande kockmössa. Gränssnittet ska vara rent, luftigt och native-first, med ett sammanhängande, lekfullt och platt illustrationsspråk.
+
+### Bakgrund
+
+Hittills har vi prioriterat funktionaliteten. När vi nu arbetar med appens utseende vill vi skapa en tydlig identitet där Bob känns som användarens egen kock.
+
+### Övervägda alternativ
+
+- Färgpaletter: Fresh Kitchen (vald), Chez Bob och Pop Kitchen.
+- Karaktärsdesign: mänsklig kock, abstrakt figur och levande kockmössa (vald).
+- Traditionell tecknad restaurangmaskot eller enkel platt illustration (vald, med Duolingo som främsta inspirationsreferens).
+
+### Motivering
+
+En enkel, igenkännbar figur kan uttrycka olika känslor och användas i många storlekar. Fresh Kitchen ger en ljus, fräsch grund med tydliga accenter. Native-first och gott om luft ger plats för Bob utan att göra vardagsfunktionerna svårare att använda.
+
+### Konsekvenser
+
+- Följ den godkända Bob-referensen och färgpaletten i [UI/UX och visuell identitet](ui-ux-design.md).
+- Utveckla illustrationsspråket konsekvent för övrig grafik; använd plattformens funktionella ikoner där det passar.
+- Jämför tre UI-koncept innan typografi, komponenter och layout väljs. Befintliga flikar och funktioner ändras inte genom detta beslut.
+- Dokumentera fortsatta designval och motivering löpande. Teamgranskning sker genom PR.
+
+---
+
 ## Uppdateringar
 
 | Datum | Ändring | Varför |
@@ -276,3 +308,4 @@ Detaljer och API-kontrakt finns i [arkitekturdokumentet](arkitektur.md) och [AI-
 | 2026-11-23 | Status synkad med `main`: receptflödet implementerat/deployat (#140–#142). Dokumenterat att koden läser `GEMINI_API` och defaultar till Flash-Lite. | Inga nya teknikbeslut; beskrivningen skulle matcha koden tills modell/secret verifierats. |
 | 2026-11-25 | Receptflödet dokumenterat med `/generate-recipe`-modal och `/recipe`-skärm på feature-branch; riktig Gemini-generering verifierad, 6 testfiler / 34 tester. | Dokumentationen ska spegla koden och skilja kodstatus från öppna issue/PR:er (#143/#129, #135, #138). |
 | 2026-11-30 | Kontrakt v1.1 utökar requesten med validerade preferenser för kök, maxtid och portioner; svaret är fortfarande fyra fält. 6 testfiler / 36 tester. | #29–#31 ska kunna staplas på receptflödet utan att inventariet ändras eller contractet blir bredare i svaret. |
+| 2026-12-03 | Beslut 08 och UI/UX-dokument tillagda. | Bevara den valda varumärkesriktningen och skilja den från öppna designförslag. |
