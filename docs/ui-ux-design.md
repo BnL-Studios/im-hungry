@@ -1,6 +1,6 @@
 # UI/UX och visuell identitet
 
-**Datum:** 2026-12-03 · **Status:** Fresh Kitchen, Bob Le Chef och Fresh & Friendly är gemensamma designval av Benjamin och Leo. Detaljer återstår.
+**Datum:** 2026-12-03 · **Status:** Fresh Kitchen, Bob Le Chef, Fresh & Friendly och designsystemets grund är gemensamma designval av Benjamin och Leo. Detaljerad skärmdesign och verifiering återstår.
 
 ## Det vi utgår från
 
@@ -16,7 +16,7 @@ I'm Hungry! ska kännas rent, luftigt, fräscht och lekfullt. Bob Le Chef är ap
 | Paprika | `#FF805A` | Sparsamma uttrycksfulla accenter |
 | Ink | `#242722` | Löptext |
 
-Paletten är vald. Exakta semantiska tokens, kontraster, mörkt läge och färgproportioner återstår att testa.
+Paletten och grundläggande semantiska tokens är valda. Fullständig kontrastkontroll, mörkt läge och färgproportioner återstår att verifiera.
 
 ### Bob Le Chef
 
@@ -48,20 +48,20 @@ Samma fyra skärmar i varje koncept: Hem, Råvaror, receptmodal och receptresult
 
 Vi (Benjamin och Leo) har gemensamt valt A — Fresh & Friendly efter att ha jämfört de tre koncepten. Vi vill behålla det rena, ljusa och luftiga uttrycket, de rundade rubrikerna, den tydliga limefärgade huvudhandlingen och Bobs framträdande roll. B är mer återhållsamt och C har fler dekorativa ytor än vi vill ha. Konceptbilden från 2026-12-03 (bild-id a73beea4-c55a-46e5-8c32-fdcb1a71bd93) är visuell referens för UI-riktningen, inte en färdig implementeringsspecifikation. Den tidigare godkända Bob-referensen gäller fortfarande för karaktären, även om UI-skissen avviker från den.
 
-Exakt typsnitt, komponentradier, navigation, illustrationer och färgfördelning återstår att fastställa.
+Designsystemets grund är nu vald enligt nästa avsnitt. Navigation, detaljerade skärmlayouter och övriga illustrationer återstår.
 
-## Designsystem — förslag för gemensam genomgång
+## Designsystem — gemensamt vald grund
 
-**Status:** Förslag 2026-12-03. Inte beslutade komponenter eller implementerade tokens. Fresh & Friendly är fortsatt vald riktning.
+**Status:** Gemensamt beslut av Benjamin och Leo 2026-12-03. Designsystemets grund är vald; ännu inte implementerad eller verifierad på enheter. Se beslut 09 i beslutsloggen.
 
 ### Typografi
 
-- A: [Fredoka](https://fonts.google.com/specimen/Fredoka) för uttrycksfulla rubriker + plattformens systemtypsnitt för funktionell text (rekommenderat förslag).
+- A: [Fredoka](https://fonts.google.com/specimen/Fredoka) för uttrycksfulla rubriker + plattformens systemtypsnitt för funktionell text (**valt**).
 - B: [Nunito](https://fonts.google.com/specimen/Nunito) + systemtypsnitt, rundat men mer återhållsamt.
 - C: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) + systemtypsnitt, geometriskt och modernt.
-- Förslag på storlekar: display 36–40, skärmrubrik 28–32, sektionsrubrik 20–22, brödtext 16–17, listrad 16, metadata 13–14. Stöd dynamisk textstorlek och svenska tecken. Kontrollera typsnitt, licens och faktiska vikter innan integration.
+- Grundhierarki: display 36–40, skärmrubrik 28–32, sektionsrubrik 20–22, brödtext 16–17, listrad 16, metadata 13–14. Stöd dynamisk textstorlek och svenska tecken. Kontrollera typsnitt, licens och faktiska vikter innan integration.
 
-### Semantiska färger (förslag)
+### Semantiska färger
 
 | Token | Hex |
 |---|---|
@@ -80,7 +80,7 @@ Beräknade kontraster enligt WCAG:s relativa luminans: Forest på Cream 11,26:1;
 
 ### Komponenter, form och spacing
 
-Tre formalternativ för jämförelse: A mjuka pillformade knappar + rundade fält (rekommenderat); B konsekvent rundade rektanglar; C mer återhållsamma systemnära former. Förslaget A använder helrunda primära knappar, radie 12–16 för fält och val, 20–24 för större egna ytor; native sheets behåller plattformens form. Inga dekorativa skuggor på standardkontroller.
+Tre formalternativ för jämförelse: A — Soft & Friendly: mjuka pillformade knappar + rundade fält (valt); B konsekvent rundade rektanglar; C mer återhållsamma systemnära former. Valt alternativ A använder helrunda primära knappar, radie 12–16 för fält och val, 20–24 för större egna ytor; native sheets behåller plattformens form. Inga dekorativa skuggor på standardkontroller.
 
 - Primär handling: lime med forestgrön text, 52–56 hög; en tydlig huvudhandling per skärm.
 - Sekundär handling: forestgrön text på diskret neutral yta eller enkel textknapp. Destruktiv handling får egen semantisk färg och bekräftelse där det behövs.
@@ -92,12 +92,12 @@ Tre formalternativ för jämförelse: A mjuka pillformade knappar + rundade fäl
 - Native-first gäller för tabbar, navigation, sheets, menyer, pickers och gester. Varumärkesanpassning av egna innehållskomponenter ska inte kräva att native-beteenden byggs om.
 - Tillstånd: normal, tryckt, fokus, inaktiv, laddning, fel och valt. Behåll läsbarhet och stöd skärmläsare/minskad rörelse.
 
-Inga val i detta avsnitt är gemensamt godkända ännu. Efter teamets val uppdateras avsnittet och beslutsloggen. Inga ändringar i appkod i denna PR.
+Vi har gemensamt valt Fredoka + systemtypsnitt och Soft & Friendly, inklusive lime med forestgrön text, generös spacing och återhållsam användning av ramar och skuggor. Storlekar och radier är utgångsvärden, inte låsta pixelmått. Pressade tillstånd får diskret färg-/skalrespons och vid behov native haptik. Inga ändringar i appkod i denna PR.
 
 ## Fortsatt arbete
 
-1. Definiera färgtokens, typografi, spacing, komponenter, tillgänglighet och Bob-tillstånd.
-2. Ta fram skärmdesign utifrån den faktiska appen och verifiera i iOS/Android.
+1. Ta fram detaljerad skärmdesign och navigation utifrån den faktiska appen; definiera placering, tillstånd och rörelse för Bob.
+2. Verifiera typsnitt, komponenter, kontraster och tillgänglighet på iOS/Android; komplettera illustrationer och tokens där det behövs.
 3. Implementera stegvis via små PR:er utan att ändra befintlig funktionalitet oavsiktligt.
 
 ## Designlogg
@@ -107,6 +107,6 @@ Inga val i detta avsnitt är gemensamt godkända ännu. Efter teamets val uppdat
 | 2026-12-03 | Gemensamt beslut | Fresh Kitchen, levande kockmössa som Bob, godkänd konceptbild och sammanhängande platt illustrationsstil. |
 | 2026-12-03 | Riktlinje | Luftigt, lekfullt, native-first och progressiv visning av sekundära funktioner. |
 | 2026-12-03 | Gemensamt beslut | A — Fresh & Friendly valt framför B och C. Detaljerad layout och navigation återstår. |
-| 2026-12-03 | Förslag | Typografialternativ, semantiska färger med kontrastkontroll, komponentformer och spacing för gemensam genomgång. |
+| 2026-12-03 | Gemensamt beslut | Fredoka + native systemtypsnitt, Soft & Friendly, semantiska färger, limeknappar med foresttext, komponentformer och generös spacing valda. Verifiering återstår. |
 
 Uppdatera detta dokument och [beslutsloggen](beslutslogg.md) när en riktning faktiskt väljs. Dokumentera alternativ, skäl, konsekvenser och vilka skisser/assets som ligger till grund för valet.
