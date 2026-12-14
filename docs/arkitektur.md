@@ -4,7 +4,7 @@
 
 ## Översikt
 
-```mermaid
+```
 flowchart TD
   subgraph Phone[Användarens telefon]
     UI[Expo / React Native]
