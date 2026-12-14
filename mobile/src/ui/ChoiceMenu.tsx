@@ -19,7 +19,7 @@ export function useChoiceMenu() {
       const destructive = next.choices.findIndex((choice) => choice.destructive);
       ActionSheetIOS.showActionSheetWithOptions({
         title: next.title,
-        options: [...next.choices.map((choice) => choice.selected ? `✓ ${choice.label}` : choice.label), "Avbryt"],
+        options: [...next.choices.map((choice) => choice.selected ? `✓ ${choice.label}` : choice.label), "Cancel"],
         cancelButtonIndex: next.choices.length,
         ...(destructive >= 0 ? { destructiveButtonIndex: destructive } : {}),
       }, (index) => next.choices[index]?.onSelect());
@@ -35,7 +35,7 @@ export function ChoiceMenu({ menu, onClose }: { menu: Menu | null; onClose: () =
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Stäng meny" onPress={onClose} style={StyleSheet.absoluteFill} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={onClose} style={StyleSheet.absoluteFill} />
         <SafeAreaView edges={["bottom", "left", "right"]} style={styles.sheet} accessibilityViewIsModal>
           <Text accessibilityRole="header" style={styles.title}>{menu.title}</Text>
           <ScrollView keyboardShouldPersistTaps="handled">
@@ -53,7 +53,7 @@ export function ChoiceMenu({ menu, onClose }: { menu: Menu | null; onClose: () =
             ))}
           </ScrollView>
           <Pressable accessibilityRole="button" onPress={onClose} style={styles.cancel}>
-            <Text style={styles.cancelText}>Avbryt</Text>
+            <Text style={styles.cancelText}>Cancel</Text>
           </Pressable>
         </SafeAreaView>
       </View>

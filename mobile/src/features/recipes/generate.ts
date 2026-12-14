@@ -16,11 +16,11 @@ export interface RecipeResult {
 }
 
 const messages: Record<string, string> = {
-  REQUEST_TOO_LARGE: "Matförrådet är för stort för en enda receptbegäran.",
-  NO_RECIPE: "Inget recept matchar dina val med råvarorna du har. Prova en annan stil, längre tid eller färre portioner.",
-  RATE_LIMITED: "AI-tjänstens kvot är nådd. Försök igen senare.",
-  TIMEOUT: "Det tog för lång tid att generera receptet.",
-  INVALID_RECIPE: "Receptet stämde inte med ditt matförråd.",
+  REQUEST_TOO_LARGE: "The pantry is too large for a single recipe request.",
+  NO_RECIPE: "No recipe matches your choices with the ingredients you have. Try a different style, a longer time, or fewer servings.",
+  RATE_LIMITED: "The AI service quota has been reached. Try again later.",
+  TIMEOUT: "Generating the recipe took too long.",
+  INVALID_RECIPE: "The recipe did not match your pantry.",
 };
 
 const projectUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -42,22 +42,22 @@ export async function generateFromInventory(
   try {
     selected = parsePreferences(preferences);
   } catch {
-    throw new Error("Kontrollera dina receptinställningar.");
+    throw new Error("Check your recipe settings.");
   }
   const isLocal = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/functions\/v1\/generate-recipe$/.test(endpoint ?? "");
   const isHosted = /^https:\/\/.+\/functions\/v1\/generate-recipe$/.test(endpoint ?? "");
   if (!isLocal && !isHosted) {
     throw new Error(
-      "Recepttjänsten är inte konfigurerad. Kontrollera EXPO_PUBLIC_SUPABASE_URL i mobile/.env.",
+      "The recipe service is not configured. Check EXPO_PUBLIC_SUPABASE_URL in mobile/.env.",
     );
   }
   const rows = await readInventory();
-  if (!rows.length) throw new Error("Lägg till råvaror i matförrådet först.");
+  if (!rows.length) throw new Error("Add ingredients to the pantry first.");
   let snapshot: Ingredient[];
   try {
     snapshot = parseIngredients({ ingredients: rows.map(({ id, name, quantity, unit }) => ({ id, name, quantity, unit })) });
   } catch {
-    throw new Error("Kontrollera att råvarorna har giltiga mängder, namn och enheter.");
+    throw new Error("Check that the ingredients have valid quantities, names, and units.");
   }
   const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -90,8 +90,8 @@ export async function generateFromInventory(
       body?.error?.code === "INVALID_REQUEST" &&
       avoid.length
     ) {
-      // En äldre deployad funktion avvisar det nya fältet. Hämta ett förslag
-      // utan historik i stället för att visa ett tekniskt fel för användaren.
+      // An older deployed function rejects the new field. Fetch a suggestion
+      // without history instead of showing a technical error to the user.
       response = await request(endpoint, createRequest(false));
       body = await response.json();
     }
@@ -107,14 +107,14 @@ export async function generateFromInventory(
 
       throw new Error(
         messages[code] ??
-          `Recepttjänsten svarade med HTTP ${response.status}${
+          `The recipe service responded with HTTP ${response.status}${
             code ? ` (${code})` : ""
           }.`,
       );
     }
   } catch (error) {
     if (controller.signal.aborted) throw new Error(messages.TIMEOUT);
-    if (error instanceof TypeError) throw new Error("Kunde inte nå recepttjänsten.");
+    if (error instanceof TypeError) throw new Error("Could not reach the recipe service.");
     if (error instanceof SyntaxError) throw new Error(messages.INVALID_RECIPE);
     throw error;
   } finally {
@@ -125,6 +125,6 @@ export async function generateFromInventory(
   const current = await readInventory();
   if (!validateRecipe(body, current) || body.ingredients.some(({ id }) =>
     current.find(item => item.id === id)?.name.trim() !== snapshot.find(item => item.id === id)?.name
-  )) throw new Error("Matförrådet har ändrats. Generera ett nytt recept.");
+  )) throw new Error("The pantry has changed. Generate a new recipe.");
   return { recipe: body, snapshot, preferences: selected };
 }

@@ -9,16 +9,16 @@ import type { RecipeResult } from "./generate";
 
 const result: RecipeResult = {
   snapshot: [
-    { id: 1, name: "Kokt ris", quantity: 500, unit: "g" },
-    { id: 2, name: "Ägg", quantity: 4, unit: "qty" },
+    { id: 1, name: "Boiled rice", quantity: 500, unit: "g" },
+    { id: 2, name: "Egg", quantity: 4, unit: "qty" },
   ],
   recipe: {
-    title: "Stekt kokt ris med ägg",
+    title: "Fried boiled rice with egg",
     ingredients: [
       { id: 1, quantity: 200, unit: "g" },
       { id: 2, quantity: 2, unit: "qty" },
     ],
-    steps: ["Stek riset.", "Blanda i ägget.", "Servera."],
+    steps: ["Fry the rice.", "Mix in the egg.", "Serve."],
     estimatedCookingTime: 15,
     servings: 2,
   },
@@ -29,19 +29,19 @@ const result: RecipeResult = {
   },
 };
 
-it("visar receptets steg utan numrering", () => {
+it("shows the recipe steps without numbering", () => {
   expect(toCookingView(result)).toEqual({
-    title: "Stekt kokt ris med ägg",
+    title: "Fried boiled rice with egg",
     timeMinutes: 15,
-    steps: ["Stek riset.", "Blanda i ägget.", "Servera."],
+    steps: ["Fry the rice.", "Mix in the egg.", "Serve."],
     ingredients: [
-      { id: 1, text: "Kokt ris · 200 g" },
-      { id: 2, text: "Ägg · 2 st" },
+      { id: 1, text: "Boiled rice · 200 g" },
+      { id: 2, text: "Egg · 2 pc" },
     ],
   });
 });
 
-it("saknar vy när receptet inte har några steg", () => {
+it("has no view when the recipe has no steps", () => {
   expect(toCookingView(null)).toBeNull();
   expect(
     toCookingView({
@@ -51,7 +51,7 @@ it("saknar vy när receptet inte har några steg", () => {
   ).toBeNull();
 });
 
-it("räknar steg 1-baserat och markerar första och sista", () => {
+it("counts steps 1-based and marks the first and last", () => {
   expect(stepState(0, 3)).toEqual({
     current: 1,
     total: 3,
@@ -66,7 +66,7 @@ it("räknar steg 1-baserat och markerar första och sista", () => {
   });
 });
 
-it("klämmer stegindex inom receptets gränser", () => {
+it("clamps the step index within the recipe's bounds", () => {
   expect(stepState(-5, 3).current).toBe(1);
   expect(stepState(99, 3).current).toBe(3);
   expect(nextStep(0, 3)).toBe(1);

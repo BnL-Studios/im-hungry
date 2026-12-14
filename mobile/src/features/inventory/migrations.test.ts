@@ -27,30 +27,30 @@ function createMigratedDatabase(): DatabaseSync {
   return db;
 }
 
-describe("SQLite-migrationer", () => {
-  it("skapar inventory_items och sparar en giltig rad", () => {
+describe("SQLite migrations", () => {
+  it("creates inventory_items and saves a valid row", () => {
     const db = createMigratedDatabase();
 
     db.prepare(
       "INSERT INTO inventory_items (name, quantity, unit) VALUES (?, ?, ?)",
-    ).run("Mjöl", 500, "g");
+    ).run("Flour", 500, "g");
 
     const row = db
       .prepare("SELECT name, quantity, unit FROM inventory_items")
       .get();
 
-    expect(row).toEqual({ name: "Mjöl", quantity: 500, unit: "g" });
+    expect(row).toEqual({ name: "Flour", quantity: 500, unit: "g" });
     db.close();
   });
 
   const invalidRows: [string, number, string][] = [
-    ["noll", 0, "g"],
-    ["negativ mängd", -1, "g"],
-    ["okänd enhet", 1, "kg"],
+    ["zero", 0, "g"],
+    ["negative quantity", -1, "g"],
+    ["unknown unit", 1, "kg"],
   ];
 
   for (const [label, quantity, unit] of invalidRows) {
-    it(`stoppar ${label}`, () => {
+    it(`rejects ${label}`, () => {
       const db = createMigratedDatabase();
 
       expect(() =>

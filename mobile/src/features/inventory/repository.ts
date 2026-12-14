@@ -5,8 +5,8 @@ import { useDatabase, type AppDatabase } from "@/db/client";
 import { inventoryItems, type NewInventoryItem } from "@/db/schema";
 
 /**
- * Live-query mot matförrådet. Listan uppdateras automatiskt när en rad infogas,
- * ändras eller tas bort, så skärmarna behöver ingen egen refresh.
+ * Live query against the pantry. The list updates automatically when a row is
+ * inserted, changed, or deleted, so screens do not need their own refresh.
  */
 export function useInventoryItems() {
   const db = useDatabase();

@@ -14,7 +14,7 @@ import {
 import { colors, radii, spacing, typography } from "@/ui/theme";
 import { DisplayText } from "@/ui/DisplayText";
 
-/** Matlagningsläge: ett steg i taget med Bob som sällskap. */
+/** Cooking mode: one step at a time with Bob by your side. */
 export default function CookingModeScreen() {
   const { result } = useRecipeContext();
   const view = toCookingView(result);
@@ -25,9 +25,9 @@ export default function CookingModeScreen() {
       <View style={styles.emptyScreen}>
         <EmptyState
           pose="emptyPantry"
-          title="Inget att laga ännu"
-          description="Välj ett receptförslag först, så guidar Bob dig genom stegen."
-          actionLabel="Till receptet"
+          title="Nothing to cook yet"
+          description="Pick a recipe suggestion first, and Bob will guide you through the steps."
+          actionLabel="Back to recipe"
           onAction={() => { if (router.canGoBack()) router.back(); else router.replace("/recipe"); }}
         />
       </View>
@@ -43,9 +43,9 @@ export default function CookingModeScreen() {
         <Bob
           pose="cooking"
           size={104}
-          accessibilityLabel="Bob Le Chef lagar mat"
+          accessibilityLabel="Bob Le Chef is cooking"
         />
-        <Text style={styles.eyebrow}>Vi lagar</Text>
+        <Text style={styles.eyebrow}>We’re making</Text>
         <DisplayText style={styles.title}>{view.title}</DisplayText>
         <Text style={styles.meta}>⏱ {view.timeMinutes} min</Text>
       </View>
@@ -63,7 +63,7 @@ export default function CookingModeScreen() {
         />
       </View>
       <Text style={styles.stepCount}>
-        Steg {state.current} av {state.total}
+        Step {state.current} of {state.total}
       </Text>
 
       {view.ingredients.length ? (
@@ -72,7 +72,7 @@ export default function CookingModeScreen() {
           showsHorizontalScrollIndicator={false}
           style={styles.ingredientScroll}
           contentContainerStyle={styles.ingredientStrip}
-          accessibilityLabel="Ingredienser med mängder"
+          accessibilityLabel="Ingredients with quantities"
         >
           {view.ingredients.map(({ id, text }) => (
             <View key={id} style={styles.ingredientChip}>
@@ -89,7 +89,7 @@ export default function CookingModeScreen() {
       <View style={styles.footer}>
         {!state.isFirst ? (
           <Button
-            label="Tillbaka"
+            label="Back"
             variant="secondary"
             onPress={() => setIndex(previousStep(index))}
             style={styles.footerButton}
@@ -97,7 +97,7 @@ export default function CookingModeScreen() {
         ) : null}
 
         <Button
-          label={isLast ? "Klart!" : "Nästa steg"}
+          label={isLast ? "Done!" : "Next step"}
           onPress={() =>
             isLast ? router.back() : setIndex(nextStep(index, state.total))
           }

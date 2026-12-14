@@ -3,33 +3,33 @@ import {
 } from "../../../../shared/recipe-contract";
 
 export const cravingLabels: Record<Craving, string> = {
-  comforting: "Värmande", fresh: "Fräscht", hearty: "Mättande", light: "Lätt",
-  indulgent: "Lyxigt", spicy: "Starkt", sweet: "Sött", adventurous: "Äventyrligt",
+  comforting: "Comforting", fresh: "Fresh", hearty: "Filling", light: "Light",
+  indulgent: "Indulgent", spicy: "Spicy", sweet: "Sweet", adventurous: "Adventurous",
 };
 
 export const cuisineLabels: Record<Cuisine, string> = {
-  swedish: "Svenskt",
-  italian: "Italienskt",
-  french: "Franskt",
-  greek: "Grekiskt",
-  mexican: "Mexikanskt",
-  indian: "Indiskt",
-  thai: "Thailändskt",
-  japanese: "Japanskt",
-  chinese: "Kinesiskt",
-  korean: "Koreanskt",
-  "middle-eastern": "Mellanöstern",
-  asian: "Asiatiskt",
+  swedish: "Swedish",
+  italian: "Italian",
+  french: "French",
+  greek: "Greek",
+  mexican: "Mexican",
+  indian: "Indian",
+  thai: "Thai",
+  japanese: "Japanese",
+  chinese: "Chinese",
+  korean: "Korean",
+  "middle-eastern": "Middle Eastern",
+  asian: "Asian",
 };
 
 export const mealLabels: Record<MealType, string> = {
-  breakfast: "Frukost", brunch: "Brunch", lunch: "Lunch",
-  dinner: "Middag", snack: "Mellanmål", dessert: "Efterrätt",
+  breakfast: "Breakfast", brunch: "Brunch", lunch: "Lunch",
+  dinner: "Dinner", snack: "Snack", dessert: "Dessert",
 };
 
 export const complexityLabels: Record<CookingComplexity, string> = {
-  effortless: "Minimal ansträngning", simple: "Enkelt",
-  moderate: "Medel", challenging: "Utmanande",
+  effortless: "Effortless", simple: "Simple",
+  moderate: "Moderate", challenging: "Challenging",
 };
 
 
@@ -40,6 +40,6 @@ export function describePreferences(preferences: RecipePreferences, confirmedSer
   if (preferences.mealType) values.push(mealLabels[preferences.mealType]);
   if (preferences.complexity) values.push(complexityLabels[preferences.complexity]);
   if (preferences.maxCookingTime !== undefined) values.push(`max ${preferences.maxCookingTime} min`);
-  if (confirmedServings !== undefined) values.push(`${confirmedServings} ${confirmedServings === 1 ? "portion" : "portioner"}`);
-  return values.length ? values.join(" · ") : "Valfri stil";
+  if (confirmedServings !== undefined) values.push(`${confirmedServings} ${confirmedServings === 1 ? "portion" : "portions"}`);
+  return values.length ? values.join(" · ") : "Any style";
 }

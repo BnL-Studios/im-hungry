@@ -8,9 +8,9 @@ export type FieldErrors = Partial<Record<IngredientField, string>>;
 export type IngredientInput = {
   name: string;
   quantity: string;
-  /** Medvetet string: formulärdata är inte betrodd förrän den validerats. */
+  /** Intentionally a string: form data is not trusted until it has been validated. */
   unit: string;
-  /** Faktor från vald skala (t.ex. dl → ml). Sparas alltid i basenhet. */
+  /** Factor from the selected scale (e.g. dl → ml). Always stored in the base unit. */
   scaleFactor?: number;
 };
 
@@ -28,8 +28,8 @@ export type ParseQuantityResult =
   | { ok: false; error: string };
 
 /**
- * Validerar en mängd. Add-formuläret kräver heltal i basenheter och styck; skalade mått
- * kan tillåta decimaler. Redigering tillåter decimaler.
+ * Validates a quantity. The add form requires integers in base units and pieces;
+ * scaled measurements may allow decimals. Editing allows decimals.
  */
 export function parseQuantityInput(
   input: string,
@@ -38,11 +38,11 @@ export function parseQuantityInput(
   const text = input.trim();
   const integerOnly = options.integerOnly === true;
   const typeError = integerOnly
-    ? "Mängden måste vara ett heltal, t.ex. 5."
-    : "Mängden måste vara ett tal, t.ex. 1,5.";
+    ? "The quantity must be a whole number, e.g. 5."
+    : "The quantity must be a number, e.g. 1.5.";
 
   if (text.length === 0) {
-    return { ok: false, error: "Ange en mängd." };
+    return { ok: false, error: "Enter a quantity." };
   }
   if (!(integerOnly ? INTEGER_PATTERN : DECIMAL_PATTERN).test(text)) {
     return { ok: false, error: typeError };
@@ -53,17 +53,17 @@ export function parseQuantityInput(
     return { ok: false, error: typeError };
   }
   if (value <= 0) {
-    return { ok: false, error: "Mängden måste vara större än 0." };
+    return { ok: false, error: "The quantity must be greater than 0." };
   }
   if (value > QUANTITY_MAX) {
-    return { ok: false, error: "Mängden är för stor." };
+    return { ok: false, error: "The quantity is too large." };
   }
   return { ok: true, value };
 }
 
 /**
- * Validerar och normaliserar råvaruformuläret. Ren funktion utan React och SQLite,
- * så att reglerna kan testas snabbt och återanvändas av fler skärmar.
+ * Validates and normalizes the ingredient form. A pure function without React or SQLite,
+ * so the rules can be tested quickly and reused by multiple screens.
  */
 export function parseIngredientInput(
   input: IngredientInput,
@@ -72,9 +72,9 @@ export function parseIngredientInput(
 
   const name = input.name.trim().replace(/\s+/g, " ");
   if (name.length === 0) {
-    errors.name = "Ange ett namn på råvaran.";
+    errors.name = "Enter a name for the ingredient.";
   } else if (name.length > NAME_MAX_LENGTH) {
-    errors.name = `Namnet får vara högst ${NAME_MAX_LENGTH} tecken.`;
+    errors.name = `The name can be at most ${NAME_MAX_LENGTH} characters.`;
   }
 
   const parsedQuantity = parseQuantityInput(input.quantity, {
@@ -91,19 +91,19 @@ export function parseIngredientInput(
       input.scaleFactor > 0
         ? input.scaleFactor
         : 1;
-    // Avrunda bort flyttalsbrus, t.ex. 300 mg -> 0.3 g.
+    // Round away floating-point noise, e.g. 300 mg -> 0.3 g.
     quantity = Math.round(parsedQuantity.value * factor * 1e6) / 1e6;
 
     if (!Number.isFinite(quantity) || quantity > QUANTITY_MAX) {
-      errors.quantity = "Mängden är för stor.";
+      errors.quantity = "The quantity is too large.";
     } else if (quantity <= 0) {
-      errors.quantity = "Mängden måste vara större än 0.";
+      errors.quantity = "The quantity must be greater than 0.";
     }
   }
 
   const unit = isUnit(input.unit) ? input.unit : undefined;
   if (!unit) {
-    errors.unit = "Välj en enhet.";
+    errors.unit = "Select a unit.";
   }
 
   if (!unit || Object.keys(errors).length > 0) {

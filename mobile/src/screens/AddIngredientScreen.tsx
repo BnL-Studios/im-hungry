@@ -29,7 +29,7 @@ export default function AddIngredientScreen() {
 
   function chooseUnit() {
     Keyboard.dismiss();
-    choices.open({ title: "Välj enhet", choices: UNIT_OPTIONS.map((choice) => ({
+    choices.open({ title: "Choose unit", choices: UNIT_OPTIONS.map((choice) => ({
       label: choice.label,
       selected: choice.label === option.label,
       onSelect: () => { setOption(choice); clearError("unit"); clearError("quantity"); },
@@ -47,7 +47,7 @@ export default function AddIngredientScreen() {
       if (router.canGoBack()) router.back();
       else router.replace("/ingredients");
     } catch {
-      setFormError("Kunde inte spara råvaran. Försök igen.");
+      setFormError("Couldn't save the ingredient. Please try again.");
     }
   }
 
@@ -55,21 +55,21 @@ export default function AddIngredientScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={form.screen}>
       <ScrollView contentContainerStyle={form.content} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
         <View style={form.field}>
-          <Text style={form.label}>Namn</Text>
-          <TextInput accessibilityLabel="Råvarans namn" autoCapitalize="sentences" autoCorrect maxLength={80}
+          <Text style={form.label}>Name</Text>
+          <TextInput accessibilityLabel="Ingredient name" autoCapitalize="sentences" autoCorrect maxLength={80}
             value={name} onChangeText={(value) => { setName(value); clearError("name"); }}
             onFocus={() => setFocus("name")} onBlur={() => setFocus(null)}
             onSubmitEditing={() => quantityRef.current?.focus()} returnKeyType="next"
-            placeholder="t.ex. Tomater" placeholderTextColor={colors.textMuted} selectionColor={colors.brandForeground}
+            placeholder="e.g. Tomatoes" placeholderTextColor={colors.textMuted} selectionColor={colors.brandForeground}
             style={[form.input, focus === "name" && form.focused, errors.name && form.invalid]}
           />
           {errors.name && <Text accessibilityLiveRegion="polite" style={form.error}>{errors.name}</Text>}
         </View>
 
         <View style={form.field}>
-          <Text style={form.label}>Mängd</Text>
+          <Text style={form.label}>Quantity</Text>
           <View style={styles.amountRow}>
-            <TextInput ref={quantityRef} accessibilityLabel="Mängd"
+            <TextInput ref={quantityRef} accessibilityLabel="Quantity"
               inputMode={decimal ? "decimal" : "numeric"} keyboardType={decimal ? "decimal-pad" : "number-pad"}
               value={quantity} onChangeText={(value) => { setQuantity(value); clearError("quantity"); }}
               onFocus={() => setFocus("quantity")} onBlur={() => setFocus(null)}
@@ -77,7 +77,7 @@ export default function AddIngredientScreen() {
               placeholder="250" placeholderTextColor={colors.textMuted} selectionColor={colors.brandForeground}
               style={[form.input, styles.amountInput, focus === "quantity" && form.focused, errors.quantity && form.invalid]}
             />
-            <Pressable accessibilityRole="button" accessibilityLabel={`Enhet, ${option.label}`} accessibilityHint="Välj enhet och skala"
+            <Pressable accessibilityRole="button" accessibilityLabel={`Unit, ${option.label}`} accessibilityHint="Choose unit and scale"
               onPress={chooseUnit} style={({ pressed }) => [form.input, styles.unit, errors.unit && form.invalid, pressed && form.pressed]}>
               <Text style={styles.unitText}>{option.label}</Text>
               <Ionicons name="chevron-down" size={18} color={colors.brandForeground} accessible={false} />
@@ -88,7 +88,7 @@ export default function AddIngredientScreen() {
         </View>
 
         {formError && <Text accessibilityLiveRegion="polite" style={form.error}>{formError}</Text>}
-        <Button label="Spara råvara" loading={saving} onPress={() => void handleSubmit()} />
+        <Button label="Save ingredient" loading={saving} onPress={() => void handleSubmit()} />
       </ScrollView>
       <ChoiceMenu menu={choices.menu} onClose={choices.close} />
     </KeyboardAvoidingView>

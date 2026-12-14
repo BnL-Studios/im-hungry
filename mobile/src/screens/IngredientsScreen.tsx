@@ -16,12 +16,12 @@ import { colors, radii, spacing, touchTarget, typography } from "@/ui/theme";
 
 async function confirmRemove(name: string): Promise<boolean> {
   if (Platform.OS === "web") {
-    return typeof window !== "undefined" && window.confirm(`Vill du ta bort ${name}?`);
+    return typeof window !== "undefined" && window.confirm(`Do you want to remove ${name}?`);
   }
   return new Promise((resolve) => {
-    Alert.alert("Ta bort råvara", `Vill du ta bort ${name}?`, [
-      { text: "Avbryt", style: "cancel", onPress: () => resolve(false) },
-      { text: "Ta bort", style: "destructive", onPress: () => resolve(true) },
+    Alert.alert("Remove ingredient", `Do you want to remove ${name}?`, [
+      { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
+      { text: "Remove", style: "destructive", onPress: () => resolve(true) },
     ], { cancelable: true, onDismiss: () => resolve(false) });
   });
 }
@@ -52,22 +52,22 @@ export default function IngredientsScreen() {
     try {
       await remove(item.id);
     } catch {
-      setActionError("Kunde inte ta bort råvaran. Försök igen.");
+      setActionError("Couldn't remove the ingredient. Please try again.");
     }
   }
 
   function showActions(item: InventoryItem) {
     choices.open({ title: item.name, choices: [
-      { label: "Ändra mängd", onSelect: () => edit(item) },
-      { label: "Ta bort", destructive: true, onSelect: () => void handleRemove(item) },
+      { label: "Edit quantity", onSelect: () => edit(item) },
+      { label: "Remove", destructive: true, onSelect: () => void handleRemove(item) },
     ] });
   }
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <View style={styles.header}>
-        <DisplayText style={styles.heading}>Mina råvaror</DisplayText>
-        <Pressable accessibilityRole="button" accessibilityLabel="Lägg till råvara" onPress={addIngredient} style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+        <DisplayText style={styles.heading}>My ingredients</DisplayText>
+        <Pressable accessibilityRole="button" accessibilityLabel="Add ingredient" onPress={addIngredient} style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
           <Ionicons name="add" size={28} color={colors.brandForeground} accessible={false} />
         </Pressable>
       </View>
@@ -75,8 +75,8 @@ export default function IngredientsScreen() {
       <View style={[styles.search, searchFocused && styles.searchFocused]}>
         <Ionicons name="search" size={20} color={colors.textMuted} accessible={false} />
         <TextInput
-          accessibilityLabel="Sök råvara"
-          placeholder="Sök råvara..."
+          accessibilityLabel="Search ingredients"
+          placeholder="Search ingredients..."
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -87,7 +87,7 @@ export default function IngredientsScreen() {
           returnKeyType="search"
           style={styles.searchInput}
         />
-        {query.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Rensa sökning" onPress={() => setQuery("")} style={styles.iconButton}>
+        {query.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery("")} style={styles.iconButton}>
           <Ionicons name="close-circle" size={20} color={colors.textMuted} accessible={false} />
         </Pressable>}
       </View>
@@ -96,17 +96,17 @@ export default function IngredientsScreen() {
       {error ? (
         <View style={styles.center}>
           <Bob pose="worried" size={120} />
-          <Text accessibilityLiveRegion="polite" style={styles.error}>Kunde inte läsa matförrådet. Försök igen.</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.error}>Couldn’t load your pantry. Please try again.</Text>
         </View>
       ) : isLoading ? (
         <View style={styles.center}>
           <ActivityIndicator color={colors.brandForeground} />
-          <Text accessibilityLiveRegion="polite" style={styles.muted}>Läser dina råvaror…</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>Loading your ingredients…</Text>
         </View>
       ) : (
         <>
           <Text style={styles.count} accessibilityLiveRegion="polite">
-            {searching ? `${filtered.length} av ${data.length}` : data.length} {data.length === 1 && !searching ? "råvara" : "råvaror"}
+            {searching ? `${filtered.length} of ${data.length}` : data.length} {data.length === 1 && !searching ? "ingredient" : "ingredients"}
           </Text>
           <FlatList
             data={filtered}
@@ -120,16 +120,16 @@ export default function IngredientsScreen() {
                 {empty ? (
                   <>
                     <Bob pose="emptyPantry" size={156} />
-                    <DisplayText style={styles.emptyHeading}>Vad har du hemma?</DisplayText>
-                    <Text style={styles.muted}>Lägg till dina första råvaror.</Text>
-                    <Button label="Lägg till råvara" icon="add" onPress={addIngredient} />
+                    <DisplayText style={styles.emptyHeading}>What do you have on hand?</DisplayText>
+                    <Text style={styles.muted}>Add your first ingredients.</Text>
+                    <Button label="Add ingredient" icon="add" onPress={addIngredient} />
                   </>
                 ) : (
                   <>
                     <Ionicons name="search-outline" size={42} color={colors.textMuted} accessible={false} />
-                    <Text style={styles.muted}>Inga råvaror matchar din sökning.</Text>
+                    <Text style={styles.muted}>No ingredients match your search.</Text>
                     <Pressable accessibilityRole="button" onPress={() => setQuery("")} style={styles.iconButton}>
-                      <Text style={styles.clearText}>Rensa sökning</Text>
+                      <Text style={styles.clearText}>Clear search</Text>
                     </Pressable>
                   </>
                 )}
@@ -139,7 +139,7 @@ export default function IngredientsScreen() {
               <View style={styles.row}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${item.name}, ${formatQuantity(item.quantity, item.unit)}. Ändra mängd`}
+                  accessibilityLabel={`${item.name}, ${formatQuantity(item.quantity, item.unit)}. Edit quantity`}
                   onPress={() => edit(item)}
                   style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
                 >
@@ -147,7 +147,7 @@ export default function IngredientsScreen() {
                   <Text style={styles.name}>{item.name}</Text>
                   <Text style={styles.quantity}>{formatQuantity(item.quantity, item.unit)}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Fler alternativ för ${item.name}`} accessibilityState={{ disabled: removing }} disabled={removing} onPress={() => showActions(item)} style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`More options for ${item.name}`} accessibilityState={{ disabled: removing }} disabled={removing} onPress={() => showActions(item)} style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
                   <Ionicons name="ellipsis-vertical" size={20} color={colors.brandForeground} accessible={false} />
                 </Pressable>
               </View>

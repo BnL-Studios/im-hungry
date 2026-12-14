@@ -88,14 +88,14 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
   return (
     <View style={styles.preferences}>
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Vad är du sugen på?</Text>
-        <Text style={styles.hint}>Välj ett eller flera alternativ.</Text>
+        <Text style={styles.sectionTitle}>What are you craving?</Text>
+        <Text style={styles.hint}>Choose one or more options.</Text>
         <View style={styles.cravingGrid}>
           {([...CRAVINGS, "surprise"] as const).map(craving => {
             const surprise = craving === "surprise";
             const selected = surprise ? cravings.length === 0 : cravings.includes(craving);
             const option = surprise
-              ? { label: "Överraska mig", icon: "shuffle-outline" as const }
+              ? { label: "Surprise me", icon: "shuffle-outline" as const }
               : { label: cravingLabels[craving], icon: cravingOptions[craving].icon };
 
             return (
@@ -140,11 +140,11 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Anpassa receptet</Text>
+        <Text style={styles.sectionTitle}>Customize your recipe</Text>
 
         <View style={styles.group}>
           <Pressable
-            accessibilityLabel={`Kök: ${cuisines.length ? cuisines.map(cuisine => cuisineLabels[cuisine]).join(", ") : "Alla"}`}
+            accessibilityLabel={`Cuisine: ${cuisines.length ? cuisines.map(cuisine => cuisineLabels[cuisine]).join(", ") : "Any"}`}
             accessibilityRole="button"
             disabled={loading}
             onPress={() => setCuisinePickerOpen(true)}
@@ -154,20 +154,20 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
             ]}
           >
             <View style={styles.rowText}>
-              <Text style={styles.rowLabel}>Kök</Text>
+              <Text style={styles.rowLabel}>Cuisine</Text>
               <Text style={styles.rowValue}>
-                {cuisines.length ? cuisines.map(cuisine => cuisineLabels[cuisine]).join(", ") : "Alla"}
+                {cuisines.length ? cuisines.map(cuisine => cuisineLabels[cuisine]).join(", ") : "Any"}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Pressable>
 
           <Pressable
-            accessibilityLabel={`Maximal tillagningstid: ${maxCookingTime === undefined ? "Ingen gräns" : `${maxCookingTime} min`}`}
+            accessibilityLabel={`Max cooking time: ${maxCookingTime === undefined ? "No limit" : `${maxCookingTime} min`}`}
             accessibilityRole="button"
             disabled={loading}
-            onPress={() => choose("Maximal tillagningstid", [
-              { label: "Ingen gräns", selected: maxCookingTime === undefined, select: () => setMaxCookingTime(undefined) },
+            onPress={() => choose("Max cooking time", [
+              { label: "No limit", selected: maxCookingTime === undefined, select: () => setMaxCookingTime(undefined) },
               ...COOKING_TIME_OPTIONS.map(minutes => ({
                 label: `${minutes} min`,
                 selected: maxCookingTime === minutes,
@@ -180,9 +180,9 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
             ]}
           >
             <View style={styles.rowText}>
-              <Text style={styles.rowLabel}>Tillagningstid</Text>
+              <Text style={styles.rowLabel}>Cooking time</Text>
               <Text style={styles.rowValue}>
-                {maxCookingTime === undefined ? "Ingen gräns" : `${maxCookingTime} min`}
+                {maxCookingTime === undefined ? "No limit" : `${maxCookingTime} min`}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -190,11 +190,11 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
 
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text style={styles.rowLabel}>Portioner</Text>
+              <Text style={styles.rowLabel}>Servings</Text>
             </View>
             <View style={styles.stepper}>
               <Pressable
-                accessibilityLabel="Minska antal portioner"
+                accessibilityLabel="Decrease servings"
                 accessibilityRole="button"
                 accessibilityState={{ disabled: loading || servings <= MIN_SERVINGS }}
                 disabled={loading || servings <= MIN_SERVINGS}
@@ -211,7 +211,7 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
                 {servings}
               </Text>
               <Pressable
-                accessibilityLabel="Öka antal portioner"
+                accessibilityLabel="Increase servings"
                 accessibilityRole="button"
                 accessibilityState={{ disabled: loading || servings >= MAX_SERVINGS }}
                 disabled={loading || servings >= MAX_SERVINGS}
@@ -228,11 +228,11 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
           </View>
 
           <Pressable
-            accessibilityLabel={`Måltid: ${mealType ? mealLabels[mealType] : "Alla"}`}
+            accessibilityLabel={`Meal: ${mealType ? mealLabels[mealType] : "Any"}`}
             accessibilityRole="button"
             disabled={loading}
-            onPress={() => choose("Måltid", [
-              { label: "Alla", selected: mealType === undefined, select: () => setMealType(undefined) },
+            onPress={() => choose("Meal", [
+              { label: "Any", selected: mealType === undefined, select: () => setMealType(undefined) },
               ...MEAL_TYPES.map(type => ({
                 label: mealLabels[type],
                 selected: mealType === type,
@@ -245,18 +245,18 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
             ]}
           >
             <View style={styles.rowText}>
-              <Text style={styles.rowLabel}>Måltid</Text>
-              <Text style={styles.rowValue}>{mealType ? mealLabels[mealType] : "Alla"}</Text>
+              <Text style={styles.rowLabel}>Meal</Text>
+              <Text style={styles.rowValue}>{mealType ? mealLabels[mealType] : "Any"}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Pressable>
 
           <Pressable
-            accessibilityLabel={`Svårighetsgrad: ${complexity ? complexityLabels[complexity] : "Alla"}`}
+            accessibilityLabel={`Difficulty: ${complexity ? complexityLabels[complexity] : "Any"}`}
             accessibilityRole="button"
             disabled={loading}
-            onPress={() => choose("Svårighetsgrad", [
-              { label: "Alla", selected: complexity === undefined, select: () => setComplexity(undefined) },
+            onPress={() => choose("Difficulty", [
+              { label: "Any", selected: complexity === undefined, select: () => setComplexity(undefined) },
               ...COMPLEXITIES.map(level => ({
                 label: complexityLabels[level],
                 selected: complexity === level,
@@ -269,9 +269,9 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
             ]}
           >
             <View style={styles.rowText}>
-              <Text style={styles.rowLabel}>Svårighetsgrad</Text>
+              <Text style={styles.rowLabel}>Difficulty</Text>
               <Text style={styles.rowValue}>
-                {complexity ? complexityLabels[complexity] : "Alla"}
+                {complexity ? complexityLabels[complexity] : "Any"}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -287,8 +287,8 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
       >
         <View style={[styles.modal, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}>
           <View style={styles.modalHeader}>
-            <DisplayText style={styles.modalTitle}>Välj kök</DisplayText>
-            <Text style={styles.hint}>Inga val betyder alla kök.</Text>
+            <DisplayText style={styles.modalTitle}>Choose cuisine</DisplayText>
+            <Text style={styles.hint}>No selections means all cuisines.</Text>
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
             {CUISINES.filter(cuisine => cuisine !== "asian").map(cuisine => {
@@ -320,14 +320,14 @@ export default function RecipePreferencesForm({ value, onChange, disabled: loadi
           </ScrollView>
           <View style={styles.modalFooter}>
             <Button
-              label="Rensa val"
+              label="Clear selections"
               variant="secondary"
               disabled={cuisines.length === 0}
               onPress={() => setCuisines([])}
               style={styles.modalButton}
             />
             <Button
-              label="Klar"
+              label="Done"
               onPress={() => setCuisinePickerOpen(false)}
               style={styles.modalButton}
             />

@@ -31,8 +31,8 @@ export function FreshTabBar({ state }: TabBarProps) {
               <Pressable
                 key={route.key}
                 accessibilityRole="button"
-                accessibilityLabel="Bob, generera recept"
-                accessibilityHint="Öppnar receptinställningar"
+                accessibilityLabel="Bob, generate recipe"
+                accessibilityHint="Opens recipe settings"
                 onPress={() => router.push("/generate-recipe")}
                 style={({ pressed }) => [styles.item, styles.bobItem, pressed && styles.pressed]}
               >
@@ -50,7 +50,7 @@ export function FreshTabBar({ state }: TabBarProps) {
           // reliably provide a React Navigation navigation object at runtime.
           const focused = state.index === index;
           const home = route.name === "index";
-          const label = home ? "Hem" : "Råvaror";
+          const label = home ? "Home" : "Ingredients";
           const icon = home ? (focused ? "home" : "home-outline") : (focused ? "basket" : "basket-outline");
           const color = focused ? colors.brandForeground : colors.textMuted;
 

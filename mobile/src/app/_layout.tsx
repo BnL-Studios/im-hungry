@@ -23,7 +23,7 @@ export default function RootLayout() {
               name="add-ingredient"
               options={{
                 presentation: "modal",
-                title: "Lägg till råvara",
+                title: "Add ingredient",
                 headerTintColor: colors.brandForeground,
                 headerStyle: { backgroundColor: colors.background },
                 headerShadowVisible: false,
@@ -33,7 +33,7 @@ export default function RootLayout() {
               name="edit-ingredient"
               options={{
                 presentation: "modal",
-                title: "Ändra mängd",
+                title: "Edit quantity",
                 headerTintColor: colors.brandForeground,
                 headerStyle: { backgroundColor: colors.background },
                 headerShadowVisible: false,
@@ -43,14 +43,14 @@ export default function RootLayout() {
               name="generate-recipe"
               options={{
                 presentation: "modal",
-                title: "Generera recept",
+                title: "Generate recipe",
               }}
             />
             <Stack.Screen
               name="recipe"
-              options={{ title: "Ditt recept" }}
+              options={{ title: "Your recipe" }}
             />
-            <Stack.Screen name="cook" options={{ title: "Laga mat" }} />
+            <Stack.Screen name="cook" options={{ title: "Cook" }} />
           </Stack>
         </RecipeProvider>
       </DatabaseProvider>

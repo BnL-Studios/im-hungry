@@ -10,7 +10,7 @@ import { toRecipeView } from "@/features/recipes/view-model";
 import { colors, radii, spacing, typography } from "@/ui/theme";
 import { DisplayText } from "@/ui/DisplayText";
 
-/** Receptläge: Bobs förslag med valen "Vi lagar detta!" och ett nytt förslag. */
+/** Recipe mode: Bob's suggestion with the choices "Let's make this!" and a new suggestion. */
 export default function GeneratedRecipeScreen() {
   const { result, history } = useRecipeContext();
   const view = toRecipeView(result);
@@ -29,9 +29,9 @@ export default function GeneratedRecipeScreen() {
       <View style={styles.emptyScreen}>
         <EmptyState
           pose="no-results"
-          title="Inget recept att visa ännu"
-          description="Generera ett recept från råvarorna i ditt förråd först."
-          actionLabel="Generera recept"
+          title="No recipe to show yet"
+          description="Generate a recipe from the ingredients in your pantry first."
+          actionLabel="Generate recipe"
           onAction={() => router.replace("/generate-recipe")}
         />
       </View>
@@ -50,10 +50,10 @@ export default function GeneratedRecipeScreen() {
             pose={loading ? "thinking" : "recipe-ready"}
             size={132}
             accessibilityLabel={
-              loading ? "Bob Le Chef tänker" : "Bob Le Chef har ett förslag"
+              loading ? "Bob Le Chef is thinking" : "Bob Le Chef has a suggestion"
             }
           />
-          <Text style={styles.eyebrow}>Bob Le Chef föreslår</Text>
+          <Text style={styles.eyebrow}>Bob Le Chef suggests</Text>
           <DisplayText style={styles.title}>{view.title}</DisplayText>
           <Text style={styles.meta}>⏱ {view.timeMinutes} min</Text>
           {view.summary ? (
@@ -62,7 +62,7 @@ export default function GeneratedRecipeScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Ingredienser</Text>
+          <Text style={styles.sectionTitle}>Ingredients</Text>
           <View style={styles.list}>
             {view.ingredients.map(({ id, text }) => (
               <View key={id} style={styles.ingredientRow}>
@@ -74,7 +74,7 @@ export default function GeneratedRecipeScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Tillagning</Text>
+          <Text style={styles.sectionTitle}>Instructions</Text>
           <View style={styles.list}>
             {view.steps.map((step, index) => (
               <Text key={index} style={styles.step}>
@@ -93,16 +93,16 @@ export default function GeneratedRecipeScreen() {
         ) : null}
 
         <Button
-          label="Vi lagar detta!"
+          label="Let's make this!"
           disabled={loading}
           onPress={() => router.push("/cook")}
         />
 
         <Button
-          label="Ge mig ett nytt förslag"
+          label="Give me another suggestion"
           variant="secondary"
           loading={loading}
-          loadingLabel="Bob tänker på ett nytt förslag…"
+          loadingLabel="Bob is thinking of a new suggestion…"
           onPress={() => void handleNewSuggestion()}
         />
       </View>

@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 
-/** Webbfallback: tabBarButton används bara på native, så öppna modulen här. */
+/** Web fallback: tabBarButton is only used on native, so open the modal here. */
 export default function GenerateTabRoute() {
   return <Redirect href="/generate-recipe" />;
 }

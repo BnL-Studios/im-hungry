@@ -1,123 +1,97 @@
-# I'm Hungry! — mobilappen
+# I'm Hungry! — mobile app
 
-Expo/React Native-projektet för [I'm Hungry!](../README.md).
+The Expo/React Native application for [I'm Hungry!](../README.md). The pantry is stored locally in SQLite with Drizzle ORM; recipe generation uses a Supabase Edge Function that keeps the Gemini key on the server.
 
-**Status (2026-12-02):** Grundflödet och kök/maxtid/portioner är mergade via #150 och #151. På `feature/extended-recipe-preferences` finns sex receptinställningar i `RecipePreferencesForm`. Kontrakt v1.2 kräver ny deploy av Edge Function och manuell verifiering. SQLite-lagret är oförändrat. Endpointen saknar ännu auth/rate limiting (#138).
+## Local setup
 
-## Starta utvecklingsmiljön
+Prerequisites: Node.js 22 or later and npm, plus an iOS simulator, Android emulator or physical device. Node 22+ is required by the migration test, which uses `node:sqlite`.
 
 ```bash
 cd mobile
 npm ci
+cp .env.example .env
 npx expo start
 ```
 
-För receptflödet behövs `mobile/.env` (kopiera `mobile/.env.example`): `EXPO_PUBLIC_SUPABASE_URL` pekar på projektet och `EXPO_PUBLIC_SUPABASE_ANON_KEY` är den publika nyckeln. `EXPO_PUBLIC_GENERATE_RECIPE_URL` är valfri och overridear URL:en som härleds från projekt-URL:en (t.ex. `http://127.0.0.1:8787/functions/v1/generate-recipe` för lokal demo). Privata Gemini-nycklar hör aldrig hemma i `EXPO_PUBLIC_*`; Edge Functionen läser `GEMINI_API`.
+Use `npm run web` for the browser build. A development build may be needed when native modules are added. The project uses [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/) and [Expo Router](https://docs.expo.dev/router/introduction/).
 
-Starta i simulator/emulator, på en mobil eller med `npm run web`. En development build kan behövas när native-beroenden introduceras. Projektet använder [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/) och [Expo Router](https://docs.expo.dev/router/introduction/). Node 22+ krävs för migrationstestet, som använder `node:sqlite`.
+### Environment variables
 
-## Struktur
+| Variable | Purpose |
+|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | Supabase project URL. `/functions/v1/generate-recipe` is derived from it. |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Public anon key for the endpoint. |
+| `EXPO_PUBLIC_GENERATE_RECIPE_URL` | Optional full URL override, e.g. `http://127.0.0.1:8787/functions/v1/generate-recipe` for the local demo. |
+
+Private keys must never be placed in `EXPO_PUBLIC_*`. The Edge Function reads `GEMINI_API` from its own secrets; see [AI integration](../docs/ai-integration.md).
+
+## Structure
 
 ```text
 src/
   app/                         # Routes (Expo Router)
-    _layout.tsx                # Rot-Stack + DatabaseProvider + RecipeProvider
+    _layout.tsx                # Root Stack + DatabaseProvider + RecipeProvider
     add-ingredient.tsx         # Modal route
     edit-ingredient.tsx        # Modal route
-    generate-recipe.tsx        # Tunn modal route
-    recipe.tsx                 # Tunn receptroute
+    generate-recipe.tsx        # Thin modal route
+    recipe.tsx                 # Thin recipe route
     (tabs)/
-      _layout.tsx              # Hem + Generate Recipe + Råvaror
-      index.tsx                # Hem: Im hungry + instruktioner
-      generate.tsx             # Web-fallback till modalen
-      ingredients/index.tsx    # Tunn route till IngredientsScreen
-  screens/
-    IngredientsScreen.tsx      # Lista, ändra, ta bort med bekräftelse
-    AddIngredientScreen.tsx    # Formulär för ny råvara + skalväljare
-    EditIngredientScreen.tsx   # Formulär för ny mängd
-    GenerateRecipeModalScreen.tsx  # Preferensval + genereringsknapp
-    RecipePreferencesForm.tsx  # Mat-humör och övriga fem inställningar
-    GeneratedRecipeScreen.tsx  # Receptfält + val + empty state
+      _layout.tsx              # Home + Generate Recipe + Pantry
+      index.tsx                # Home: greeting and getting started
+      generate.tsx             # Web fallback to the modal
+      ingredients/index.tsx    # Thin route to IngredientsScreen
+  screens/                     # Screen components
   features/
-    inventory/
-      units.ts                 # g, ml, qty; qty visas som st
-      scales.ts                # mg/g/kg, ml/dl/L, st/dussin → basenhet
-      validation.ts            # parseIngredientInput, parseQuantityInput
-      repository.ts            # useInventoryItems, add/update/remove-hooks
-      *.test.ts                # Vitest (4 filer)
-    recipes/
-      generate.ts              # Snapshot, anrop och re-check mot lagret
-      preferences.ts           # Valalternativ och sammanfattning
-      recipe-context.tsx       # In-memory RecipeResult mellan modal och receptvy
-      useGenerateRecipe.ts     # Laddning/fel för modalen
-      view-model.ts            # Filtrerar giltiga råvaror för visning
-      *.test.ts                # Vitest (2 filer)
-  db/
-    client.ts                  # Memoiserad Drizzle-instans (useDatabase)
-    provider.tsx               # SQLiteProvider, kör migrationer vid start
-    schema.ts                  # Drizzle-schema (sanningskälla)
-drizzle/                       # Genererade SQL-migrationer och metadata
+    inventory/                 # Units, scales, validation, repository + tests
+    recipes/                   # Generation, context, view model + tests
+  db/                          # Drizzle schema, client and provider
+drizzle/                       # Generated SQL migrations and metadata
 ```
 
-Routes i `src/app/` hålls tunna och importerar skärmar och logik från `src/screens/` och `src/features/`. Allt som inte är en route ska ligga utanför `src/app/`.
+Routes in `src/app/` stay thin and import screens and logic from `src/screens/` and `src/features/`. All non-route code lives outside `src/app/`.
 
-## Native UI
+## Architecture
 
-Använd i första hand native-navigation, headers, modaler, menyer och systemkontroller via Expo/React Native. Anpassade komponenter används där standardkontroller inte räcker, som mat-humörkorten. Visuell finjustering görs separat efter funktionaliteten.
+- **UI and navigation:** Expo Router with three tabs — Home, Generate Recipe and Pantry. Modal routes handle add/edit and recipe generation; a successful generation navigates to `/recipe`. The app is locked to light mode (`userInterfaceStyle: "light"`).
+- **Pantry:** SQLite via `expo-sqlite` and Drizzle ORM. `useInventoryItems` runs a live query against `inventory_items`, so the list updates automatically after inserts, updates and deletes.
+- **Add and edit:** `parseIngredientInput` and `parseQuantityInput` validate form input; scale factors are converted to base units before `useAddIngredient` / `useUpdateIngredient` write to the database.
+- **Delete:** confirmed through `useRemoveIngredient` (`Alert.alert` on native, `window.confirm` on web).
+- **Migrations:** Drizzle Kit-generated files in `drizzle/`, executed at startup before any query. Do not edit existing SQL files or snapshots — generate a new migration instead.
+- **Recipes:** the client validates preferences, sends the full pantry snapshot and re-checks the response against both the snapshot and the current stock. See the [v1.2 contract](../docs/ai-integration.md).
 
-## Arkitektur
+## Adding an ingredient
 
-- **UI och navigation:** Expo Router + React Native/TypeScript. Tre flikar: Hem, Generate Recipe och Råvaror. Rot-layouten har en Stack med modal routes för lägg till/ändra och receptgenerering; lyckad generering navigerar till `/recipe`. Appen är låst till ljust läge (`userInterfaceStyle: "light"`).
-- **Matförråd:** SQLite på telefonen via `expo-sqlite` och **Drizzle ORM**. Fungerar offline.
-- **Listan:** `IngredientsScreen` använder `useInventoryItems`, som kör en Drizzle `useLiveQuery` mot `inventory_items`. Listan uppdateras automatiskt när en rad infogas, ändras eller tas bort.
-- **Lägga till:** `AddIngredientScreen` använder numeriskt tangentbord, validerar med `parseIngredientInput` och sparar med `useAddIngredient`. Ingen SQL och ingen duplicerad validering i skärmen.
-- **Ändra och ta bort:** `EditIngredientScreen` validerar med `parseQuantityInput` och skriver med `useUpdateIngredient`. Borttagning sker via `useRemoveIngredient` först efter bekräftelse (`Alert.alert` på native, `window.confirm` på webb).
-- **Migrationer:** Drizzle Kit-genererade, versionshanterade filer i `drizzle/`. De körs vid appstart innan databasfrågor utförs.
-- **Recept:** Klienten validerar preferenser och skickar hela inventariet (ID, namn, mängd, enhet) till `generate-recipe`. Svaret innehåller fyra grundfält samt `servings` när det begärs. Maxtid och portionsantal kontrolleras mot svaret, och ingrediensmängderna kontrolleras mot snapshot och aktuellt lager. De valda preferenserna sparas med receptresultatet i minnet. Se [kontrakt v1.2](../docs/ai-integration.md). Gemini-nyckeln `GEMINI_API` ligger endast på servern.
-- **Enheter och skalor:** `g`, `ml` och `qty` (visas som `st`). `scales.ts` erbjuder mg/g/kg, ml/dl/L och st/dussin och räknar om med flyttalsavrundning innan värdet sparas i basenhet. Databasen stoppar mängder som inte är positiva och enheter utanför listan.
+1. Open the **Pantry** tab.
+2. Tap **Add ingredient** to open the `/add-ingredient` modal.
+3. Enter a name and a quantity; choose a unit and scale.
+4. `parseIngredientInput` validates the input and converts the scale to a base unit (`g`, `ml` or `pc`).
+5. `useAddIngredient` writes through Drizzle to SQLite.
+6. The live query refreshes the list and the modal closes.
 
-## Flödet för att lägga till en råvara
+## Database and migrations
 
-1. Användaren öppnar fliken **Råvaror**.
-2. `+ Lägg till` öppnar modalen `/add-ingredient`.
-3. Formuläret validerar namn och heltalsmängd i `parseIngredientInput`; skalans faktor räknas om till basenhet (`g`, `ml` eller `st`).
-4. Giltig input sparas med `useAddIngredient` → Drizzle → SQLite.
-5. SQLite ändringshändelse → `useLiveQuery` → listan uppdateras.
-6. Modalen stängs och användaren är tillbaka i listan.
-
-**Ändra mängd:** knappen *Ändra* öppnar `/edit-ingredient?id=<id>` som modal. `parseQuantityInput` tillåter decimaler så att befintliga värden kan sparas oförändrade, och `useUpdateIngredient` behåller samma `unit`. **Ta bort:** knappen *Ta bort* begär bekräftelse och anropar sedan `useRemoveIngredient`.
-
-## Databas och migrationer
-
-Schemat ligger i `src/db/schema.ts` och har en tabell, `inventory_items`, med `CHECK`-begränsningar för positiv mängd och tillåtna enheter. Efter en schemaändring:
+The schema in `src/db/schema.ts` defines one table, `inventory_items`, with `CHECK` constraints for positive quantity and allowed units. After a schema change:
 
 ```bash
-npx drizzle-kit generate   # skapar en ny SQL-migration i drizzle/
+npx drizzle-kit generate
 ```
 
-Migrationerna committas tillsammans med schemaändringen och får aldrig radera befintliga råvaror vid uppgradering. Två migrationer finns: `0000_freezing_rick_jones.sql` (tabellen) och `0001_woozy_the_order.sql` (lägger till `CHECK`-begränsningarna och bevarar befintliga rader).
+Commit the generated migration together with the schema change. Two migrations exist: `0000_freezing_rick_jones.sql` (table) and `0001_woozy_the_order.sql` (checks, preserving existing rows).
 
-## Kommandon
+## Commands
 
 ```bash
-npm ci                    # installera enligt låsfilen
-npx expo start            # starta utvecklingsservern
-npm test                  # Vitest: validering, enheter, migrationer
-npx tsc --noEmit          # typkontroll
+npm ci                    # install from the lockfile
+npx expo start            # development server
+npm test                  # Vitest
+npx tsc --noEmit          # typecheck
 npm run lint              # ESLint via expo lint
-npx expo-doctor           # kontrollera beroenden och konfiguration
-npx expo install --check  # visa SDK-avvikande paket
+npx expo-doctor           # dependency and config diagnostics
+npx expo install --check  # check SDK-compatible versions
 ```
 
-## Tester
+## Tests
 
-- `validation.test.ts` testar inmatningsreglerna, decimaler vid redigering och avrundning (300 mg → 0,3 g).
-- `scales.test.ts` testar skalomvandling till basenheter och flyttalsavrundning.
-- `units.test.ts` testar enheter och formatering (`qty` → `st`).
-- `migrations.test.ts` kör de riktiga SQL-migrationerna mot en temporär SQLite-databas och kontrollerar att `CHECK`-begränsningarna stoppar ogiltiga rader.
-- `features/recipes/generate.test.ts` testar att klienten skickar `ingredients` och validerade preferenser, väljer endpoint och mappar HTTP-fel till användarmeddelanden.
-- `features/recipes/view-model.test.ts` testar att receptvyn visar preferenssammanfattningen och bara råvaror med giltigt namn och positiv mängd.
+Vitest covers validation, scales, units, real SQL migrations, the recipe client and the recipe view model — 9 files / 61 tests. CI also runs `deno test` for the Edge Function. Never place secret API keys in Expo environment variables that are bundled into the app, especially `EXPO_PUBLIC_*`.
 
-Totalt 6 testfiler / 44 tester. CI kör även `deno test` för Edge Function. Lägg aldrig hemliga API-nycklar i Expo-miljövariabler som skickas till appen, särskilt inte `EXPO_PUBLIC_*`.
-
-**Senast uppdaterad:** 2026-12-02 (utökade receptpreferenser; ny deploy återstår).
+Last updated: 2026-12-14 (English standardization and legacy cleanup).

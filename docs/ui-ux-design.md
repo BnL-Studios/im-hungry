@@ -1,67 +1,67 @@
-# UI/UX och visuell identitet
+# UI/UX and visual identity
 
-**Datum:** 2026-12-03 · **Status:** Fresh Kitchen, Bob Le Chef, Fresh & Friendly och designsystemets grund är gemensamma designval av Benjamin och Leo. Detaljerad skärmdesign och verifiering återstår.
+**Date:** 2026-12-03 · **Status:** Fresh Kitchen, Bob Le Chef, Fresh & Friendly, and the design system foundation are joint design decisions by Benjamin and Leo. Detailed screen design and verification remain.
 
-## Det vi utgår från
+## Our starting point
 
-I'm Hungry! ska kännas rent, luftigt, fräscht och lekfullt. Bob Le Chef är appens personlighet och den som föreslår recept, inte bara en logotyp. Gränssnittet ska vara enkelt och native-first; funktionerna ska inte behöva gömmas så att de blir svåra att hitta.
+I'm Hungry! should feel clean, airy, fresh, and playful. Bob Le Chef is the app's personality and the one who suggests recipes, not just a logo. The interface should be simple and native-first; features should not need to be hidden to the point of being hard to find.
 
 ### Fresh Kitchen
 
-| Färg | Hex | Avsedd roll |
+| Color | Hex | Intended role |
 |---|---|---|
-| Cream | `#FAF8F2` | Ljus bakgrund |
-| Forest | `#243C2B` | Rubriker, ikoner och kontrast |
-| Lime | `#BEE36B` | Primära handlingar, val och varumärkesaccent |
-| Paprika | `#FF805A` | Sparsamma uttrycksfulla accenter |
-| Ink | `#242722` | Löptext |
+| Cream | `#FAF8F2` | Light background |
+| Forest | `#243C2B` | Headings, icons, and contrast |
+| Lime | `#BEE36B` | Primary actions, selections, and brand accent |
+| Paprika | `#FF805A` | Sparse expressive accents |
+| Ink | `#242722` | Body text |
 
-Paletten och grundläggande semantiska tokens är valda. Fullständig kontrastkontroll, mörkt läge och färgproportioner återstår att verifiera.
+The palette and basic semantic tokens are chosen. Full contrast checks, dark mode, and color proportions remain to be verified.
 
 ### Bob Le Chef
 
-Godkänd karaktärsreferens: konceptbilden **Bob Le Chef — Character concept exploration for I'm Hungry!**, 2026-12-03 (bild-id 6fc0831f-42ea-4586-a5f5-657db2ff8bd3). Classic Bob A och den stora hjälteillustrationen är utgångspunkten. Bob är en levande kockmössa, inte en människa: mjuk treflikig vit/cream-siluett, limefärgat band längst ned, små rundade forestgröna armar och fötter, enkla mörka ovala ögon och en uttrycksfull liten mun. Varm, diskret kant/skuggform och paprikafärgad tunga vid öppen mun. Behåll proportioner och uttryck från referensen.
+Approved character reference: the concept image **Bob Le Chef — Character concept exploration for I'm Hungry!**, 2026-12-03 (image ID 6fc0831f-42ea-4586-a5f5-657db2ff8bd3). Classic Bob A and the large hero illustration are the starting point. Bob is a living chef's hat, not a human: a soft three-pointed white/cream silhouette, a lime band at the bottom, small rounded forest-green arms and feet, simple dark oval eyes, and an expressive little mouth. A warm, subtle edge/shadow shape and a paprika-colored tongue when the mouth is open. Keep the proportions and expression from the reference.
 
-En SVG-samling har tagits fram separat. Den har inte granskats eller importerats i denna PR. Lägg in godkänd masterbild och SVG-källor i versionshanteringen när de finns tillgängliga och dokumentera filnamn och användning. Referensens karaktärsform har företräde framför nya skisser.
+An SVG collection has been produced separately. It has not been reviewed or imported in this PR. Add the approved master image and SVG sources to version control when available, and document file names and usage. The character form in the reference takes precedence over new sketches.
 
-Duolingo är främsta referens för enkel form och uttryck; Headspace och Finch är kompletterande referenser. Vi använder ett eget sammanhängande illustrationsspråk även för råvaror, redskap, mat-humör, tomma lägen och framtida stegillustrationer. Platta färger, mjuk geometri, tydliga siluetter, få detaljer, inga tunga konturer eller texturer. Rörelse och squash/stretch ger liv. Funktionella navigationsikoner kan vara vanliga plattformsikoner.
+Duolingo is the primary reference for simple form and expression; Headspace and Finch are complementary references. We use our own consistent illustration language for ingredients, utensils, food moods, empty states, and future step illustrations as well. Flat colors, soft geometry, clear silhouettes, few details, no heavy outlines or textures. Motion and squash/stretch bring it to life. Functional navigation icons may be standard platform icons.
 
-## Gränssnitt och avgränsning
+## Interface and scope
 
-- Native-first (Expo/React Native): använd plattformens navigation, sheets, menyer och gester där det passar.
-- Luft och hierarki före dekorativa kort. Håll texten kort, men behåll tydliga etiketter där ikoner är otydliga.
-- Sekundära verktyg i menyer, modaler eller underskärmar. Viktiga handlingar förblir synliga.
-- Bob får uttrycka sig i relevanta lägen utan att blockera arbetet. Laddning och fel ska fortfarande vara tydliga och tillgängliga.
-- Testa kontrast, dynamisk textstorlek, tryckytor, skärmläsare och minskad rörelse.
+- Native-first (Expo/React Native): use the platform's navigation, sheets, menus, and gestures where appropriate.
+- Air and hierarchy before decorative cards. Keep text short, but keep clear labels where icons are ambiguous.
+- Secondary tools in menus, modals, or sub-screens. Important actions remain visible.
+- Bob may express himself in relevant states without blocking the work. Loading and errors must still be clear and accessible.
+- Test contrast, dynamic text size, touch targets, screen readers, and reduced motion.
 
-Nuvarande main har flikarna Hem, Generate Recipe och Råvaror, receptmodalen `/generate-recipe`, samt resultatskärmen `/recipe`. Vi ändrar inte navigation, logik eller MVP-omfattning i designutforskningen. Sparade recept, separat cook mode och bildgenerering kan diskuteras senare som egna funktioner.
+Current main has the tabs Home, Generate Recipe, and Ingredients, the recipe modal `/generate-recipe`, and the result screen `/recipe`. We are not changing navigation, logic, or MVP scope in the design exploration. Saved recipes, a separate cook mode, and image generation can be discussed later as separate features.
 
-## UI-koncept och valt alternativ
+## UI concepts and chosen option
 
-Samma fyra skärmar i varje koncept: Hem, Råvaror, receptmodal och receptresultat. Samma innehåll, färgpalett och Bob för en rättvis jämförelse. Svenska skärmtexter används i skisserna för att matcha nuvarande app; slutliga språk och etiketter beslutas senare.
+The same four screens in each concept: Home, Ingredients, the recipe modal, and the recipe result. Same content, color palette, and Bob for a fair comparison. Swedish screen text is used in the sketches to match the current app; final language and labels are decided later.
 
-| Koncept | Inriktning | Avvägning |
+| Concept | Direction | Trade-off |
 |---|---|---|
-| **A — Fresh & Friendly (valt)** | Stor Bob på luftig startsida, rundad rubriktypografi, lime som huvudhandling, enkla illustrerade listor. | Tydlig relation till Bob, risk för att startsidan blir för tom. |
-| B — Kitchen Editorial | Typografiskt starkt, generösa marginaler, större matillustrationer, forest som visuell bas och lime som punktaccent. Bob mer återhållsam. | Sofistikerat och lugnt, risk att Bob blir för perifer. |
-| C — Playful Kitchen | Mjuka organiska färgytor, små uttrycksfulla Bob-vinjetter, mer lekfulla illustrationer och tydliga val. | Mer karaktär, risk för visuellt brus och specialkomponenter. |
+| **A — Fresh & Friendly (chosen)** | Large Bob on an airy home screen, rounded heading typography, lime for the main action, simple illustrated lists. | Clear relationship to Bob, risk of the home screen feeling too empty. |
+| B — Kitchen Editorial | Typographically strong, generous margins, larger food illustrations, forest as the visual base and lime as a spot accent. Bob more restrained. | Sophisticated and calm, risk of Bob becoming too peripheral. |
+| C — Playful Kitchen | Soft organic color areas, small expressive Bob vignettes, more playful illustrations, and clear selections. | More character, risk of visual noise and custom components. |
 
-Vi (Benjamin och Leo) har gemensamt valt A — Fresh & Friendly efter att ha jämfört de tre koncepten. Vi vill behålla det rena, ljusa och luftiga uttrycket, de rundade rubrikerna, den tydliga limefärgade huvudhandlingen och Bobs framträdande roll. B är mer återhållsamt och C har fler dekorativa ytor än vi vill ha. Konceptbilden från 2026-12-03 (bild-id a73beea4-c55a-46e5-8c32-fdcb1a71bd93) är visuell referens för UI-riktningen, inte en färdig implementeringsspecifikation. Den tidigare godkända Bob-referensen gäller fortfarande för karaktären, även om UI-skissen avviker från den.
+We (Benjamin and Leo) have jointly chosen A — Fresh & Friendly after comparing the three concepts. We want to keep the clean, bright, airy expression, the rounded headings, the clear lime main action, and Bob's prominent role. B is more restrained, and C has more decorative surfaces than we want. The concept image from 2026-12-03 (image ID a73beea4-c55a-46e5-8c32-fdcb1a71bd93) is a visual reference for the UI direction, not a finished implementation specification. The previously approved Bob reference still applies to the character, even if the UI sketch deviates from it.
 
-Designsystemets grund är nu vald enligt nästa avsnitt. Navigation, detaljerade skärmlayouter och övriga illustrationer återstår.
+The design system foundation is now chosen as described in the next section. Navigation, detailed screen layouts, and the remaining illustrations are still outstanding.
 
-## Designsystem — gemensamt vald grund
+## Design system — jointly chosen foundation
 
-**Status:** Gemensamt beslut av Benjamin och Leo 2026-12-03. Designsystemets grund är vald; ännu inte implementerad eller verifierad på enheter. Se beslut 09 i beslutsloggen.
+**Status:** Joint decision by Benjamin and Leo on 2026-12-03. The design system foundation is chosen; not yet implemented or verified on devices. See decision 09 in the decision record.
 
-### Typografi
+### Typography
 
-- A: [Fredoka](https://fonts.google.com/specimen/Fredoka) för uttrycksfulla rubriker + plattformens systemtypsnitt för funktionell text (**valt**).
-- B: [Nunito](https://fonts.google.com/specimen/Nunito) + systemtypsnitt, rundat men mer återhållsamt.
-- C: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) + systemtypsnitt, geometriskt och modernt.
-- Grundhierarki: display 36–40, skärmrubrik 28–32, sektionsrubrik 20–22, brödtext 16–17, listrad 16, metadata 13–14. Stöd dynamisk textstorlek och svenska tecken. Kontrollera typsnitt, licens och faktiska vikter innan integration.
+- A: [Fredoka](https://fonts.google.com/specimen/Fredoka) for expressive headings + the platform system font for functional text (**chosen**).
+- B: [Nunito](https://fonts.google.com/specimen/Nunito) + system font, rounded but more restrained.
+- C: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) + system font, geometric and modern.
+- Base hierarchy: display 36–40, screen title 28–32, section title 20–22, body text 16–17, list row 16, metadata 13–14. Support dynamic text size and Swedish characters. Check fonts, license, and actual weights before integration.
 
-### Semantiska färger
+### Semantic colors
 
 | Token | Hex |
 |---|---|
@@ -76,78 +76,78 @@ Designsystemets grund är nu vald enligt nästa avsnitt. Navigation, detaljerade
 | divider | #E5E5DC |
 | destructive | #B42318 |
 
-Beräknade kontraster enligt WCAG:s relativa luminans: Forest på Cream 11,26:1; Forest på Lime 8,19:1; vit på Lime 1,46:1 (underkänd); Forest på Paprika 4,83:1; Ink på Cream 14,24:1; muted på Cream 4,73:1. Använd mörk text på lime. Fullständig kontroll av alla tillstånd, fokus, ikoner och mörkt läge återstår.
+Calculated contrast ratios per WCAG relative luminance: Forest on Cream 11.26:1; Forest on Lime 8.19:1; white on Lime 1.46:1 (failed); Forest on Paprika 4.83:1; Ink on Cream 14.24:1; muted on Cream 4.73:1. Use dark text on lime. Full checks of all states, focus, icons, and dark mode remain.
 
-### Komponenter, form och spacing
+### Components, shape, and spacing
 
-Tre formalternativ för jämförelse: A — Soft & Friendly: mjuka pillformade knappar + rundade fält (valt); B konsekvent rundade rektanglar; C mer återhållsamma systemnära former. Valt alternativ A använder helrunda primära knappar, radie 12–16 för fält och val, 20–24 för större egna ytor; native sheets behåller plattformens form. Inga dekorativa skuggor på standardkontroller.
+Three shape options for comparison: A — Soft & Friendly: soft pill-shaped buttons + rounded fields (chosen); B consistently rounded rectangles; C more restrained, system-like shapes. Chosen option A uses fully round primary buttons, radius 12–16 for fields and selections, 20–24 for larger custom surfaces; native sheets keep the platform shape. No decorative shadows on standard controls.
 
-- Primär handling: lime med forestgrön text, 52–56 hög; en tydlig huvudhandling per skärm.
-- Sekundär handling: forestgrön text på diskret neutral yta eller enkel textknapp. Destruktiv handling får egen semantisk färg och bekräftelse där det behövs.
-- Ikonknappar: tydlig symbol, tillgänglig etikett och tryckyta minst 48 x 48 logiska enheter som gemensamt mål (iOS normalt 44 pt, Android 48 dp).
-- Val: lime eller ljus lime med mörk bock och etikett. Markera inte val enbart med färg.
-- Fält: diskret neutral bakgrund, synlig etikett, tydlig fokus- och felstatus.
-- Listrader: öppna, illustrerade råvarurader med namn och mängd; diskret avdelare vid behov, inga kort per råvara.
-- Spacing: 4, 8, 12, 16, 24, 32, 48; skärmmarginal 20–24, listrader minst 56, sektionsavstånd 24–32. Anpassa vid större text och små skärmar.
-- Native-first gäller för tabbar, navigation, sheets, menyer, pickers och gester. Varumärkesanpassning av egna innehållskomponenter ska inte kräva att native-beteenden byggs om.
-- Tillstånd: normal, tryckt, fokus, inaktiv, laddning, fel och valt. Behåll läsbarhet och stöd skärmläsare/minskad rörelse.
+- Primary action: lime with forest-green text, 52–56 high; one clear main action per screen.
+- Secondary action: forest-green text on a subtle neutral surface or a simple text button. Destructive actions get their own semantic color and confirmation where needed.
+- Icon buttons: clear symbol, accessible label, and a touch target of at least 48 x 48 logical units as a shared goal (iOS normally 44 pt, Android 48 dp).
+- Selections: lime or light lime with a dark checkmark and label. Do not indicate selection by color alone.
+- Fields: subtle neutral background, visible label, clear focus and error states.
+- List rows: open, illustrated ingredient rows with name and quantity; subtle divider where needed, no cards per ingredient.
+- Spacing: 4, 8, 12, 16, 24, 32, 48; screen margins 20–24, list rows at least 56, section spacing 24–32. Adapt for larger text and small screens.
+- Native-first applies to the tab bar, navigation, sheets, menus, pickers, and gestures. Brand customization of custom content components should not require rebuilding native behaviors.
+- States: normal, pressed, focus, disabled, loading, error, and selected. Maintain readability and support screen readers/reduced motion.
 
-Vi har gemensamt valt Fredoka + systemtypsnitt och Soft & Friendly, inklusive lime med forestgrön text, generös spacing och återhållsam användning av ramar och skuggor. Storlekar och radier är utgångsvärden, inte låsta pixelmått. Pressade tillstånd får diskret färg-/skalrespons och vid behov native haptik. Inga ändringar i appkod i denna PR.
+We have jointly chosen Fredoka + the system font and Soft & Friendly, including lime with forest-green text, generous spacing, and restrained use of borders and shadows. Sizes and radii are starting values, not locked pixel measurements. Pressed states get subtle color/scale feedback and native haptics where needed. No changes to app code in this PR.
 
-## Navigation och startsida — förslag för gemensam genomgång
+## Navigation and home screen — proposal for joint review
 
-**Status:** Förslag 2026-12-03, ej beslutade. Utgångspunkt: Fresh & Friendly och beslut 08–09.
+**Status:** Proposal 2026-12-03, not decided. Starting point: Fresh & Friendly and decisions 08–09.
 
-### Nuläge
+### Current state
 
-På main har `mobile/src/app/(tabs)/_layout.tsx` tre flikar (Hem, Generate Recipe, Råvaror). Generate-flikens tryck öppnar `/generate-recipe` som modal; den är inte en egen destination i mobilflödet. `mobile/src/app/(tabs)/index.tsx` visar en instruktionslista. Rotstacken visar även `add-ingredient`, `edit-ingredient` och `recipe`. Vi behåller funktionalitet och rutter i designförslagen.
+On main, `mobile/src/app/(tabs)/_layout.tsx` has three tabs (Home, Generate Recipe, Ingredients). Tapping the Generate tab opens `/generate-recipe` as a modal; it is not a separate destination in the mobile flow. `mobile/src/app/(tabs)/index.tsx` shows an instruction list. The root stack also includes `add-ingredient`, `edit-ingredient`, and `recipe`. We keep functionality and routes in the design proposals.
 
 ### Navigation
 
-| Alternativ | Struktur | Avvägning |
+| Option | Structure | Trade-off |
 |---|---|---|
-| A — Bob som central handling (rekommendation) | Hem, Bob/Laga (öppnar receptmodal), Råvaror | Direkt åtkomst till Bob från båda flikarna; ligger nära befintlig kod. Mittknappen är en handling, inte en destination. |
-| B — Två destinationer | Hem, Råvaror; receptknapp inne på skärmarna | Konventionellt och enkelt, men receptstart kräver synlig handling på respektive skärm. |
-| C — Framtida kök | Hem, Råvaror, Recept; receptstart via skärmhandling | Naturlig struktur när sparade recept finns. Utanför nuvarande funktionalitet. |
+| A — Bob as the central action (recommended) | Home, Bob/Cook (opens the recipe modal), Ingredients | Direct access to Bob from both tabs; close to the existing code. The middle button is an action, not a destination. |
+| B — Two destinations | Home, Ingredients; recipe button inside the screens | Conventional and simple, but starting a recipe requires a visible action on each screen. |
+| C — Future kitchen | Home, Ingredients, Recipes; recipe start via a screen action | Natural structure once saved recipes exist. Outside current functionality. |
 
-Förslag A: behåll plattformsnära tabbar, cream/vit yta, forest för aktiv flik, dämpad färg för övriga, tunna avdelare vid behov. Använd en godkänd liten Bob-SVG för mittåtgärden om den är tydlig i ikonstorlek. Etiketten Bob respektive Laga diskuteras; tillgänglig etikett ska ange att handlingen öppnar receptgenerering. Öppning/stängning av modal bevarar föregående destination, scrollposition och fokus. Ingen ny custom floating tabbar. Headers, safe areas, systemets tillbaka- och modalbeteenden respekteras. Utvärdera C först när sparade recept faktiskt finns.
+Proposal A: keep a platform-like tab bar, cream/white surface, forest for the active tab, muted color for the others, thin dividers where needed. Use an approved small Bob SVG for the middle action if it is clear at icon size. The label Bob versus Cook is under discussion; the accessible label must state that the action opens recipe generation. Opening/closing the modal preserves the previous destination, scroll position, and focus. No new custom floating tab bar. Headers, safe areas, and system back and modal behaviors are respected. Evaluate C first when saved recipes actually exist.
 
-### Startsida
+### Home screen
 
-Tre layoutalternativ:
+Three layout options:
 
-| Alternativ | Uttryck | Avvägning |
+| Option | Expression | Trade-off |
 |---|---|---|
-| A — Bob i centrum | Luftig hero med godkänd Bob, kort hälsning, en stor limeknapp och liten länk till råvaror. | Tydlig identitet; kan upplevas tom om allt annat tas bort. |
-| B — Mitt kök | Mindre Bob, huvudknapp och mer framträdande inventarieöversikt. | Praktiskt, men riskerar att bli en dashboard. |
-| C — Samtal med Bob | Bob och en kort pratbubbla, huvudknapp och kontextuell väg vidare. | Personligt, men bubblor riskerar att göra varje läge för pratigt. |
+| A — Bob in the center | Airy hero with approved Bob, a short greeting, one large lime button, and a small link to ingredients. | Clear identity; may feel empty if everything else is removed. |
+| B — My kitchen | Smaller Bob, main button, and a more prominent inventory overview. | Practical, but risks becoming a dashboard. |
+| C — Conversation with Bob | Bob and a short speech bubble, main button, and a contextual way forward. | Personal, but bubbles risk making every state too chatty. |
 
-Rekommendation: A med en diskret kontextuell råvarulänk från B. Startsidan ska kännas som att användaren möter sin kock, inte som en instruktionssida eller dashboard. Inga AI-anrop bara för att visa hälsningar; använd lokala tillstånd och redan kända data. Förslag till korta svenska texter är exempel, inte slutlig copy.
+Recommendation: A with a subtle contextual ingredient link from B. The home screen should feel like the user meets their chef, not like an instruction page or dashboard. No AI calls just to display greetings; use local state and already-known data. Suggested short Swedish texts are examples, not final copy.
 
-- Normalt läge (råvaror finns): Bob välkomnar användaren, rubrik i Fredoka, en tydlig limeknapp "Jag är hungrig!" som öppnar befintlig receptmodal, diskret rad till råvaror med antal om det finns från faktisk lokal data.
-- Tomt förråd: Bob med passande uttryck; "Vad har du hemma?" och primär handling "Lägg till råvara". Mittåtgärden ska fortsatt hantera tomt lager begripligt via befintligt flöde.
-- Laddning/fel för lokala råvaror: visa begriplig status och möjlighet att försöka igen där det stöds; behandla inte okänd data som tomt lager.
-- Pågående receptgenerering: hanteras i befintlig modal, inte i en ny startsidesfunktion.
-- Framtida sparade recept/pågående matlagning: lägg endast till relevanta genvägar när funktionen finns; inga tomma platshållare för ännu ej byggda features.
+- Normal state (ingredients exist): Bob welcomes the user, a heading in Fredoka, a clear lime button "I'm hungry!" that opens the existing recipe modal, and a subtle row linking to ingredients with a count if available from actual local data.
+- Empty pantry: Bob with a fitting expression; "What do you have at home?" and the primary action "Add ingredient". The middle action must still handle an empty stock clearly via the existing flow.
+- Loading/error for local ingredients: show clear status and an option to retry where supported; do not treat unknown data as an empty stock.
+- Ongoing recipe generation: handled in the existing modal, not in a new home-screen feature.
+- Future saved recipes/ongoing cooking: only add relevant shortcuts when the feature exists; no empty placeholders for features not yet built.
 
-Layoutmål: safe area, liten ordmärkesyta (ej slutlig logotyp), flexibel luftig hero, primär handling nära tumområdet, högst en diskret sekundär rad, native tabbar. Inga påhittade receptförslag, konton, inställningsfunktioner eller statistik. Vid stor text/liten skärm ska innehåll kunna scrollas och handlingarna vara nåbara. Bob-SVG ska återanvändas utan omritning; skisser med förenklad symbol är platshållare. Användaren behöver inte läsa en instruktion i flera steg för att börja laga mat.
+Layout goals: safe area, a small wordmark area (not a final logo), a flexible airy hero, the primary action near the thumb zone, at most one subtle secondary row, a native tab bar. No invented recipe suggestions, accounts, settings features, or statistics. With large text/a small screen, content must be scrollable and actions reachable. The Bob SVG must be reused without redrawing; sketches with a simplified symbol are placeholders. The user should not have to read a multi-step instruction to start cooking.
 
-Inget navigations- eller startsidesalternativ är beslutat ännu. Uppdatera beslutsloggen när Benjamin och Leo har valt riktning. Ingen appkod ändras i denna dokumentations-PR.
+No navigation or home-screen option has been decided yet. Update the decision record when Benjamin and Leo have chosen a direction. No app code is changed in this documentation PR.
 
-## Fortsatt arbete
+## Further work
 
-1. Ta fram detaljerad skärmdesign och navigation utifrån den faktiska appen; definiera placering, tillstånd och rörelse för Bob.
-2. Verifiera typsnitt, komponenter, kontraster och tillgänglighet på iOS/Android; komplettera illustrationer och tokens där det behövs.
-3. Implementera stegvis via små PR:er utan att ändra befintlig funktionalitet oavsiktligt.
+1. Produce detailed screen design and navigation based on the actual app; define placement, states, and motion for Bob.
+2. Verify fonts, components, contrast, and accessibility on iOS/Android; complete illustrations and tokens where needed.
+3. Implement incrementally via small PRs without accidentally changing existing functionality.
 
-## Designlogg
+## Design log
 
-| Datum | Status | Ändring |
+| Date | Status | Change |
 |---|---|---|
-| 2026-12-03 | Gemensamt beslut | Fresh Kitchen, levande kockmössa som Bob, godkänd konceptbild och sammanhängande platt illustrationsstil. |
-| 2026-12-03 | Riktlinje | Luftigt, lekfullt, native-first och progressiv visning av sekundära funktioner. |
-| 2026-12-03 | Gemensamt beslut | A — Fresh & Friendly valt framför B och C. Detaljerad layout och navigation återstår. |
-| 2026-12-03 | Gemensamt beslut | Fredoka + native systemtypsnitt, Soft & Friendly, semantiska färger, limeknappar med foresttext, komponentformer och generös spacing valda. Verifiering återstår. |
-| 2026-12-03 | Förslag | Navigation A–C och startsida A–C; rekommendation central Bob-handling och luftig hero med diskret råvarulänk. |
+| 2026-12-03 | Joint decision | Fresh Kitchen, a living chef's hat as Bob, an approved concept image, and a consistent flat illustration style. |
+| 2026-12-03 | Guideline | Airy, playful, native-first, and progressive disclosure of secondary features. |
+| 2026-12-03 | Joint decision | A — Fresh & Friendly chosen over B and C. Detailed layout and navigation remain. |
+| 2026-12-03 | Joint decision | Fredoka + native system font, Soft & Friendly, semantic colors, lime buttons with forest text, component shapes, and generous spacing chosen. Verification remains. |
+| 2026-12-03 | Proposal | Navigation A–C and home screen A–C; recommendation of a central Bob action and an airy hero with a subtle ingredient link. |
 
-Uppdatera detta dokument och [beslutsloggen](beslutslogg.md) när en riktning faktiskt väljs. Dokumentera alternativ, skäl, konsekvenser och vilka skisser/assets som ligger till grund för valet.
+Update this document and the decision record when a direction is actually chosen. Document the options, reasons, consequences, and which sketches/assets underpin the choice.

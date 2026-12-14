@@ -9,8 +9,8 @@ export function createDatabase(sqlite: SQLiteDatabase) {
 export type AppDatabase = ReturnType<typeof createDatabase>;
 
 /**
- * Returnerar en stabil Drizzle-instans för den öppna SQLite-databasen.
- * Stabiliteten är viktig för useLiveQuery, som annars prenumererar om vid varje render.
+ * Returns a stable Drizzle instance for the open SQLite database.
+ * Stability matters for useLiveQuery, which would otherwise resubscribe on every render.
  */
 export function useDatabase(): AppDatabase {
   const sqlite = useSQLiteContext();

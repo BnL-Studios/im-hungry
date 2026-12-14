@@ -2,20 +2,20 @@ import { describe, expect, it } from "vitest";
 import { formatQuantity, isUnit, UNIT_LABELS, UNITS } from "./units";
 
 describe("units", () => {
-  it("har de tre enheterna", () => {
+  it("has the three units", () => {
     expect(UNITS).toEqual(["g", "ml", "qty"]);
-    expect(UNIT_LABELS.qty).toBe("st");
+    expect(UNIT_LABELS.qty).toBe("pc");
   });
 
-  it("känner igen bara giltiga enheter", () => {
+  it("recognizes only valid units", () => {
     expect(isUnit("g")).toBe(true);
     expect(isUnit("qty")).toBe(true);
     expect(isUnit("kg")).toBe(false);
   });
 
-  it("formaterar heltal och decimaler", () => {
+  it("formats whole numbers and decimals", () => {
     expect(formatQuantity(500, "g")).toBe("500 g");
     expect(formatQuantity(1.5, "ml")).toBe("1,5 ml");
-    expect(formatQuantity(2, "qty")).toBe("2 st");
+    expect(formatQuantity(2, "qty")).toBe("2 pc");
   });
 });

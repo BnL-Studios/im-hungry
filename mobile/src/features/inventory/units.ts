@@ -3,12 +3,12 @@ export const UNITS = ["g", "ml", "qty"] as const;
 export type Unit = (typeof UNITS)[number];
 
 /**
- * qty är ett internt token för styck. Användaren ska se den svenska etiketten.
+ * qty is an internal token for pieces. The user should see the English label.
  */
 export const UNIT_LABELS: Record<Unit, string> = {
   g: "g",
   ml: "ml",
-  qty: "st",
+  qty: "pc",
 };
 
 export function isUnit(value: string): value is Unit {

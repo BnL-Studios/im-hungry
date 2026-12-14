@@ -37,7 +37,7 @@ export default function GenerateRecipeModalScreen() {
         headerTransparent: false,
         headerBackVisible: false,
         headerRight: Platform.OS === "ios" ? undefined : () => (
-          <NativeButton title="Stäng" disabled={loading} onPress={handleClose} />
+          <NativeButton title="Close" disabled={loading} onPress={handleClose} />
         ),
         gestureEnabled: !loading,
       }} />
@@ -45,10 +45,10 @@ export default function GenerateRecipeModalScreen() {
         <Stack.Toolbar placement="right">
           <Stack.Toolbar.Button
             icon="xmark"
-            accessibilityLabel="Stäng"
+            accessibilityLabel="Close"
             disabled={loading}
             onPress={handleClose}
-          >Stäng</Stack.Toolbar.Button>
+          >Close</Stack.Toolbar.Button>
         </Stack.Toolbar>
       )}
       <ScrollView
@@ -61,12 +61,12 @@ export default function GenerateRecipeModalScreen() {
             pose={loading ? "thinking" : "recipe-ready"}
             size={128}
             accessibilityLabel={
-              loading ? "Bob Le Chef tänker" : "Bob Le Chef är redo"
+              loading ? "Bob Le Chef is thinking" : "Bob Le Chef is ready"
             }
           />
-          <DisplayText style={styles.title}>Vad är du sugen på?</DisplayText>
+          <DisplayText style={styles.title}>What are you craving?</DisplayText>
           <Text style={styles.intro}>
-            Bob hittar något gott att laga med det du har hemma.
+            Bob will find something delicious to make with what you have on hand.
           </Text>
         </View>
 
@@ -85,7 +85,7 @@ export default function GenerateRecipeModalScreen() {
 
       <View style={styles.footer}>
         <Button
-          label={loading ? "Bob tänker…" : "Generera recept"}
+          label={loading ? "Bob is thinking…" : "Generate recipe"}
           onPress={() => void handleGenerate()}
           disabled={loading}
           loading={loading}
