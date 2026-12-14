@@ -1,42 +1,42 @@
-# Git-arbetsflöde
+# Git workflow
 
-> **Snabbversion:** Trunk-Based Development. `main` ska alltid fungera. Vi skapar små kortlivade branches, använder PR-granskning och **Squash and merge** som standard. Ingen mergar sin egen PR.
+> **Quick version:** Trunk-Based Development. `main` must always work. We use small, short-lived branches, PR review and **Squash and merge** as the default. Nobody merges their own PR.
 
-Se [gruppkontrakt](gruppkontrakt.md), [Definition of Done](definition-of-done.md), [beslutslogg](beslutslogg.md#beslut-05) och [GitHub-boarden](https://github.com/orgs/BnL-Studios/projects/1).
+See the [Definition of Done](definition-of-done.md) and the [decision log](beslutslogg.md#beslut-05).
 
-## Från kort till färdig ändring
+## From issue to finished change
 
-1. Välj ett kort på boarden och ta ansvar för det.
-2. Börja från den senaste `main` och skapa en branch, t.ex. `feature/20-add-ingredient`, `fix/42-invalid-quantity` eller `docs/sqlite-architecture`.
-3. Gör små commits och synka regelbundet med `main`.
-4. Kontrollera ändringen lokalt och öppna en PR mot `main`. Skriv `Closes #20` om hela kortet löses, annars `Refs #20`.
-5. Granska egen diff, fyll i PR-mallen och be den andra teammedlemmen granska inom 24 timmar.
-6. Låt CI gå igenom; åtgärda eventuella fel och begär ny granskning efter ändringar.
-7. När granskningen är godkänd och CI är grön: **granskaren** väljer normalt **Squash and merge** och tar bort fjärrbranchen.
-8. Uppdatera boarden, hämta senaste `main` och börja på nästa kort.
+1. Pick an issue and take ownership of it.
+2. Start from the latest `main` and create a branch, e.g. `feature/20-add-ingredient`, `fix/42-invalid-quantity` or `docs/sqlite-architecture`.
+3. Make small commits and sync with `main` regularly.
+4. Verify the change locally and open a PR against `main`. Write `Closes #20` if the whole issue is resolved, otherwise `Refs #20`.
+5. Review your own diff, fill in the PR template and request a review.
+6. Let CI pass; fix any failures and request a new review after changes.
+7. Once the review is approved and CI is green, the reviewer normally chooses **Squash and merge** and deletes the remote branch.
+8. Update the issue, pull the latest `main` and start on the next task.
 
-## Exempelkommandon
+## Example commands
 
 ```bash
 git status
 git switch main
 git pull --ff-only origin main
 git switch -c feature/20-add-ingredient
-# ... arbeta ...
+# ... work ...
 git diff
 git add mobile/src/features/inventory
 git commit -m "feat: add ingredient persistence"
 git push -u origin feature/20-add-ingredient
 ```
 
-Före PR: 
+Before the PR:
 
 ```bash
 git fetch origin
-git merge origin/main  # kör från feature-branchen
+git merge origin/main  # run from the feature branch
 ```
 
-Efter verifierad squash-merge (och **bara** när branchen inte innehåller kvarvarande arbete):
+After a verified squash merge (and **only** when the branch has no remaining work):
 
 ```bash
 git switch main
@@ -44,44 +44,40 @@ git pull --ff-only origin main
 git branch -D feature/20-add-ingredient
 ```
 
-Vid squash-merge kan `git branch -d` neka borttagning eftersom branchcommits inte finns identiska i `main`; `-D` får användas **endast när mergen verifierats**.
+With squash merge, `git branch -d` may refuse deletion because the branch commits are not identical in `main`; use `-D` **only after the merge has been verified**.
 
-## CI och mobilarkitekturen
+## CI and the mobile architecture
 
-CI-workflowen [`ci.yml`](../.github/workflows/ci.yml) kör på **Node 22** och gör följande vid PR och push till `main`:
+The CI workflow [`ci.yml`](../.github/workflows/ci.yml) runs on **Node 22** and does the following on pull requests and pushes to `main`:
 
-1. `npm ci` i `mobile/`.
-2. Validerar att `package.json` har `expo`/`expo-router` och att `app.json` är giltig JSON.
+1. `npm ci` in `mobile/`.
+2. Validates that `package.json` contains `expo`/`expo-router` and that `app.json` is valid JSON.
 3. `npm run lint` (`expo lint`).
 4. `npx tsc --noEmit`.
-5. `npm test` (Vitest: validering, skalor, enheter, riktiga SQL-migrationer, receptklient och receptvy — 6 filer / 36 tester).
+5. `npm test` (Vitest: validation, scales, units, real SQL migrations, recipe client and recipe view model — 9 files / 61 tests).
 
-Dessutom kör CI `Recipe Edge Function` (`deno test`) och `Supabase Preview`. Jobben var gröna på `b6e14b6` (2026-11-23); status för den uppdaterade feature-branchen kontrolleras i PR-granskningen.
+CI also runs **Recipe Edge Function** (`deno test`) and **Supabase Preview**. Check the GitHub Actions result for the current branch in the PR review.
 
-**Inga Supabase- eller Gemini-hemligheter krävs för mobilkontrollerna.** Edge Functionen testas separat med mockat AI-svar och säker konfiguration; riktig generering är testad manuellt i appen. Lint (`npm run lint`) körs både lokalt och i CI.
+**No Supabase or Gemini secrets are needed for the mobile checks.** The Edge Function is tested separately with mocked AI responses and safe configuration; real generation is tested manually in the app. Lint (`npm run lint`) runs both locally and in CI.
 
-**Branch protection:** PR #104 är mergad och legacy-Spring Boot är borttagen. CI-kontrollerna heter **Mobile (Node 22)**, **Recipe Edge Function** och **Supabase Preview**. Om branch protection fortfarande kräver den gamla kontrollen **Backend (Java 21)** måste en GitHub-administratör byta till de nya kontrollerna. Annars kan PR-merge blockeras trots grön ny CI. GitHub-inställningen uppdateras **inte** automatiskt av `ci.yml`.
+**Branch protection:** the CI checks are named **Mobile (Node 22)**, **Recipe Edge Function** and **Supabase Preview**. If branch protection still requires the old **Backend (Java 21)** check, a GitHub administrator must switch to the new checks; otherwise PR merges can be blocked despite green CI. `ci.yml` does not update this setting automatically.
 
-**Aktuell feature-branch:** `feature/us-26-27-28-recipe-preferences` innehåller val för kök/stil, maxtid och portioner i `/generate-recipe`; grundflödet med `/generate-recipe` och `/recipe` är mergat via #150. #29–#31 är öppna på GitHub tills PR:en mergas; den uppdaterade Edge Functionen är deployad. #135, #28 och #145 är implementerade i arbetsträdet men inte mergade/deployade. #147 har en skärpt prompt och kräver manuell AI-verifiering.
+## Code review
 
-## Kodgranskning
+- Check the story and its acceptance criteria.
+- Try the change on the relevant mobile platform and read the code, especially data flows and migration changes.
+- Validate offline behaviour for the pantry and network/AI errors for the recipe flow.
+- Check that no private API keys are present in the mobile code.
+- Write concrete comments; use **Approve** or **Request changes**. Comments alone do not count as approval.
 
-- Kontrollera user story och acceptanskriterierna.
-- Prova ändringen på relevant mobilplattform och läs koden, särskilt dataflöden och migrationsändringar.
-- Validera offlinebeteende för matförråd och nätverks-/AI-fel för receptflödet.
-- Kontrollera att inga privata API-nycklar ligger i mobildelen.
-- Skriv konkreta kommentarer; använd **Approve** eller **Request changes**. Kommentarer ensamma räknas inte som godkännande.
+## Troubleshooting
 
-## Om något går fel
-
-| Problem | Åtgärd |
+| Problem | Action |
 |---|---|
-| Konflikt mot `main` | Hämta senaste `main`, lös konflikten i branchen och testa igen. |
-| CI misslyckas | Läs GitHub Actions-loggen, rätta på branchen och pusha igen. |
-| Migrationskonflikt | Samordna schemaändringar; granska ordning och testuppgraderingar. |
-| Ändringen växer | Dela i mindre fungerande vertikala delar. |
-| `main` går sönder | Informera teamet och prioritera en fix eller revert via PR. |
+| Conflict with `main` | Pull the latest `main`, resolve the conflict in the branch and test again. |
+| CI fails | Read the GitHub Actions log, fix the branch and push again. |
+| Migration conflict | Coordinate schema changes; review ordering and upgrade tests. |
+| Change grows too large | Split it into smaller working vertical pieces. |
+| `main` breaks | Prioritise a fix or a revert via PR. |
 
-Följ upp branchlivslängd, väntetid på PR-granskning och CI-problem vid retrospektivet.
-
-**Senast uppdaterad:** 2026-11-30 (receptpreferenser på feature-branch; uppdaterad Edge Function deployad).
+**Last updated:** 2026-12-14 (English translation; test counts updated to 9 files / 61 tests).

@@ -1,344 +1,344 @@
-# Beslutslogg
+# Decision Log
 
-Dokumentation av viktiga produkt- och teknikbeslut för **I'm Hungry!**. Varje beslut beskriver bakgrund, övervägda alternativ, motivering och konsekvenser.
+Documentation of important product and technical decisions for **I'm Hungry!**. Each decision describes the background, alternatives considered, rationale and consequences.
 
-> **Aktuellt (2026-11-30):** Vi använder lokal Expo SQLite + Drizzle ORM för inventariet och en Supabase Edge Function för AI. Spring Boot/PostgreSQL är ersatta teknikval. Matförrådet är mergat via #122/#130/#141; receptflödet med `/generate-recipe` och `/recipe` är mergat via #150. På branchen `feature/us-26-27-28-recipe-preferences` skickas även validerade preferenser för #29–#31. Den uppdaterade v1.1-funktionen är deployad och receptgenerering fungerar i appen; preferensvalen är testerstade men inte separat manuellt verifierade. Sex Vitest-testfiler / 36 tester är gröna lokalt. #135/#138 är kvar. Historiska beslut finns kvar nedan.
+> **Current (2026-11-30):** We use local Expo SQLite + Drizzle ORM for the inventory and a Supabase Edge Function for AI. Spring Boot/PostgreSQL are replaced technology choices. The pantry has been merged via #122/#130/#141; the recipe flow with `/generate-recipe` and `/recipe` has been merged via #150. On the branch `feature/us-26-27-28-recipe-preferences`, validated preferences for #29–#31 are also sent. The updated v1.1 function is deployed and recipe generation works in the app; the preference selections are test-verified but not separately manually verified. Six Vitest test files / 36 tests are green locally. #135/#138 remain. Historical decisions are kept below.
 
-## Översikt
+## Overview
 
-| Nr | Beslut | Datum | Status |
+| Nr | Decision | Date | Status |
 |:--:|---|---|---|
-| **01** | [App-idé och MVP](#beslut-01) | 2026-10-27 | **Gäller** |
-| **02** | [Tidigare teknikstack](#beslut-02) | 2026-10-27 | **Ersatt av 06** |
-| **03** | [AI-leverantör: Gemini Flash](#beslut-03) | 2026-10-27 | **Gäller; modell vald, integration deployad och riktigt anrop verifierat** |
-| **04** | [Databasleverantör: Supabase](#beslut-04) | 2026-10-27 | **Ersatt av 06** (Edge Function enligt 07) |
-| **05** | [Utvecklingsflöde: Trunk-Based Development](#beslut-05) | 2026-10-27 | **Gäller** |
-| **06** | [Lokal mobilarkitektur: Expo, SQLite och Drizzle](#beslut-06) | 2026-11-02 | **Gäller** |
-| **07** | [AI-gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Gäller; implementerad och deployad** |
-| **08** | [Visuell identitet och UI/UX](#beslut-08) | 2026-12-03 | **Gäller; gemensamt beslut av Benjamin och Leo** |
-| **09** | [Designsystem: typografi, färger och komponenter](#beslut-09) | 2026-12-03 | **Gäller; ej implementerat** |
+| **01** | [App idea and MVP](#beslut-01) | 2026-10-27 | **Current** |
+| **02** | [Previous tech stack](#beslut-02) | 2026-10-27 | **Replaced by 06** |
+| **03** | [AI provider: Gemini Flash](#beslut-03) | 2026-10-27 | **Current; model chosen, integration deployed and real call verified** |
+| **04** | [Database provider: Supabase](#beslut-04) | 2026-10-27 | **Replaced by 06** (Edge Function per 07) |
+| **05** | [Development workflow: Trunk-Based Development](#beslut-05) | 2026-10-27 | **Current** |
+| **06** | [Local mobile architecture: Expo, SQLite and Drizzle](#beslut-06) | 2026-11-02 | **Current** |
+| **07** | [AI gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Current; implemented and deployed** |
+| **08** | [Visual identity and UI/UX](#beslut-08) | 2026-12-03 | **Current; joint decision by Benjamin and Leo** |
+| **09** | [Design system: typography, colors and components](#beslut-09) | 2026-12-03 | **Current; not implemented** |
 
 ---
 
 <a id="beslut-01"></a>
-## 01 — App-idé och MVP
+## 01 — App idea and MVP
 
-**Datum:** 2026-10-27 · **Status:** Gäller
+**Date:** 2026-10-27 · **Status:** Current
 
-> **Beslut**
-> Vi bygger en vardagsapp där användaren håller koll på sina livsmedel och råvaror i hemmet. Utifrån vad som finns i kylskåp och skafferi genererar en AI ett receptförslag.
+> **Decision**
+> We are building an everyday app where the user keeps track of the food and ingredients they have at home. Based on what is in the fridge and pantry, an AI generates a recipe suggestion.
 
-### Bakgrund
+### Background
 
-Vi behövde enas om vilken typ av app vi bygger och vad som ska ingå i första versionen (MVP), innan vi satte upp projektet och valde teknik.
+We needed to agree on what type of app we were building and what would be included in the first version (MVP) before setting up the project and choosing the technology.
 
-### Övervägda alternativ
+### Alternatives considered
 
-- **Alternativ A:** Receptapp med sökfunktion och sparade favoriter.
-- **Alternativ B:** Inköpslisteapp med delning i hushållet.
-- **Alternativ C (valt):** Vardagsapp för att hålla koll på livsmedel och råvaror i hemmet, som med AI föreslår recept utifrån vad som finns i kyl och skafferi.
+- **Option A:** Recipe app with search and saved favorites.
+- **Option B:** Shopping list app with household sharing.
+- **Option C (chosen):** Everyday app for keeping track of food and ingredients at home, using AI to suggest recipes based on what is in the fridge and pantry.
 
-### Motivering
+### Rationale
 
-Vi valde alternativ C för att det löser ett verkligt problem: man vet inte vad man ska laga och slänger mat i onödan. AI-delen är det som gör appen unik jämfört med en vanlig receptapp, och den knyter ihop lagerhållningen med ett konkret värde för användaren. A och B valdes bort eftersom de redan finns som färdiga appar och inte ger samma koppling mellan det man har hemma och ett konkret recept.
+We chose option C because it solves a real problem: you don't know what to cook and end up throwing food away unnecessarily. The AI part is what makes the app unique compared to a regular recipe app, and it ties inventory tracking to a concrete value for the user. Options A and B were ruled out because they already exist as ready-made apps and don't provide the same connection between what you have at home and a concrete recipe.
 
-### Konsekvenser
+### Consequences
 
-**MVP:n innehåller:**
+**The MVP includes:**
 
-- Registrera, visa, ändra och ta bort råvaror med mängd och enhet.
-- Ett AI-receptförslag som tar **ingredienslistan och valfria enkla preferenser** som indata och returnerar recepttitel, använda ingredienser, tillagningssteg och uppskattad tid i minuter.
-- Begripliga fel- och tomma lägen när ett giltigt recept inte går att få.
+- Register, view, edit and delete ingredients with quantity and unit.
+- An AI recipe suggestion that takes **the ingredient list and optional simple preferences** as input and returns a recipe title, ingredients used, preparation steps and estimated time in minutes.
+- Clear error and empty states when a valid recipe cannot be obtained.
 
-**Utanför MVP:n:** mat-humör (US-06; tidigare planerat för MVP), inloggning/konton, delning i hushåll, molnsynk, inköpslista, näringsberäkning, streckkodsskanning, favoriter, recepthistorik och automatiska avdrag. Dessa ligger i backloggen.
+**Outside the MVP:** food mood (US-06; previously planned for the MVP), login/accounts, household sharing, cloud sync, shopping list, nutrition calculation, barcode scanning, favorites, recipe history and automatic deductions. These are in the backlog.
 
-**Status 2026-11-25:** Hela matförrådsflödet är mergat (#122, #130, #141). Receptintegration är implementerad och deployad (#140–#142); på feature-branchen öppnar fliken **Generate Recipe** modalen `/generate-recipe` och resultatet visas på `/recipe`. Ett riktigt anrop med teamnyckel ger recept i appen. Koden på branchen väntar på PR/merge för #143/#129; mat-humör är flyttat till efter MVP enligt förenkling 2026-11-19.
+**Status 2026-11-25:** The entire pantry flow has been merged (#122, #130, #141). Recipe integration is implemented and deployed (#140–#142); on the feature branch the **Generate Recipe** tab opens the `/generate-recipe` modal and the result is shown on `/recipe`. A real call with the team key produces a recipe in the app. The code on the branch is awaiting PR/merge for #143/#129; food mood has been moved to after the MVP per the 2026-11-19 simplification.
 
 ---
 
 <a id="beslut-02"></a>
-## 02 — Tidigare teknikstack: React Native, Spring Boot och PostgreSQL
+## 02 — Previous tech stack: React Native, Spring Boot and PostgreSQL
 
-**Datum:** 2026-10-27 · **Status:** Ersatt av [beslut 06](#beslut-06)
+**Date:** 2026-10-27 · **Status:** Replaced by [decision 06](#beslut-06)
 
-> **Historisk beskrivning:** Avsnittet nedan visar tidigare val; se beslut 06 för aktuellt teknikval.
+> **Historical description:** The section below shows previous choices; see decision 06 for the current technology choice.
 
-> **Beslut**
-> React Native i frontend, Spring Boot i backend och PostgreSQL som databas. PostgreSQL driftas via **Supabase** enligt [beslut 04](#beslut-04).
+> **Decision**
+> React Native in the frontend, Spring Boot in the backend and PostgreSQL as the database. PostgreSQL is hosted via **Supabase** according to [decision 04](#beslut-04).
 
-### Bakgrund
+### Background
 
-Vi behövde välja teknik innan vi satte upp projektet. Appen ska fungera som en mobil vardagsapp och ha både lagring av livsmedel och AI-genererade recept.
+We needed to choose the technology before setting up the project. The app should work as a mobile everyday app and have both food storage and AI-generated recipes.
 
-### Övervägda alternativ
+### Alternatives considered
 
-- **Alternativ A:** React + Node/Express + PostgreSQL (webb först).
-- **Alternativ B:** Flutter + Firebase.
-- **Alternativ C (valt då):** React Native, Spring Boot och PostgreSQL.
+- **Option A:** React + Node/Express + PostgreSQL (web first).
+- **Option B:** Flutter + Firebase.
+- **Option C (chosen at the time):** React Native, Spring Boot and PostgreSQL.
 
-### Motivering
+### Rationale
 
-React Native ger en native mobilapp för både iOS och Android med samma kodbas, vilket passar en app man använder i köket och i butiken. Spring Boot ger en stabil backend med bra stöd för REST-API och integration mot AI-tjänsten. PostgreSQL passar datamodellen med livsmedel, platser och recept och har bra stöd i Spring Boot via JPA. Firebase valdes bort för att vi inte ville låsa oss vid en leverantör.
+React Native provides a native mobile app for both iOS and Android with a single codebase, which suits an app used in the kitchen and in the store. Spring Boot provides a stable backend with good support for REST APIs and integration with the AI service. PostgreSQL fits the data model with food, locations and recipes and has good support in Spring Boot via JPA. Firebase was ruled out because we didn't want to lock ourselves into a single vendor.
 
-### Konsekvenser
+### Consequences
 
-- Frontend (TypeScript) och backend (Java) är olika språk, så API-kontraktet behöver hållas tydligt.
-- Teamet behövde lära sig Spring Boot och PostgreSQL.
-- En gemensam PostgreSQL-miljö behövde sättas upp.
+- The frontend (TypeScript) and backend (Java) are different languages, so the API contract needs to be kept clear.
+- The team needed to learn Spring Boot and PostgreSQL.
+- A shared PostgreSQL environment needed to be set up.
 
-**Varför beslutet ersattes:** För MVP:ns lilla lokala matförråd gav den extra backend- och databasserveringen inte proportionell nytta. Spring Boot-koden togs bort i PR #104.
+**Why the decision was replaced:** For the MVP's small local pantry, the extra backend and database hosting did not provide proportional benefit. The Spring Boot code was removed in PR #104.
 
 ---
 
 <a id="beslut-03"></a>
-## 03 — AI-leverantör: Gemini Flash
+## 03 — AI provider: Gemini Flash
 
-**Datum:** 2026-10-27 · **Uppdaterat:** 2026-11-25 · **Status:** Gäller för AI-valet; integrationen är byggd och riktiga anrop är testade, modellvalet kan styras med env · **Ersätter:** tidigare DeepSeek-idé
+**Date:** 2026-10-27 · **Updated:** 2026-11-25 · **Status:** Current for the AI choice; the integration is built and real calls are tested, the model choice can be controlled via env · **Replaces:** earlier DeepSeek idea
 
-> **Beslut**
-> Vi använder **Google Gemini 3.8 Flash** (API-ID `gemini-3.8-flash`) som designval för receptgenereringen. Reserv för manuell utvärdering är **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), som också är kodens standard. Sätt `GEMINI_MODEL=gemini-3.8-flash` på servern för att köra designvalet.
+> **Decision**
+> We use **Google Gemini 3.8 Flash** (API ID `gemini-3.8-flash`) as the design choice for recipe generation. The fallback for manual evaluation is **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), which is also the code default. Set `GEMINI_MODEL=gemini-3.8-flash` on the server to run the design choice.
 
-### Bakgrund
+### Background
 
-Appens kärnfunktion är att generera receptförslag utifrån livsmedlen i hemmet. Vi behövde välja AI-leverantör och modell innan vi bygger integrationen i backend. Efter att först ha tittat på DeepSeek landade vi i Gemini.
+The app's core function is to generate recipe suggestions based on the food at home. We needed to choose an AI provider and model before building the backend integration. After first looking at DeepSeek, we settled on Gemini.
 
-### Övervägda alternativ
+### Alternatives considered
 
-- DeepSeek (open source, men API debiteras per token).
+- DeepSeek (open source, but the API is billed per token).
 - OpenAI (GPT).
 - Anthropic (Claude).
-- Google Gemini Flash (**valt**, exakt modell `gemini-3.8-flash`; reserv `gemini-3.5-flash-lite`).
-- Egen lokal modell via t.ex. Ollama.
+- Google Gemini Flash (**chosen**, exact model `gemini-3.8-flash`; fallback `gemini-3.5-flash-lite`).
+- Our own local model via e.g. Ollama.
 
-### Motivering
+### Rationale
 
-Gemini 3.8 Flash har strukturerade JSON-svar och text-in/utdata som listas som kostnadsfria på Gemini API:s Free Tier (kontrollerat 2026-11-19). Vi prioriterar en stabil Flash-modell med tillräcklig förmåga att följa inventarie- och mängdkrav framför en tyngre betald modell. Gemini 3.5 Flash-Lite kan testas med samma kontrakt vid kvot- eller kapacitetsproblem. **Detta är en leverantörs- och modellrekommendation baserad på officiella villkor, inte en verifierad API-prenumeration eller garanterad tillgång i vårt projekt.** Exakta rate limits och åtkomst måste kontrolleras med teamets egen API-nyckel. Se [AI-integrationsdesignen](ai-integration.md).
+Gemini 3.8 Flash has structured JSON responses and text input/output listed as free on the Gemini API Free Tier (checked 2026-11-19). We prioritize a stable Flash model with sufficient ability to follow inventory and quantity requirements over a heavier paid model. Gemini 3.5 Flash-Lite can be tested with the same contract in case of quota or capacity issues. **This is a provider and model recommendation based on official terms, not a verified API subscription or guaranteed availability in our project.** Exact rate limits and access must be checked with the team's own API key. See [the AI integration design](ai-integration.md).
 
-### Konsekvenser
+### Consequences
 
-- **API-nyckel:** koden läser `Deno.env.get("GEMINI_API")` (tidigare dokumenterat som `GEMINI_API_KEY`). Nyckeln ligger i Edge Functionens hemlighetshantering, aldrig i React Native-appen, Git eller `EXPO_PUBLIC_*`. Riktiga anrop med teamets nyckel ger recept i appen; kvot och modellåtkomst följs upp i AI Studio.
-- **Begränsningar på gratisnivån:** Gratisnivån är hastighetsbegränsad och kontoberoende. Exakta RPM/TPM/RPD-siffror syns per projekt i Google AI Studios rate-limit-konsol. Hantera 429-svar, återförsök med gräns och slut på kvot; ingen fakturering aktiveras utan nytt beslut.
-- **Dataanvändning:** På gratisnivån får Google använda prompts och svar för att förbättra sina produkter. Vi skickar därför **inte** känsliga personuppgifter – bara livsmedelslistor. Vid behov av mer kapacitet eller dataskydd flyttar vi projektet till betald nivå.
-- **Utbytbar AI-tjänst:** AI-anropet läggs bakom Edge Functionen så att vi kan byta modell eller leverantör utan att röra mobilappen.
-- **Kontrakt:** Begäran och svar är specificerade i [AI-integrationsdesignen](ai-integration.md) (#125), inklusive inventarie-ID, mängdkontroll och fel.
-- **Status (2026-11-25):** Modell och design valda; Edge Function är implementerad och deployad. Hemligheten heter `GEMINI_API`, koden defaultar till `gemini-3.5-flash-lite`, och ett verkligt anrop är testat i appen. Källor: [modellkort](https://aistudio.google.com/docs/models/gemini-3.8-flash), [rate limits](https://aistudio.google.com/docs/rate-limits), [priser](https://aistudio.google.com/docs/pricing) och [villkor](https://ai.google.dev/gemini-api/terms).
+- **API key:** the code reads `Deno.env.get("GEMINI_API")` (previously documented as `GEMINI_API_KEY`). The key is stored in the Edge Function's secret management, never in the React Native app, Git or `EXPO_PUBLIC_*`. Real calls with the team's key produce recipes in the app; quota and model access are followed up in AI Studio.
+- **Free-tier limitations:** The free tier is rate-limited and account-dependent. Exact RPM/TPM/RPD figures are shown per project in Google AI Studio's rate-limit console. Handle 429 responses, bounded retries and quota exhaustion; no billing is enabled without a new decision.
+- **Data usage:** On the free tier, Google may use prompts and responses to improve its products. We therefore do **not** send sensitive personal data – only food lists. If more capacity or data protection is needed, we move the project to a paid tier.
+- **Replaceable AI service:** The AI call is placed behind the Edge Function so we can switch model or provider without touching the mobile app.
+- **Contract:** The request and response are specified in [the AI integration design](ai-integration.md) (#125), including inventory ID, quantity checks and errors.
+- **Status (2026-11-25):** Model and design chosen; the Edge Function is implemented and deployed. The secret is named `GEMINI_API`, the code defaults to `gemini-3.5-flash-lite`, and a real call has been tested in the app. Sources: [model card](https://aistudio.google.com/docs/models/gemini-3.8-flash), [rate limits](https://aistudio.google.com/docs/rate-limits), [pricing](https://aistudio.google.com/docs/pricing) and [terms](https://ai.google.dev/gemini-api/terms).
 
 ---
 
 <a id="beslut-04"></a>
-## 04 — Databasleverantör: Supabase
+## 04 — Database provider: Supabase
 
-**Datum:** 2026-10-27 · **Status:** Ersatt av [beslut 06](#beslut-06)
+**Date:** 2026-10-27 · **Status:** Replaced by [decision 06](#beslut-06)
 
-> **Historisk beskrivning:** Supabase används inte längre som inventariedatabas. Supabase Edge Function används däremot enligt beslut 07. · **Relaterat:** [Beslut 02 – Teknikstack](#beslut-02)
+> **Historical description:** Supabase is no longer used as the inventory database. The Supabase Edge Function is used, however, according to decision 07. · **Related:** [Decision 02 – Tech stack](#beslut-02)
 
-> **Beslut**
-> Vi använder **Supabase som leverantör för vår PostgreSQL-databas**. PostgreSQL är fortfarande databastekniken och Spring Boot är fortsatt appens backend.
+> **Decision**
+> We use **Supabase as the provider for our PostgreSQL database**. PostgreSQL is still the database technology and Spring Boot is still the app's backend.
 
-### Bakgrund
+### Background
 
-Vi hade valt PostgreSQL i teknikstacken men behövde även bestämma var databasen ska köras och hur teamet kommer åt en gemensam utvecklingsmiljö.
+We had chosen PostgreSQL in the tech stack but also needed to decide where the database would run and how the team would access a shared development environment.
 
-### Alternativ
+### Alternatives
 
-- Drifta PostgreSQL själva, lokalt eller på en egen server.
-- Använda en annan hanterad PostgreSQL-tjänst.
-- **Använda Supabase som hanterad PostgreSQL-leverantör (valt).**
+- Host PostgreSQL ourselves, locally or on our own server.
+- Use another managed PostgreSQL service.
+- **Use Supabase as a managed PostgreSQL provider (chosen).**
 
-### Motivering
+### Rationale
 
-Supabase ger en hanterad PostgreSQL-miljö och minskar behovet av att sätta upp och underhålla databasservern. Det gör det enklare för ett team på två personer att fokusera på applikationens funktioner.
+Supabase provides a managed PostgreSQL environment and reduces the need to set up and maintain the database server. This makes it easier for a two-person team to focus on the application's features.
 
-### Konsekvenser
+### Consequences
 
-- **Arkitektur:** React Native skulle kommunicera med Spring Boot-backendens API, som läser och ändrar data i PostgreSQL via Supabase.
-- **Konfiguration och säkerhet:** Databasens autentiseringsuppgifter och anslutningsinformation hålls utanför versionshanteringen.
-- **Databasschema:** Vi dokumenterar tabeller och relationer i `docs/databasschema.md` och behåller DBML-källan.
-- **Avgränsning:** Supabase Auth, Storage och direkt åtkomst från mobilappen kräver egna beslut.
+- **Architecture:** React Native would communicate with the Spring Boot backend's API, which reads and modifies data in PostgreSQL via Supabase.
+- **Configuration and security:** The database credentials and connection information are kept out of version control.
+- **Database schema:** We document tables and relationships in `docs/database-schema.md` and keep the DBML source.
+- **Scope:** Supabase Auth, Storage and direct access from the mobile app require separate decisions.
 
-**Varför beslutet ersattes:** Inventariet behöver ingen molndatabas i MVP:n; det lagras lokalt i SQLite enligt beslut 06. Supabase behålls bara som värd för Edge Function enligt beslut 07.
+**Why the decision was replaced:** The inventory does not need a cloud database in the MVP; it is stored locally in SQLite according to decision 06. Supabase is kept only as the host for the Edge Function according to decision 07.
 
 ---
 
 <a id="beslut-05"></a>
-## 05 — Utvecklingsflöde: Trunk-Based Development
+## 05 — Development workflow: Trunk-Based Development
 
-**Datum:** 2026-10-27 · **Status:** Gäller
+**Date:** 2026-10-27 · **Status:** Current
 
-> **Beslut**
-> Vi följer **Trunk-Based Development (TBD)** med `main` som gemensam huvudgren. Vi arbetar i små, kortlivade branches och integrerar ändringar regelbundet via pull requests. **Squash and merge är standard.**
+> **Decision**
+> We follow **Trunk-Based Development (TBD)** with `main` as the shared main branch. We work in small, short-lived branches and integrate changes regularly via pull requests. **Squash and merge is the standard.**
 
-### Bakgrund
+### Background
 
-Vi är två utvecklare som bygger samma applikation under en Scrum-kurs. Vi behöver ett enkelt Git-arbetsflöde som underlättar kodgranskning och kontinuerlig integrering utan att ändringar samlas i långlivade grenar.
+We are two developers building the same application during a Scrum course. We need a simple Git workflow that facilitates code review and continuous integration without changes accumulating in long-lived branches.
 
-### Alternativ
+### Alternatives
 
-- GitFlow med separata, mer långlivade `develop`- och release-grenar.
-- Arbete direkt på `main` utan pull-request-granskning.
-- **Trunk-Based Development med små, kortlivade branches och pull requests (valt).**
+- GitFlow with separate, more long-lived `develop` and release branches.
+- Working directly on `main` without pull request review.
+- **Trunk-Based Development with small, short-lived branches and pull requests (chosen).**
 
-### Motivering
+### Rationale
 
-Täta integrationer och mindre ändringar minskar risken för stora merge-konflikter och gör det enklare att granska varandras kod. Det passar ett litet team som behöver visa fungerande resultat under varje sprint.
+Frequent integrations and smaller changes reduce the risk of large merge conflicts and make it easier to review each other's code. This suits a small team that needs to show working results in every sprint.
 
-### Konsekvenser
+### Consequences
 
-- **Huvudgren:** `main` är vår trunk och ska hållas i fungerande skick. Vi använder ingen långlivad `develop`-gren.
-- **Branches:** Varje avgränsad ändring görs på en kortlivad branch som utgår från aktuell `main`. Vi hämtar ändringar från `main` regelbundet.
-- **Pull requests:** Vi öppnar små pull requests och låter den andra teammedlemmen granska innan merge. Enligt gruppkontraktet granskar vi inom 24 timmar och mergar inte vår egen PR. Branchskyddet på `main` ska kräva minst ett godkännande.
-- **Merge-strategi:** **Squash and merge** är standard så att en PR blir en sammanhållen commit på `main`.
-- **Integrering:** Färdiga, granskade ändringar mergas tillbaka till `main` så snart som möjligt.
-- **Ofärdigt arbete:** Större funktioner delas upp i mindre, säkra leveranser. Funktioner som ännu inte är redo att exponeras hålls avstängda eller isolerade.
-- **Kvalitet:** Varje merge ska uppfylla teamets Definition of Done och relevanta CI-kontroller.
+- **Main branch:** `main` is our trunk and must be kept in a working state. We do not use a long-lived `develop` branch.
+- **Branches:** Each bounded change is made on a short-lived branch based on the current `main`. We pull changes from `main` regularly.
+- **Pull requests:** We open small pull requests and let the other team member review before merging. According to the group contract, we review within 24 hours and do not merge our own PR. Branch protection on `main` should require at least one approval.
+- **Merge strategy:** **Squash and merge** is the standard so that a PR becomes a single coherent commit on `main`.
+- **Integration:** Completed, reviewed changes are merged back into `main` as soon as possible.
+- **Work in progress:** Larger features are split into smaller, safe deliveries. Features not yet ready to be exposed are kept disabled or isolated.
+- **Quality:** Every merge must meet the team's Definition of Done and relevant CI checks.
 
 ---
 
 <a id="beslut-06"></a>
-## 06 — Lokal mobilarkitektur: Expo, SQLite och Drizzle ORM
+## 06 — Local mobile architecture: Expo, SQLite and Drizzle ORM
 
-**Datum:** 2026-11-02 · **Status:** Gäller · **Ersätter:** [02](#beslut-02) och [04](#beslut-04)
+**Date:** 2026-11-02 · **Status:** Current · **Replaces:** [02](#beslut-02) and [04](#beslut-04)
 
-> **Beslut**
-> React Native + Expo + TypeScript används för mobilappen. Matförrådet sparas **lokalt i Expo SQLite** och databasåtkomsten hanteras med **Drizzle ORM**. Drizzle Kit genererar migrationsfiler som versionshanteras och tillämpas i appen.
+> **Decision**
+> React Native + Expo + TypeScript is used for the mobile app. The pantry is stored **locally in Expo SQLite** and database access is handled with **Drizzle ORM**. Drizzle Kit generates migration files that are version-controlled and applied in the app.
 
-### Bakgrund
+### Background
 
-Den tidigare Spring Boot-/PostgreSQL-stackens extra drift och API-lager ger inte proportionell nytta för MVP:ns lilla lokala matförråd.
+The previous Spring Boot/PostgreSQL stack's extra hosting and API layer did not provide proportional benefit for the MVP's small local pantry.
 
-### Övervägda alternativ
+### Alternatives considered
 
-- Behålla Spring Boot och Supabase PostgreSQL.
-- Expo SQLite med handskriven SQL och egen migrationshantering.
-- **Expo SQLite med Drizzle ORM och Drizzle Kit (valt).**
+- Keep Spring Boot and Supabase PostgreSQL.
+- Expo SQLite with hand-written SQL and custom migration handling.
+- **Expo SQLite with Drizzle ORM and Drizzle Kit (chosen).**
 
-### Motivering
+### Rationale
 
-Lokala inventarieoperationer ska fungera utan internet. Drizzle ger ett enhetligt TypeScript-schema, typade frågor och en tydlig migrationsprocess, samtidigt som SQLite ansvarar för faktisk lagring och transaktioner.
+Local inventory operations must work without internet. Drizzle provides a unified TypeScript schema, typed queries and a clear migration process, while SQLite handles actual storage and transactions.
 
-### Konsekvenser
+### Consequences
 
-- UI-anrop går via verksamhetsoperationer till repositories/Drizzle, inte direkt via SQL i komponenter. Det är implementerat i `features/inventory/`.
-- En SQLite-databas finns per appinstallation; ingen kontosynk eller automatisk återställning i MVP:n.
-- Schema och migrationer är teknisk sanningskälla. [Databasschemat](databasschema.md) är implementerat, inte ett utkast.
-- Validera mängd och enhet både i kod och med SQLite-begränsningar. Testa migrering från befintlig databas utan dataförlust.
-- De gamla backendfilerna togs bort i PR #104 tillsammans med flytten till `mobile/`. CI använder `Mobile (Node 22)`; branch protection kan behöva uppdateras manuellt.
-- **Sprint 1–2 (2026-11-17):** Listan läser från SQLite (PR #122). Lägga till, ändra mängd och ta bort med bekräftelse är implementerade; skalor sparas som basenheter. Fyra testfiler täcker validering, skalor, enheter och migrationer.
+- UI calls go through business operations to repositories/Drizzle, not directly via SQL in components. This is implemented in `features/inventory/`.
+- There is one SQLite database per app installation; no account sync or automatic reset in the MVP.
+- The schema and migrations are the technical source of truth. [The database schema](database-schema.md) is implemented, not a draft.
+- Validate quantity and unit both in code and with SQLite constraints. Test migration from an existing database without data loss.
+- The old backend files were removed in PR #104 along with the move to `mobile/`. CI uses `Mobile (Node 22)`; branch protection may need to be updated manually.
+- **Sprint 1–2 (2026-11-17):** The list reads from SQLite (PR #122). Adding, changing quantity and deleting with confirmation are implemented; scales are saved as base units. Four test files cover validation, scales, units and migrations.
 
 ---
 
 <a id="beslut-07"></a>
-## 07 — Receptgenerering via Supabase Edge Function
+## 07 — Recipe generation via Supabase Edge Function
 
-**Datum:** 2026-11-02 · **Status:** Gäller; implementerad och deployad (v1.1 deployad 2026-11-30)
+**Date:** 2026-11-02 · **Status:** Current; implemented and deployed (v1.1 deployed 2026-11-30)
 
-> **Beslut**
-> Vid receptbegäran skickar Expo-appen **endast ingredienslistan** till en **Supabase Edge Function (Deno/TypeScript)**. Funktionen validerar indata, anropar Gemini med en **serverlagrad privat API-nyckel** och returnerar på framgång exakt fyra fält: `title`, `ingredients`, `steps`, `estimatedCookingTime`. Matförrådet lagras fortfarande bara lokalt i SQLite.
+> **Decision**
+> On a recipe request, the Expo app sends **only the ingredient list** to a **Supabase Edge Function (Deno/TypeScript)**. The function validates the input, calls Gemini with a **server-stored private API key** and, on success, returns exactly four fields: `title`, `ingredients`, `steps`, `estimatedCookingTime`. The pantry is still stored only locally in SQLite.
 
-### Bakgrund
+### Background
 
-AI-recept kräver en säker anropsväg. En privat AI-nyckel som byggs in i en distribuerad mobilapp kan extraheras. Samtidigt vill teamet inte drifta en egen långlivad applikationsserver.
+AI recipes require a secure call path. A private AI key built into a distributed mobile app can be extracted. At the same time, the team does not want to run its own long-lived application server.
 
-### Övervägda alternativ
+### Alternatives considered
 
-- Anropa Gemini direkt från mobilen med privat nyckel (**bortvalt av säkerhetsskäl**).
-- Egen Spring Boot-/Node-server som AI-gateway.
-- On-device AI utan internet (utanför MVP:ns nuvarande omfattning).
-- **Supabase Edge Function som serverlös AI-gateway (valt).**
+- Call Gemini directly from the mobile app with a private key (**ruled out for security reasons**).
+- Our own Spring Boot/Node server as an AI gateway.
+- On-device AI without internet (outside the MVP's current scope).
+- **Supabase Edge Function as a serverless AI gateway (chosen).**
 
-### Motivering
+### Rationale
 
-En Edge Function kan förvara AI-nyckeln på serversidan och gör det möjligt att validera och begränsa API-anrop utan att introducera en egen databas eller en omfattande backend.
+An Edge Function can keep the AI key on the server side and makes it possible to validate and limit API calls without introducing a separate database or an extensive backend.
 
-### Konsekvenser
+### Consequences
 
-- **Dataflöde:** SQLite → appens begäran (`ingredients` med ID, namn, mängd, enhet samt valfria, validerade preferenser) → Edge Function → AI → funktion → app. Lyckat svar innehåller fyra receptfält utan `status`- eller `recipe`-wrapper. Begäran görs bara när användaren vill ha recept.
-- **Onlinekrav:** Receptgenerering kräver uppkoppling. Matförrådet fungerar offline.
-- **Säkerhet:** Lägg AI-nyckeln i Supabase-funktionens hemlighetshantering. Validera förfrågningsstorlek, tillåtna värden och AI-svarets format; hantera fel och kvotgränser.
-- **Skydd mot missbruk:** MVP:n saknar användarkonton. En publik Edge Function kan missbrukas; säkra rate limiting, kvoter, övervakning och en rimlig anropskontroll **innan publik lansering**. En publik Supabase-nyckel är inte hemlig.
-- **Korrekthet:** Funktionen kan kontrollera AI:s recept mot de **inskickade** ingredienserna men känner inte den lokala databasens faktiska saldo. Mobilappen måste kontrollera receptet mot sitt lokala inventarie innan det visas som genomförbart.
-- **Dataminimering:** Skicka inte användarkonto eller andra personuppgifter i onödan.
-- **Framtid:** AI-leverantören kan bytas bakom funktionen utan att mobilappens lokala datalager ändras.
-- **Status i sprint 2:** Ingen `supabase/`-kod, ingen anropsklient och ingen receptvy finns ännu. Inventariets CRUD är nu klart i koden; receptflödet är nästa steg.
+- **Data flow:** SQLite → the app's request (`ingredients` with ID, name, quantity, unit plus optional, validated preferences) → Edge Function → AI → function → app. A successful response contains four recipe fields without a `status` or `recipe` wrapper. The request is made only when the user wants a recipe.
+- **Online requirement:** Recipe generation requires a connection. The pantry works offline.
+- **Security:** Place the AI key in the Supabase function's secret management. Validate request size, allowed values and the AI response format; handle errors and quota limits.
+- **Abuse protection:** The MVP has no user accounts. A public Edge Function can be abused; secure rate limiting, quotas, monitoring and reasonable call control **before public launch**. A public Supabase key is not a secret.
+- **Correctness:** The function can check the AI's recipe against the **submitted** ingredients but does not know the actual balance of the local database. The mobile app must check the recipe against its local inventory before showing it as feasible.
+- **Data minimization:** Do not send user account or other personal data unnecessarily.
+- **Future:** The AI provider can be swapped behind the function without changing the mobile app's local data store.
+- **Status in sprint 2:** No `supabase/` code, no call client and no recipe view exist yet. The inventory CRUD is now complete in the code; the recipe flow is the next step.
 
-Detaljer och API-kontrakt finns i [arkitekturdokumentet](arkitektur.md) och [AI-integrationsdesignen](ai-integration.md).
+Details and the API contract are in [the architecture document](architecture.md) and [the AI integration design](ai-integration.md).
 
 ---
 
 <a id="beslut-08"></a>
-## 08 — Visuell identitet och UI/UX
+## 08 — Visual identity and UI/UX
 
-**Datum:** 2026-12-03 · **Status:** Gäller; gemensamt beslut av Benjamin och Leo. Skärmlayout återstår; designsystemets grund har valts i beslut 09.
+**Date:** 2026-12-03 · **Status:** Current; joint decision by Benjamin and Leo. Screen layout remains; the design system foundation was chosen in decision 09.
 
-> **Beslut**
-> Vi utgår från färgpaletten Fresh Kitchen och Bob Le Chef som en levande kockmössa. Gränssnittet ska vara rent, luftigt och native-first, med ett sammanhängande, lekfullt och platt illustrationsspråk. Vi (Benjamin och Leo) har också valt UI-koncept A — Fresh & Friendly som grund för den fortsatta skärmdesignen.
+> **Decision**
+> We start from the Fresh Kitchen color palette and Bob Le Chef as a living chef's hat. The interface should be clean, airy and native-first, with a consistent, playful and flat illustration style. We (Benjamin and Leo) have also chosen UI concept A — Fresh & Friendly as the basis for continued screen design.
 
-### Bakgrund
+### Background
 
-Hittills har vi prioriterat funktionaliteten. När vi nu arbetar med appens utseende vill vi skapa en tydlig identitet där Bob känns som användarens egen kock.
+So far we have prioritized functionality. As we now work on the app's appearance, we want to create a clear identity where Bob feels like the user's own chef.
 
-### Övervägda alternativ
+### Alternatives considered
 
-- Färgpaletter: Fresh Kitchen (vald), Chez Bob och Pop Kitchen.
-- Karaktärsdesign: mänsklig kock, abstrakt figur och levande kockmössa (vald).
-- Traditionell tecknad restaurangmaskot eller enkel platt illustration (vald, med Duolingo som främsta inspirationsreferens).
-- UI-koncept: A — Fresh & Friendly (valt), B — Kitchen Editorial och C — Playful Kitchen.
+- Color palettes: Fresh Kitchen (chosen), Chez Bob and Pop Kitchen.
+- Character design: human chef, abstract figure and living chef's hat (chosen).
+- Traditional cartoon restaurant mascot or simple flat illustration (chosen, with Duolingo as the main inspiration reference).
+- UI concepts: A — Fresh & Friendly (chosen), B — Kitchen Editorial and C — Playful Kitchen.
 
-### Motivering
+### Rationale
 
-En enkel, igenkännbar figur kan uttrycka olika känslor och användas i många storlekar. Fresh Kitchen ger en ljus, fräsch grund med tydliga accenter. Native-first och gott om luft ger plats för Bob utan att göra vardagsfunktionerna svårare att använda. Fresh & Friendly ligger närmast vår gemensamma ambition om ett rent, luftigt och lekfullt gränssnitt med Bob i en tydlig roll.
+A simple, recognizable figure can express different emotions and be used at many sizes. Fresh Kitchen provides a light, fresh base with clear accents. Native-first and plenty of air give room for Bob without making everyday features harder to use. Fresh & Friendly is closest to our shared ambition of a clean, airy and playful interface with Bob in a clear role.
 
-### Konsekvenser
+### Consequences
 
-- Följ den godkända Bob-referensen och färgpaletten i [UI/UX och visuell identitet](ui-ux-design.md).
-- Utveckla illustrationsspråket konsekvent för övrig grafik; använd plattformens funktionella ikoner där det passar.
-- Utgå från Fresh & Friendly och beslut 09 vid fortsatt skärmdesign. Befintliga flikar och funktioner ändras inte genom detta beslut.
-- Vi fattar fortsatta designbeslut gemensamt och dokumenterar val och motivering löpande. Ändringar i kod och dokument granskas genom PR.
+- Follow the approved Bob reference and color palette in [UI/UX and visual identity](ui-ux-design.md).
+- Develop the illustration style consistently for other graphics; use the platform's functional icons where appropriate.
+- Start from Fresh & Friendly and decision 09 for continued screen design. Existing tabs and features are not changed by this decision.
+- We make further design decisions jointly and document choices and rationale as we go. Changes to code and documentation are reviewed through PRs.
 
 ---
 
 <a id="beslut-09"></a>
-## 09 — Designsystem: typografi, färger och komponenter
+## 09 — Design system: typography, colors and components
 
-**Datum:** 2026-12-03 · **Status:** Gäller; gemensamt beslut av Benjamin och Leo. Implementering och verifiering återstår.
+**Date:** 2026-12-03 · **Status:** Current; joint decision by Benjamin and Leo. Implementation and verification remain.
 
-> **Beslut**
-> Vi väljer Fredoka för uttrycksfulla rubriker och plattformens systemtypsnitt för funktionell text. Komponentriktningen är Soft & Friendly: limefärgade, pillformade primärknappar med forestgrön text, mjukt rundade fält, generös spacing och få dekorativa ramar eller skuggor. Vi utgår från de semantiska färger, storlekar och radier som dokumenteras i [designsystemet](ui-ux-design.md).
+> **Decision**
+> We choose Fredoka for expressive headings and the platform's system font for functional text. The component direction is Soft & Friendly: lime-colored, pill-shaped primary buttons with forest green text, softly rounded fields, generous spacing and few decorative borders or shadows. We start from the semantic colors, sizes and radii documented in [the design system](ui-ux-design.md).
 
-### Bakgrund
+### Background
 
-Efter att ha valt Fresh & Friendly behövde vi en gemensam grund för komponenter och typografi så att kommande skärmar får ett konsekvent uttryck.
+After choosing Fresh & Friendly, we needed a shared foundation for components and typography so that upcoming screens have a consistent look.
 
-### Övervägda alternativ
+### Alternatives considered
 
-- Typografi: Fredoka + systemtypsnitt (valt), Nunito + systemtypsnitt och Plus Jakarta Sans + systemtypsnitt.
-- Komponentformer: Soft & Friendly (valt), Modern & Structured och Native & Understated.
+- Typography: Fredoka + system font (chosen), Nunito + system font and Plus Jakarta Sans + system font.
+- Component shapes: Soft & Friendly (chosen), Modern & Structured and Native & Understated.
 
-### Motivering
+### Rationale
 
-Fredokas mjuka former passar Bob och ger rubrikerna en egen identitet, medan systemtypsnittet behåller den naturliga läsbarheten i vardagsfunktionerna. Rundade huvudhandlingar, öppna listor och luftiga ytor passar det valda uttrycket utan att göra hela gränssnittet till en illustration. Forest på Lime har beräknad kontrast 8,19:1; vit text på Lime har endast 1,46:1 och används därför inte för huvudknappar.
+Fredoka's soft shapes suit Bob and give the headings their own identity, while the system font retains natural readability in everyday features. Rounded primary actions, open lists and airy surfaces fit the chosen expression without turning the whole interface into an illustration. Forest on Lime has a calculated contrast of 8.19:1; white text on Lime is only 1.46:1 and is therefore not used for primary buttons.
 
-### Konsekvenser
+### Consequences
 
-- Utgå från gemensamma färg-, typografi-, spacing- och komponenttokens vid implementation. Storlekar och radier är startvärden som anpassas vid behov.
-- Använd native navigation, sheets, menyer och pickers där det passar. Undvik att bygga om systembeteenden för dekoration.
-- Verifiera fontlicens, svenska tecken, dynamisk textstorlek, kontrast, tillgängliga etiketter, tryckytor, minskad rörelse och tillstånd på iOS/Android.
-- Skärmlayout, slutlig navigation, Bob-tillstånd och ytterligare illustrationer är nästa designsteg. Inga ändringar i appkod görs genom dokumentationsbeslutet.
+- Start from shared color, typography, spacing and component tokens during implementation. Sizes and radii are starting values adjusted as needed.
+- Use native navigation, sheets, menus and pickers where appropriate. Avoid rebuilding system behaviors for decoration.
+- Verify font license, Swedish characters, dynamic text size, contrast, accessible labels, tap targets, reduced motion and states on iOS/Android.
+- Screen layout, final navigation, Bob states and further illustrations are the next design steps. No changes to app code are made through the documentation decision.
 
 ---
 
-## Uppdateringar
+## Updates
 
-| Datum | Ändring | Varför |
+| Date | Change | Why |
 |---|---|---|
-| 2026-10-27 | Beslut 01–05 skapade. | Första teknik- och produktvalen. |
-| 2026-11-02 | Beslut 06–07 ersatte Spring Boot/PostgreSQL med lokal SQLite och Edge Function. | Enklare MVP med lokal data och säker AI-gateway. |
-| 2026-11-13 | Status och konsekvenser uppdaterade; platshållare borttagna. | Dokumentationen ska spegla sprint 1. Inga nya arkitekturbeslut togs. |
-| 2026-11-17 | Status synkad med koden: PR #122 mergad, US-03/US-04, skalor och 4 testfiler implementerade. CI kör lint. | Dokumentationen ska spegla sprint 2. Inga nya arkitekturbeslut togs. |
-| 2026-11-19 | Beslut 03 preciserat till `gemini-3.8-flash` med Flash-Lite som reserv. AI-kontrakt, validering och säkerhetsgräns dokumenterade i `ai-integration.md`. | #125 design klar för review; #127 API-konto/nyckel inte ännu verifierat. |
-| 2026-11-19 | Beslut 01/07 och API v1 förenklade: endast ingredienslista in, fyra receptfält ut; US-06 flyttad utanför MVP. | Teamets beslut att minimera första vertikala receptflödet. |
-| 2026-11-23 | Status synkad med `main`: receptflödet implementerat/deployat (#140–#142). Dokumenterat att koden läser `GEMINI_API` och defaultar till Flash-Lite. | Inga nya teknikbeslut; beskrivningen skulle matcha koden tills modell/secret verifierats. |
-| 2026-11-25 | Receptflödet dokumenterat med `/generate-recipe`-modal och `/recipe`-skärm på feature-branch; riktig Gemini-generering verifierad, 6 testfiler / 34 tester. | Dokumentationen ska spegla koden och skilja kodstatus från öppna issue/PR:er (#143/#129, #135, #138). |
-| 2026-11-30 | Kontrakt v1.1 utökar requesten med validerade preferenser för kök, maxtid och portioner; svaret är fortfarande fyra fält. 6 testfiler / 36 tester. | #29–#31 ska kunna staplas på receptflödet utan att inventariet ändras eller contractet blir bredare i svaret. |
-| 2026-12-03 | Beslut 08 och UI/UX-dokument tillagda. | Bevara teamets gemensamma val av varumärkesriktning och Fresh & Friendly samt skilja dem från öppna detaljfrågor. |
-| 2026-12-03 | Beslut 09 tillagt. | Dokumentera vårt gemensamma val av Fredoka, systemtypsnitt, Soft & Friendly och designsystemets grund. |
+| 2026-10-27 | Decisions 01–05 created. | First technology and product choices. |
+| 2026-11-02 | Decisions 06–07 replaced Spring Boot/PostgreSQL with local SQLite and Edge Function. | Simpler MVP with local data and a secure AI gateway. |
+| 2026-11-13 | Status and consequences updated; placeholders removed. | Documentation should reflect sprint 1. No new architectural decisions were made. |
+| 2026-11-17 | Status synced with the code: PR #122 merged, US-03/US-04, scales and 4 test files implemented. CI runs lint. | Documentation should reflect sprint 2. No new architectural decisions were made. |
+| 2026-11-19 | Decision 03 specified as `gemini-3.8-flash` with Flash-Lite as fallback. AI contract, validation and security boundary documented in `ai-integration.md`. | #125 design ready for review; #127 API account/key not yet verified. |
+| 2026-11-19 | Decision 01/07 and API v1 simplified: only ingredient list in, four recipe fields out; US-06 moved outside the MVP. | The team's decision to minimize the first vertical recipe slice. |
+| 2026-11-23 | Status synced with `main`: recipe flow implemented/deployed (#140–#142). Documented that the code reads `GEMINI_API` and defaults to Flash-Lite. | No new technical decisions; the description had to match the code until the model/secret was verified. |
+| 2026-11-25 | Recipe flow documented with `/generate-recipe` modal and `/recipe` screen on feature branch; real Gemini generation verified, 6 test files / 34 tests. | Documentation should reflect the code and distinguish code status from open issues/PRs (#143/#129, #135, #138). |
+| 2026-11-30 | Contract v1.1 extends the request with validated preferences for cuisine, max time and servings; the response is still four fields. 6 test files / 36 tests. | #29–#31 should be able to build on the recipe flow without changing the inventory or widening the response contract. |
+| 2026-12-03 | Decision 08 and UI/UX document added. | Preserve the team's joint choice of brand direction and Fresh & Friendly and distinguish them from open detail questions. |
+| 2026-12-03 | Decision 09 added. | Document our joint choice of Fredoka, system font, Soft & Friendly and the design system foundation. |

@@ -1,40 +1,41 @@
 # Definition of Done
 
-En story är klar när:
+A story is complete when:
 
-1. **Acceptanskriterierna** är uppfyllda, testade och relevanta fel-/tomma lägen fungerar.
-2. Ändringen är integrerad till **`main` via en granskad PR** med minst en annan teammedlems godkännande. PR-författaren mergar inte sin egen PR.
-3. Expo-mobilappen fungerar på avsedd plattform och aktuella **CI-kontroller** passerar. Befintliga tester är gröna och ny logik har lämpliga tester.
-4. Lokal **SQLite-data** överlever omstart. Ändringar som påverkar lagring testas mot tom databas och befintlig databas.
-5. Nya databasfält/tabeller levereras som **Drizzle-schema och versionshanterade SQL-migrationer** som inte raderar befintliga råvaror vid uppgradering.
-6. Begäranden/svar mellan mobilapp och **Supabase Edge Function** valideras när receptflödet berörs. Requesten innehåller `ingredients` och valfria, validerade `preferences`; ett lyckat svar är exakt `title`, `ingredients`, `steps` och `estimatedCookingTime`. Dubbletter av ingredient-ID avvisas, tiden får inte överskrida vald maxtid och fel såsom `NO_RECIPE`, `INVALID_REQUEST`, `INVALID_RECIPE`, `RATE_LIMITED`, `TIMEOUT`, `MODEL_ERROR`, offline och ogiltiga AI-resultat hanteras begripligt.
-7. Inga hemliga AI-nycklar, känsliga uppgifter, tillfällig felsökningskod eller oavsiktliga filer finns i Git eller appens distribuerade kod.
-8. Dokumentationen är uppdaterad vid ändrad funktion/arkitektur och GitHub-kortet kan flyttas till **Klart**.
+1. **Acceptance criteria** are met and tested, including relevant error and empty states.
+2. The change is integrated into **`main` through a reviewed PR** with at least one approval. The author does not merge their own PR.
+3. The Expo mobile app works on the intended platform and the current **CI checks** pass. Existing tests are green and new logic has appropriate tests.
+4. Local **SQLite data** survives a restart. Storage changes are tested against both an empty database and an existing database.
+5. New database fields/tables are delivered as a **Drizzle schema and versioned SQL migrations** that do not delete existing ingredients during an upgrade.
+6. Requests and responses between the mobile app and the **Supabase Edge Function** are validated whenever the recipe flow is affected. The request contains `ingredients` and optional, validated `preferences`; a successful response contains exactly `title`, `ingredients`, `steps` and `estimatedCookingTime`. Duplicate ingredient IDs are rejected, the time must not exceed the chosen maximum, and errors such as `NO_RECIPE`, `INVALID_REQUEST`, `INVALID_RECIPE`, `RATE_LIMITED`, `TIMEOUT`, `MODEL_ERROR`, offline failures and invalid AI results are handled clearly.
+7. No secret AI keys, sensitive data, temporary debugging code or accidental files are present in Git or in the distributed app code.
+8. Documentation is updated when behaviour or architecture changes, and the GitHub issue can be moved to **Done**.
 
-## Nuvarande kontroller (sprint 3)
+## Current checks
 
-Körs från `mobile/`:
+Run from `mobile/`:
 
 ```bash
-npx tsc --noEmit       # typkontroll
-npm test               # Vitest: 6 testfiler / 36 tester (validering, skalor, enheter, migrationer, receptklient och receptvy)
-npm run lint           # ESLint via expo lint (körs lokalt och i CI)
+npx tsc --noEmit       # typecheck
+npm test               # Vitest: 9 test files / 61 tests (validation, scales, units, migrations, recipe client and recipe view model)
+npm run lint           # ESLint via expo lint (locally and in CI)
 ```
 
-CI-workflowen [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) kör på Node 22: `npm ci`, validering av Expo-konfigurationen, `npm run lint`, `npx tsc --noEmit` och `npm test` vid PR och push till `main`. CI har även ett edge-jobb med `deno test` för `supabase/functions/generate-recipe/`.
+The CI workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on Node 22 with `npm ci`, Expo configuration validation, `npm run lint`, `npx tsc --noEmit` and `npm test` on pull requests and pushes to `main`. CI also has an Edge Function job running `deno test` for `supabase/functions/generate-recipe/`.
 
-Lokalt är typkontroll (`npx tsc --noEmit`), lint och Vitest gröna på branchen. GitHub Actions-CI för den uppdaterade branchen är inte verifierad här och ska kontrolleras av granskaren.
+Local typecheck (`npx tsc --noEmit`), lint and Vitest are green. GitHub Actions CI for the updated branch must be checked by the reviewer.
 
-Manuell kontroll i sprint 2: öppna fliken **Råvaror**, lägg till en råvara med giltig och ogiltig input (inklusive skalor), ändra mängden, ta bort en råvara och bekräfta dialogrutan. Kontrollera att listan uppdateras direkt och att datan finns kvar efter omstart. Testa både native och webb.
+Manual pantry check: open the **Pantry** tab, add an ingredient with valid and invalid input (including scales), change its quantity, remove it and confirm the dialog. Verify that the list updates immediately and that data survives a restart. Test both native and web.
 
-Manuell kontroll i sprint 3: öppna appen och visa de tre flikarna **Hem / Laga / Råvaror**; startsidan visar Bob och tre steg. Öppna **Laga**, välj kök/stil, maxtid och portioner i modalen `/generate-recipe`, begär ett recept och kontrollera att lyckad generation navigerar till `/recipe`, att valen sammanfattas och att receptet innehåller `title`, `ingredients`, `steps` och `estimatedCookingTime` utan att överskrida maxtiden. Kontrollera att dubbletter av ingredient-ID avvisas, att mängder inte överskrider lagersaldot, att salt/olja/vatten kan vara basvaror utan ID och att ogiltiga råvaror filtreras bort i receptvyn. Testa ”Ge mig ett nytt förslag” och att matlagningsläget visar mängder. Användaren har manuellt testat end-to-end mot riktig Gemini och fått recept med den deployade v1.1-funktionen; de enskilda valen är testerstade men inte separat manuellt verifierade. Koden ligger i arbetsträdet — kodstatus och issue/PR-status är separata (#29–#31 öppna; #28/#135/#145 i kod; #147 kräver AI-verifiering; #138 kvar).
+Manual recipe check: open the app and check the three tabs **Home / Generate Recipe / Pantry**; the home screen shows Bob and three steps. Open **Generate Recipe**, choose cuisine/style, maximum time and servings in the `/generate-recipe` modal, request a recipe and verify that a successful generation navigates to `/recipe`, that the choices are summarised and that the recipe contains `title`, `ingredients`, `steps` and `estimatedCookingTime` without exceeding the chosen limit. Verify that duplicate ingredient IDs are rejected, that amounts do not exceed stock, that salt/oil/water may be pantry staples without IDs, and that invalid ingredients are filtered out of the recipe view. Test **Give me another suggestion** and that cooking mode shows amounts.
 
-## Versioner
+## Version history
 
-| Version | Datum | Ändring | Varför |
+| Version | Date | Change | Why |
 |---|---|---|---|
-| 1 | 2026-10-27 | Första versionen | Kursens gemensamma kvalitetsstandard. |
-| 2 | 2026-11-02 | Anpassad för Expo, lokal SQLite/Drizzle och AI via Edge Function | Nya arkitekturbeslut 06–07. |
-| 3 | 2026-11-13 | Nuvarande test- och CI-kontroller dokumenterade; manuell kontroll för matförrådet tillagd | Dokumentationen ska matcha sprint 1. |
-| 4 | 2026-11-25 | Sprint 3-kontroller, edge-jobb och manuellt receptflöde dokumenterade | Dokumentationen ska spegla branchen `screen-and-page-for-generate-recipe` utan att påstå grön CI. |
-| 5 | 2026-11-30 | Kontrakt v1.1, preferenskontroller och deployad Edge Function dokumenterade | Dokumentationen ska spegla den aktuella feature-branchen utan att påstå att CI eller PR-granskning är klar. |
+| 1 | 2026-10-27 | First version | Initial shared quality standard. |
+| 2 | 2026-11-02 | Adapted to Expo, local SQLite/Drizzle and AI via Edge Function | New architecture decisions 06–07. |
+| 3 | 2026-11-13 | Current test and CI checks documented; manual pantry check added | Documentation should reflect the implemented code. |
+| 4 | 2026-11-25 | Recipe-flow checks, Edge Function job and manual recipe flow documented | Documentation should describe the current branch. |
+| 5 | 2026-11-30 | Contract v1.1, preference checks and deployed Edge Function documented | Documentation should reflect the deployed flow without claiming PR review is complete. |
+| 6 | 2026-12-14 | English translation and test counts updated to 9 files / 61 tests | Repository standardization and current test suite. |
