@@ -9,7 +9,7 @@ export function DesignFonts({ children }: { children: ReactNode }) {
   const [loaded, error] = useFonts({ [displayFont]: require("../../assets/fonts/Fredoka_600SemiBold.ttf") });
 
   useEffect(() => {
-    if (error) console.warn("Fredoka kunde inte laddas; använder systemtypsnitt.", error);
+    if (error) console.warn("Couldn't load Fredoka; using the system font.", error);
   }, [error]);
 
   return <FontsContext.Provider value={loaded}>{children}</FontsContext.Provider>;

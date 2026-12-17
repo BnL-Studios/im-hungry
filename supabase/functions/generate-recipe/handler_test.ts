@@ -3,11 +3,11 @@ import { ApiError } from "../../../shared/recipe-contract.ts";
 import { MAX_REQUEST_BYTES } from "./core.ts";
 
 const url = "http://127.0.0.1:8787/functions/v1/generate-recipe";
-const stock = [{ id: 1, name: "Ägg", quantity: 2, unit: "qty" }];
+const stock = [{ id: 1, name: "Egg", quantity: 2, unit: "qty" }];
 const recipe = {
-  title: "Ägg",
+  title: "Egg",
   ingredients: [{ id: 1, quantity: 1, unit: "qty" }],
-  steps: ["Tillaga."],
+  steps: ["Cook."],
   estimatedCookingTime: 5,
 };
 const request = (body: string, origin = "http://localhost:8081") =>
@@ -41,7 +41,7 @@ Deno.test("demo handler validates both directions and preserves provider errors"
       throw Error("Expected payload size error");
     }
     const largeStock = Array.from({ length: 300 }, (_, i) => ({
-      ...stock[0], id: i + 1, name: `Råvara ${i + 1} med ett längre namn`,
+      ...stock[0], id: i + 1, name: `Ingredient ${i + 1} with a longer name`,
     }));
     const largeBody = JSON.stringify({ ingredients: largeStock, preferences: {} });
     if (new TextEncoder().encode(largeBody).length <= 16_384) {
@@ -66,10 +66,10 @@ Deno.test("demo handler validates both directions and preserves provider errors"
     const avoidRequest = () => request(JSON.stringify({
       ingredients: stock,
       preferences: {},
-      avoidTitles: ["Ägg"],
+      avoidTitles: ["Egg"],
     }));
     const avoided = await handle(avoidRequest(), (_inventory, _preferences, options) => {
-      if (options?.avoidTitles?.[0] !== "Ägg") throw Error("Missing avoided titles");
+      if (options?.avoidTitles?.[0] !== "Egg") throw Error("Missing avoided titles");
       return Promise.resolve(recipe);
     });
     if (avoided.status !== 200) throw Error("Expected avoided titles to pass through");

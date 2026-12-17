@@ -1,7 +1,7 @@
 # I'm Hungry! — Prioritised Product Backlog
 
 > **Product goal:** Help home cooks answer *“What can I make with what I already have?”* quickly and reliably.  
-> **MVP definition:** [`mvp.md`](mvp.md)<br>
+> **MVP definition:** [product scope in the root README](../README.md#product-scope)<br>
 > **Current delivery scope:** Two-person Scrum course; `Won't` means *not this time*, not rejected forever.  
 > **Updated:** 2026-12-02 (PR #151 merged; extended preferences on feature branch)
 
@@ -1393,6 +1393,6 @@ These are **proposed** sizes. If your chosen AI/authentication technology or tea
 ## Course references
 
 - `03-prioritering.md`: ordered list; MoSCoW; MVP = Must; value, dependencies, risk and size affect ordering; Product Owner accountable with team discussion.
-- `04-estimering-klädstorlekar.md`: relative S/M/L; compare with a known M; split XL; one-person-per-sprint upper bound for L; collaboratively refine estimates; don't translate sizes into hours.
+- `04-estimation-t-shirt-sizes.md`: relative S/M/L; compare with a known M; split XL; one-person-per-sprint upper bound for L; collaboratively refine estimates; don't translate sizes into hours.
 - `05-mvp.md` / `06-user-stories.md`: small working vertical MVP and user-centred, testable stories (INVEST).
 

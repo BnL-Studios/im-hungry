@@ -1,48 +1,47 @@
 ---
 name: User story
-about: En ny user story för backloggen
+about: A new user story for the backlog
 title: ""
 labels: enhancement
 assignees: ""
 ---
 
 <!--
-  INSTRUKTION
-  Titel: kort och beskrivande, t.ex. "Lägga till en syssla".
-  Ett bra mått: storyn ska kunna bli klar på några dagar av en person. Är den större, dela upp den.
-  Sätt prioritet (MoSCoW), storlek (S/M/L) och sprint på boarden, inte här.
+  Title: short and descriptive, e.g. "Add an ingredient".
+  A good rule of thumb: a story should be completable by one person in a few days.
+  If it is larger, split it.
 -->
 
 ## Story
 
-**Som** <!-- typ av användare -->
-**vill jag** <!-- göra något -->
-**så att** <!-- jag får ett värde av det -->
+**As a** <!-- type of user -->
+**I want** <!-- to do something -->
+**so that** <!-- I get a value -->
 
 <!--
-  Exempel:
-  Som hushållsmedlem
-  vill jag lägga till en syssla
-  så att den inte glöms bort.
+  Example:
+  As a home cook
+  I want to add an ingredient
+  so that it is not forgotten.
 -->
 
-## Acceptanskriterier
+## Acceptance criteria
 
 <!--
-  3–6 testbara kriterier. Ur användarens perspektiv, inte tekniska.
-  Glöm inte felfallen: vad händer om användaren gör fel?
+  3–6 testable criteria from the user's perspective, not technical tasks.
+  Include failure cases: what happens when the user makes a mistake?
 
-  Exempel:
-  - [ ] Det finns ett formulär med fältet "Namn" och ett valfritt fält "Senast klar"
-  - [ ] Man kan inte spara en syssla utan namn. Ett felmeddelande visas.
-  - [ ] Den nya sysslan syns i listan direkt, utan att sidan laddas om
-  - [ ] Sysslan finns kvar efter att sidan laddats om
+  Example:
+  - [ ] There is a form with a "Name" field and an optional "Expiry date" field.
+  - [ ] The item cannot be saved without a name. An error message is shown.
+  - [ ] The new item appears in the list immediately, without a page reload.
+  - [ ] The item is still there after a reload.
 -->
 
 - [ ]
 - [ ]
 - [ ]
 
-## Anteckningar
+## Notes
 
-<!-- Valfritt: frågor, beroenden till andra stories, skisser, tekniska uppgifter. -->
+<!-- Optional: questions, dependencies on other stories, sketches, technical details. -->

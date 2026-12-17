@@ -1,10 +1,12 @@
+# AGENTS
+
 This repository contains an Expo/React Native mobile application in `mobile/`. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
 
-1. Read the major version of the `expo` package in `mobile/package.json`.
+1. Read the major version of the `expo` package in `mobile/package.json` (currently SDK 58).
 2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
 3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
 
@@ -41,63 +43,63 @@ Docs: https://docs.expo.dev/eas/index.md
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
-## Git-hantering och PR-sammanfattning vid avslutad task
+## Git workflow and PR summary on task completion
 
-- **Ingen automatisk push eller PR:** Kör aldrig `git push` och skapa aldrig en Pull Request automatiskt. Utvecklaren granskar alltid diffen, pushar och öppnar PR manuellt.
-- **Obligatorisk PR-mall i chatten:** När en implementation eller buggfix är klar och verifierad ska ditt allra sista stycke i chatten vara ett kopieringsbart `markdown`-kodblock med projektets PR-mall färdigifylld utifrån ändringarna som gjorts.
-- **Regler för ifyllnad:**
-  - **Vad gör den här pull requesten?:** Sammanfatta ändringen konkret i 2–4 korta punktlistor.
-  - **Kopplat issue:** Hämta issue-nummer från branchnamnet (t.ex. `feat/126-129-...` -> `#126, #129`) eller användarens prompt. Skriv `#<issue-nr>` om det saknas.
-  - **Hur testar man ändringen?:** Skriv numrerade, konkreta steg för hur granskaren testar flödet i appen eller via terminalen.
-  - **Checklista inför granskning:** Markera endast `[x]` på punkter du faktiskt har verifierat i sessionen (t.ex. lokala tester/lint/typecheck, inga hemligheter, uppdaterad dokumentation). Lämna punkter som kräver manuell kontroll av författaren (t.ex. *jag har läst min egen diff*, *testats manuellt* eller *GitHub Actions-CI*) som `[ ]`.
-
-Använd exakt denna struktur i det avslutande kodblocket:
+- **No automatic push or PR:** Never run `git push` and never open a Pull Request automatically. The developer always reviews the diff and pushes/opens the PR manually.
+- **Mandatory PR template in chat:** When an implementation or bug fix is complete and verified, your very last paragraph in chat must be a copyable `markdown` code block with the project's PR template filled in from the changes made.
+- **How to fill it in:**
+  - **What does this pull request do?:** Summarize the change concretely in 2–4 short bullet points.
+  - **Linked issue:** Take the issue number from the branch name (e.g. `feat/126-129-...` → `#126, #129`) or from the user's prompt. Write `#<issue-nr>` if none is available.
+  - **How to test the change?:** Write numbered, concrete steps for how the reviewer tests the flow in the app or from the terminal.
+  - **Review checklist:** Mark only `[x]` for items you actually verified in the session (local tests, lint, typecheck, no secrets, updated docs). Leave items that require manual author or CI verification as `[ ]`.
+- Use exactly this structure in the final code block:
 
 ```markdown
-## Vad gör den här pull requesten?
+## What does this pull request do?
 
-- <Konkret av sammanfattning ändringen>
+- <Concrete summary of the change>
 
-**Kopplat issue:** #<issue-nr>
+**Linked issue:** #<issue-nr>
 
-## Hur testar man ändringen?
+## How to test the change?
 
-1. <Steg 1>
-2. <Steg 2>
+1. <Step 1>
+2. <Step 2>
 
-## Checklista inför granskning
+## Review checklist
 
-- [ ] Branchen utgår från uppdaterad `main` och PR:en har `main` som mål.
-- [ ] Ändringen är avgränsad, och jag har läst min egen diff.
-- [ ] Relevanta acceptanskriterier har testats manuellt.
-- [ ] Mobilappens CI och relevanta tester passerar (inklusive GitHub Actions-CI).
-- [ ] Ny eller ändrad logik har relevant testtäckning enligt vår Definition of Done.
-- [ ] Inga hemligheter, temporär felsökningskod eller oavsiktliga filer ingår.
-- [ ] Lokal SQLite-modell uppdateras med Drizzle-schema och migration när det är relevant.
-- [ ] README/`docs/` är uppdaterade om arbetssätt eller användning påverkas.
+- [ ] The branch is based on an up-to-date `main` and targets `main`.
+- [ ] The change is scoped, and I have read my own diff.
+- [ ] Relevant acceptance criteria have been tested manually.
+- [ ] Mobile CI and relevant tests pass (including GitHub Actions).
+- [ ] New or changed logic has appropriate test coverage.
+- [ ] No secrets, temporary debugging code or accidental files are included.
+- [ ] The local SQLite model is updated with a Drizzle schema and migration when relevant.
+- [ ] README/`docs/` are updated if the workflow or usage changes.
 
-Se hela vår [Definition of Done](https://github.com/BnL-Studios/im-hungry/blob/main/docs/definition-of-done.md) och [Git-arbetsflöde](https://github.com/BnL-Studios/im-hungry/blob/main/docs/git-workflow.md).
+See the CI workflow in `.github/workflows/ci.yml`.
 
-## Till granskaren
+## For the reviewer
 
-- Granska mot acceptanskriterierna och Definition of Done.
-- Kontrollera att CI är grön; begär ändringar om något behöver rättas.
-- **Minst en annan teammedlem ska godkänna.**
-- **PR-författaren mergar inte sin egen PR.** Granskaren använder normalt **Squash and merge** först efter godkännande och lyckade kontroller.
+- Review against the acceptance criteria and existing tests.
+- Check that CI is green; request changes if anything needs fixing.
+- **At least one approval is required before merge.**
+- **The author does not merge their own PR. The reviewer uses Squash and merge after approval and passing checks.**
 ```
 
-# Globala kodregler
-- Läs ALDRIG hela mappstrukturer eller node_modules/target/build. Använd riktade sökningar.
-- Svara kortfattat och koncist. Skippa långa förklaringar om jag inte uttryckligen ber om det.
-- Vid ändringar i befintliga filer, redigera endast berörda funktioner – skriv inte om hela filer i onödan.
-- Vid Git-kommandon, föreslå korta, beskrivande Conventional Commits (t.ex. `feat:`, `fix:`).
+## Global code rules
 
-## Kontext- och tokenvänligt arbetssätt
+- Never read entire directory trees or `node_modules`/`target`/`build`. Use targeted searches.
+- Keep responses short and concise. Skip long explanations unless explicitly asked.
+- When editing existing files, change only the affected functions — do not rewrite whole files unnecessarily.
+- For git commands, suggest short, descriptive Conventional Commits (e.g. `feat:`, `fix:`).
 
-- Läs bara filer du ska ändra eller som direkt blockerar uppgiften. Använd riktade sökningar och `read` med `offset`/`limit` i stället för att bläddra i hela projektet.
-- Sök efter ett befintligt mönster eller en hjälpfunktion innan du skapar en ny; återanvänd hellre än duplicerar.
-- Gör små, lokala ändringar. Lämna omgivande kod, formatering och kommentarer orörda.
-- Samla oberoende sökningar och filäsningar i parallella anrop när det går.
-- Skriv inte ut hela filer eller stora utdrag i svaret. Sammanfatta vad som ändrats och vilka kontroller som körts.
-- Kör `npx tsc --noEmit`, `npx expo lint` och `npx vitest run` innan du säger att uppgiften är klar. Rapportera bara relevanta fel och radnummer.
-- Nya Expo Router-routes kan ge tillfälliga typfel i `.expo/types/router.d.ts` tills dev-servern startats; starta Expo eller använd `RelativePathString` i stället för att gissa nya href-typer.
+## Context- and token-efficient working style
+
+- Read only files you are about to change or that directly block the task. Use targeted searches and `read` with `offset`/`limit` instead of browsing the whole project.
+- Look for an existing pattern or helper before creating a new one; prefer reuse over duplication.
+- Make small, local changes. Leave surrounding code, formatting and comments untouched.
+- Group independent searches and file reads in parallel calls when possible.
+- Do not print whole files or large excerpts in the response. Summarize what changed and which checks were run.
+- Run `npx tsc --noEmit`, `npx expo lint` and `npx vitest run` before declaring the task done. Report only relevant errors with line numbers.
+- New Expo Router routes can cause temporary type errors in `.expo/types/router.d.ts` until the dev server has started; start Expo or use `RelativePathString` instead of guessing new href types.

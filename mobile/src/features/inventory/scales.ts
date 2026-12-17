@@ -6,8 +6,8 @@ export type QuantityScale = {
 };
 
 /**
- * Skalor som visas när användaren valt en basenhet. Faktorerna anger hur många
- * basenheter (g, ml eller st) en skala motsvarar. Databasen får alltid basenheter.
+ * Scales shown when the user has selected a base unit. The factors indicate how many
+ * base units (g, ml or pieces) a scale corresponds to. The database always receives base units.
  */
 export const QUANTITY_SCALES: Record<Unit, readonly QuantityScale[]> = {
   g: [
@@ -21,8 +21,8 @@ export const QUANTITY_SCALES: Record<Unit, readonly QuantityScale[]> = {
     { label: "L", factor: 1000 },
   ],
   qty: [
-    { label: "st", factor: 1 },
-    { label: "dussin", factor: 12 },
+    { label: "pc", factor: 1 },
+    { label: "dozen", factor: 12 },
   ],
 };
 
@@ -37,6 +37,6 @@ export function convertToBaseQuantity(
   value: number,
   scale: QuantityScale,
 ): number {
-  // Avrunda bort flyttalsbrus, t.ex. 300 * 0.001 -> 0.3.
+  // Round away floating-point noise, e.g. 300 * 0.001 -> 0.3.
   return Math.round(value * scale.factor * 1e6) / 1e6;
 }

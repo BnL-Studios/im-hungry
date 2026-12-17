@@ -1,3 +1,3 @@
 # AGENTS
 
-Se [../AGENTS.md](../AGENTS.md) för projektets gemensamma riktlinjer: Expo/React Native, kommandon, navigation, kodstil och kontextvänligt arbetssätt. Reglerna gäller även för koden i `mobile/`.
+See [../AGENTS.md](../AGENTS.md) for the project-wide guidelines: Expo/React Native, commands, navigation, code style and context-efficient working practices. The same rules apply to the code in `mobile/`.

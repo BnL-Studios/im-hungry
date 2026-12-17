@@ -1,28 +1,28 @@
-## Vad gör den här pull requesten?
+## What does this pull request do?
 
-**Kopplat issue:** 
+**Linked issue:**
 
-## Hur testar man ändringen?
+## How to test the change?
 
 1.
 2.
 
-## Checklista inför granskning
+## Review checklist
 
-- [ ] Branchen utgår från uppdaterad `main` och PR:en har `main` som mål.
-- [ ] Ändringen är avgränsad, och jag har läst min egen diff.
-- [ ] Relevanta acceptanskriterier har testats manuellt.
-- [ ] Mobilappens CI och relevanta tester passerar (inklusive GitHub Actions-CI).
-- [ ] Ny eller ändrad logik har relevant testtäckning enligt vår Definition of Done.
-- [ ] Inga hemligheter, temporär felsökningskod eller oavsiktliga filer ingår.
-- [ ] Lokal SQLite-modell uppdateras med Drizzle-schema och migration när det är relevant.
-- [ ] README/`docs/` är uppdaterade om arbetssätt eller användning påverkas.
+- [ ] The branch is based on an up-to-date `main` and targets `main`.
+- [ ] The change is scoped, and I have read my own diff.
+- [ ] Relevant acceptance criteria have been tested manually.
+- [ ] Mobile CI and relevant tests pass (including GitHub Actions).
+- [ ] New or changed logic has appropriate test coverage.
+- [ ] No secrets, temporary debugging code or accidental files are included.
+- [ ] The local SQLite model is updated with a Drizzle schema and migration when relevant.
+- [ ] README/`docs/` are updated if the workflow or usage changes.
 
-Se hela vår [Definition of Done](https://github.com/BnL-Studios/im-hungry/blob/main/docs/definition-of-done.md) och [Git-arbetsflöde](https://github.com/BnL-Studios/im-hungry/blob/main/docs/git-workflow.md).
+See the CI workflow in [.github/workflows/ci.yml](../.github/workflows/ci.yml).
 
-## Till granskaren
+## For the reviewer
 
-- Granska mot acceptanskriterierna och Definition of Done.
-- Kontrollera att CI är grön; begär ändringar om något behöver rättas.
-- **Minst en annan teammedlem ska godkänna.**
-- **PR-författaren mergar inte sin egen PR.** Granskaren använder normalt **Squash and merge** först efter godkännande och lyckade kontroller.
+- Review against the acceptance criteria and existing tests.
+- Check that CI is green; request changes if anything needs fixing.
+- **At least one approval is required before merge.**
+- **The author does not merge their own PR. The reviewer uses Squash and merge after approval and passing checks.**

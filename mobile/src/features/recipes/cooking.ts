@@ -9,14 +9,14 @@ export interface CookingView {
 }
 
 export interface StepState {
-  /** 1-baserat stegnummer för visning. */
+  /** 1-based step number for display. */
   current: number;
   total: number;
   isFirst: boolean;
   isLast: boolean;
 }
 
-/** Matlagningsläget visar receptets råa steg utan receptvyns numrering. */
+/** Cooking mode shows the recipe's raw steps without the recipe view's numbering. */
 export function toCookingView(
   result: RecipeResult | null | undefined,
 ): CookingView | null {
@@ -35,7 +35,7 @@ export function toCookingView(
 
 export function stepState(index: number, total: number): StepState {
   if (!Number.isInteger(total) || total < 1) {
-    throw new Error("Ett matlagningsläge kräver minst ett steg.");
+    throw new Error("Cooking mode requires at least one step.");
   }
 
   const current = Math.min(Math.max(Math.trunc(index), 0), total - 1);

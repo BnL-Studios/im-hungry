@@ -5,7 +5,7 @@ import type { RecipePreferences } from "../../../../shared/recipe-contract";
 import { generateFromInventory } from "./generate";
 import { useRecipeContext } from "./recipe-context";
 
-/** Genererar från nuvarande saldo och sparar resultatet för receptskärmen. */
+/** Generates from the current stock and saves the result for the recipe screen. */
 export function useGenerateRecipe() {
   const db = useDatabase();
   const { save } = useRecipeContext();
@@ -25,7 +25,7 @@ export function useGenerateRecipe() {
       save(await generateFromInventory(() => readInventory(db), preferences, undefined, fetch, avoidTitles));
       return true;
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Kunde inte generera recept.");
+      setError(cause instanceof Error ? cause.message : "Could not generate a recipe.");
       return false;
     } finally {
       pending.current = false;

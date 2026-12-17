@@ -14,7 +14,7 @@ export default function Page() {
   const state = getHomeState({ hasError: Boolean(error), hasLoaded: updatedAt !== undefined, ingredientCount: data.length });
   const { width } = useWindowDimensions();
   const bobSize = Math.min(232, Math.max(100, width - spacing.xl * 2));
-  const title = state === "empty" ? "Vad har du hemma?" : state === "error" ? "Oj, något gick fel" : "Vad är du sugen på?";
+  const title = state === "empty" ? "What do you have on hand?" : state === "error" ? "Oops, something went wrong" : "What are you craving?";
   const pose = state === "empty" ? "emptyPantry" : state === "error" ? "worried" : "welcome";
 
   function openPantry() {
@@ -27,25 +27,25 @@ export default function Page() {
         <DisplayText variant="screen" style={styles.brand}>I&apos;m Hungry!</DisplayText>
         <View style={styles.hero}>
           <View style={styles.greeting}>
-            {state === "ready" && <DisplayText variant="screen" style={styles.center}>Hej!</DisplayText>}
+            {state === "ready" && <DisplayText variant="screen" style={styles.center}>Hi!</DisplayText>}
             <DisplayText variant="display" style={styles.center}>{title}</DisplayText>
           </View>
           <Bob pose={pose} size={bobSize} />
           {state === "loading" ? (
             <View style={styles.status} accessibilityLiveRegion="polite">
               <ActivityIndicator color={colors.brandForeground} />
-              <Text style={styles.description}>Läser dina råvaror…</Text>
+              <Text style={styles.description}>Loading your ingredients…</Text>
             </View>
           ) : state === "error" ? (
             <View style={styles.status} accessibilityLiveRegion="polite">
-              <Text style={styles.description}>Kunde inte läsa matförrådet.</Text>
-              <Button label="Visa råvaror" icon="arrow-forward" onPress={openPantry} />
+              <Text style={styles.description}>Couldn’t load your pantry.</Text>
+              <Button label="View ingredients" icon="arrow-forward" onPress={openPantry} />
             </View>
           ) : (
             <View style={styles.status}>
-              {state === "empty" && <Text style={styles.description}>Vi behöver några råvaror för att komma igång.</Text>}
+              {state === "empty" && <Text style={styles.description}>We need a few ingredients to get started.</Text>}
               <Button
-                label={state === "empty" ? "Lägg till råvara" : "Jag är hungrig!"}
+                label={state === "empty" ? "Add ingredient" : "I'm hungry!"}
                 icon={state === "empty" ? "add" : "arrow-forward"}
                 onPress={() => router.push(state === "empty" ? "/add-ingredient" : "/generate-recipe")}
               />
@@ -55,7 +55,7 @@ export default function Page() {
             <Pressable accessibilityRole="button" onPress={openPantry} style={({ pressed }) => [styles.pantry, pressed && styles.pressed]}>
               <Ionicons name="basket-outline" size={20} color={colors.textMuted} accessible={false} />
               <Text style={styles.pantryText}>
-                Mina råvaror{state === "ready" ? ` · ${data.length}` : ""}
+                My ingredients{state === "ready" ? ` · ${data.length}` : ""}
               </Text>
               <Ionicons name="chevron-forward" size={16} color={colors.textMuted} accessible={false} />
             </Pressable>

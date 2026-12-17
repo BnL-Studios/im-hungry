@@ -1,0 +1,16 @@
+// Implemented local SQLite model for I'm Hungry!.
+// The Drizzle schema in mobile/src/db/schema.ts and the migrations in mobile/drizzle/
+// are the technical source of truth. Update this file when the model changes.
+Project im_hungry {
+  database_type: 'SQLite'
+  Note: 'Local pantry in the MVP. One table per app installation. The Supabase Edge Function is implemented as an AI gateway and does not store the inventory.'
+}
+
+Table inventory_items {
+  id integer [pk, increment, note: 'AUTOINCREMENT']
+  name text [not null, note: 'The ingredient name. Length/trimming is validated in the app (max 80 characters).']
+  quantity real [not null, note: 'CHECK inventory_items_quantity_positive: quantity > 0']
+  unit text [not null, note: 'CHECK inventory_items_unit_allowed: g, ml or qty. qty is shown as st in the UI.']
+
+  Note: 'Local table for the pantry. Two migrations: 0000 creates the table, 0001 adds CHECK and preserves rows.'
+}

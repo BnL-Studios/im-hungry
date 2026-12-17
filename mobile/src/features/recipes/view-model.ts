@@ -16,8 +16,8 @@ export interface RecipeView {
 }
 
 /**
- * Namnen kommer från snapshoten och
- * rader utan giltigt namn/mängd presenteras aldrig som lagliga att laga.
+ * Names come from the snapshot, and rows without a valid name/quantity
+ * are never presented as safe to cook.
  */
 export function toIngredientRows(
   result: RecipeResult | null | undefined,

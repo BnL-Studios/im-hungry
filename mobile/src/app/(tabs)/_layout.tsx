@@ -15,7 +15,7 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colors.textMuted,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Hem", headerShown: false }} />
+      <Tabs.Screen name="index" options={{ title: "Home", headerShown: false }} />
       <Tabs.Screen
         name="generate"
         options={{ title: "Bob" }}
@@ -26,7 +26,7 @@ export default function TabLayout() {
           },
         }}
       />
-      <Tabs.Screen name="ingredients" options={{ title: "Råvaror", headerShown: false }} />
+      <Tabs.Screen name="ingredients" options={{ title: "Ingredients", headerShown: false }} />
     </Tabs>
   );
 }

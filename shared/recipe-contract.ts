@@ -51,7 +51,7 @@ const LEGACY_SERVINGS = [1, 2, 4, 6] as const;
 export type RecipeRequest = {
   ingredients: Ingredient[];
   preferences: RecipePreferences;
-  /** Titlar som redan visats och som AI:n bör undvika att upprepa. */
+  /** Titles already shown that the AI should avoid repeating. */
   avoidTitles?: string[];
   legacyResponse?: true;
 };

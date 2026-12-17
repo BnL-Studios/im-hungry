@@ -33,17 +33,17 @@ async function expectError(
 }
 
 const inventory: Ingredient[] = [
-  { id: 1, name: "Kokt ris", quantity: 500, unit: "g" },
-  { id: 2, name: "Ägg", quantity: 4, unit: "qty" },
+  { id: 1, name: "Boiled rice", quantity: 500, unit: "g" },
+  { id: 2, name: "Egg", quantity: 4, unit: "qty" },
 ];
 
 const recipe = {
-  title: "Stekt ris",
+  title: "Fried rice",
   ingredients: [
     { id: 1, quantity: 300, unit: "g" },
     { id: 2, quantity: 2, unit: "qty" },
   ],
-  steps: ["Stek riset.", "Tillsätt äggen."],
+  steps: ["Fry the rice.", "Add the eggs."],
   estimatedCookingTime: 15,
 };
 
@@ -147,7 +147,7 @@ Deno.test("Prompt asks for amounts in steps and avoids previous titles", async (
     model: "primary",
     backupModel: "",
     delay: async () => {},
-    avoidTitles: ["Stekt ris", "Risgrynsgröt"],
+    avoidTitles: ["Fried rice", "Rice porridge"],
     fetcher: async (_url, options) => {
       const body = JSON.parse(String(options.body));
       prompt = body.contents[0].parts[0].text;
@@ -156,30 +156,30 @@ Deno.test("Prompt asks for amounts in steps and avoids previous titles", async (
   });
 
   assert(prompt.includes("amount inline"));
-  assert(prompt.includes("Swedish household measures"));
-  assert(prompt.includes("1 msk"));
-  assert(prompt.includes("2 st lökar"));
+  assert(prompt.includes("English household measures"));
+  assert(prompt.includes("1 tbsp"));
+  assert(prompt.includes("Chop 2 onions"));
   assert(prompt.includes("experienced chef"));
   assert(prompt.includes("realistic ingredient ratios"));
-  assert(prompt.includes("Stekt ris"));
-  assert(prompt.includes("Risgrynsgröt"));
+  assert(prompt.includes("Fried rice"));
+  assert(prompt.includes("Rice porridge"));
 });
 
 Deno.test("Recipe request validates avoided titles", () => {
   const request = parseRecipeRequest({
     ingredients: inventory,
     preferences: {},
-    avoidTitles: ["Ris"],
+    avoidTitles: ["Rice"],
   });
-  assert(request.avoidTitles?.[0] === "Ris");
+  assert(request.avoidTitles?.[0] === "Rice");
 
   for (
     const avoidTitles of [
       [""],
       ["a".repeat(121)],
-      ["Ris", "Ris"],
-      "Ris",
-      Array.from({ length: 21 }, (_, i) => `Rätt ${i}`),
+      ["Rice", "Rice"],
+      "Rice",
+      Array.from({ length: 21 }, (_, i) => `Dish ${i}`),
     ]
   ) {
     try {
@@ -374,7 +374,7 @@ Deno.test("Selected cravings are soft guidance in the Gemini prompt", async () =
 
 Deno.test("Large inventories retain every valid ingredient and stock validation", () => {
   const largeStock: Ingredient[] = Array.from({ length: 300 }, (_, i) => ({
-    id: i + 1, name: `Råvara ${i + 1}`, quantity: 100, unit: "g",
+    id: i + 1, name: `Ingredient ${i + 1}`, quantity: 100, unit: "g",
   }));
   const parsed = parseRecipeRequest({
     ingredients: largeStock, preferences: { cravings: ["fresh"] },

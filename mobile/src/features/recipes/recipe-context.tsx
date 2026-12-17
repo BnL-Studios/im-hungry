@@ -3,7 +3,7 @@ import type { RecipeResult } from "./generate";
 
 interface RecipeContextValue {
   result: RecipeResult | null;
-  /** Titlar på visade förslag, äldst först. Används för att undvika upprepningar. */
+  /** Titles of shown suggestions, oldest first. Used to avoid repetitions. */
   history: string[];
   save: (result: RecipeResult) => void;
   clear: () => void;
@@ -13,7 +13,7 @@ const RecipeContext = createContext<RecipeContextValue | null>(null);
 
 const MAX_HISTORY = 20;
 
-/** Håller det senaste receptet i minnet mellan modalen och receptskärmen. */
+/** Keeps the latest recipe in memory between the modal and the recipe screen. */
 export function RecipeProvider({ children }: { children: ReactNode }) {
   const [result, setResult] = useState<RecipeResult | null>(null);
   const [history, setHistory] = useState<string[]>([]);
@@ -40,6 +40,6 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
 
 export function useRecipeContext(): RecipeContextValue {
   const value = useContext(RecipeContext);
-  if (!value) throw new Error("RecipeProvider saknas i rot-layouten.");
+  if (!value) throw new Error("RecipeProvider is missing from the root layout.");
   return value;
 }

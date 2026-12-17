@@ -38,13 +38,13 @@ export default function EditIngredientScreen() {
       if (router.canGoBack()) router.back();
       else router.replace("/ingredients");
     } catch {
-      setFormError("Kunde inte spara ändringen. Försök igen.");
+      setFormError("Couldn't save the change. Please try again.");
     }
   }
 
   // Check read errors and missing rows before showing a loading state.
   if (error || (updatedAt !== undefined && !item)) {
-    return <View style={form.screen}><EmptyState pose="worried" title={error ? "Kunde inte läsa förrådet" : "Råvaran hittades inte"} description={error ? "Försök igen om en stund." : "Den kan redan vara borttagen ur förrådet."} actionLabel="Till råvarorna" onAction={() => { if (router.canGoBack()) router.back(); else router.replace("/ingredients"); }} /></View>
+    return <View style={form.screen}><EmptyState pose="worried" title={error ? "Couldn't load the pantry" : "Ingredient not found"} description={error ? "Please try again in a moment." : "It may have already been removed from the pantry."} actionLabel="Back to ingredients" onAction={() => { if (router.canGoBack()) router.back(); else router.replace("/ingredients"); }} /></View>
   }
   if (updatedAt === undefined || !item) {
     return <View style={[form.screen, form.centered]}><ActivityIndicator color={colors.brandForeground} /></View>;
@@ -59,22 +59,22 @@ export default function EditIngredientScreen() {
         <View style={styles.hero}>
           <IngredientIcon size={88} />
           <DisplayText style={styles.title}>{item.name}</DisplayText>
-          <Text style={form.muted}>Nuvarande mängd: {formatQuantity(item.quantity, item.unit)}</Text>
+          <Text style={form.muted}>Current quantity: {formatQuantity(item.quantity, item.unit)}</Text>
         </View>
         <View style={form.field}>
-          <Text style={form.label}>Ny mängd ({UNIT_LABELS[item.unit]})</Text>
+          <Text style={form.label}>New quantity ({UNIT_LABELS[item.unit]})</Text>
           <View style={styles.amountRow}>
-            {item.unit === "qty" && <Pressable accessibilityRole="button" accessibilityLabel="Minska med ett" accessibilityState={{ disabled: less === null || saving }} disabled={less === null || saving} onPress={() => { if (less !== null) changeQuantity(less); }} style={[form.iconButton, (less === null || saving) && styles.disabled]}><Ionicons name="remove" size={22} color={colors.brandForeground} accessible={false} /></Pressable>}
-            <TextInput accessibilityLabel={`Ny mängd, ${UNIT_LABELS[item.unit]}`} autoFocus inputMode="decimal" keyboardType="decimal-pad"
+            {item.unit === "qty" && <Pressable accessibilityRole="button" accessibilityLabel="Decrease by one" accessibilityState={{ disabled: less === null || saving }} disabled={less === null || saving} onPress={() => { if (less !== null) changeQuantity(less); }} style={[form.iconButton, (less === null || saving) && styles.disabled]}><Ionicons name="remove" size={22} color={colors.brandForeground} accessible={false} /></Pressable>}
+            <TextInput accessibilityLabel={`New quantity, ${UNIT_LABELS[item.unit]}`} autoFocus inputMode="decimal" keyboardType="decimal-pad"
               onChangeText={changeQuantity} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
               onSubmitEditing={() => void handleSave()} returnKeyType="done" value={quantity} selectionColor={colors.brandForeground}
               style={[form.input, styles.amountInput, focused && form.focused, formError && form.invalid]}
             />
-            {item.unit === "qty" && <Pressable accessibilityRole="button" accessibilityLabel="Öka med ett" accessibilityState={{ disabled: more === null || saving }} disabled={more === null || saving} onPress={() => { if (more !== null) changeQuantity(more); }} style={[form.iconButton, (more === null || saving) && styles.disabled]}><Ionicons name="add" size={22} color={colors.brandForeground} accessible={false} /></Pressable>}
+            {item.unit === "qty" && <Pressable accessibilityRole="button" accessibilityLabel="Increase by one" accessibilityState={{ disabled: more === null || saving }} disabled={more === null || saving} onPress={() => { if (more !== null) changeQuantity(more); }} style={[form.iconButton, (more === null || saving) && styles.disabled]}><Ionicons name="add" size={22} color={colors.brandForeground} accessible={false} /></Pressable>}
           </View>
           {formError && <Text accessibilityLiveRegion="polite" style={form.error}>{formError}</Text>}
         </View>
-        <Button label="Spara ändring" loading={saving} onPress={() => void handleSave()} />
+        <Button label="Save changes" loading={saving} onPress={() => void handleSave()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
